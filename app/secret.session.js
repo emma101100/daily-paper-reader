@@ -269,7 +269,7 @@
     const raw = normalizeText(value).replace(/\/+$/g, '');
     if (!raw) return '';
     if (/\/chat\/completions$/i.test(raw)) return raw;
-    if (/\/v\d+$/i.test(raw)) return `${raw}/chat/completions`;
+    if (/\/(?:v\d+(?:alpha|beta)?(?:\/openai)?|openai)$/i.test(raw)) return `${raw}/chat/completions`;
     return `${raw}/v1/chat/completions`;
   };
   const sanitizeModelList = (values, maxCount) => {

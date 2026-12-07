@@ -131,6 +131,56 @@ class LlmBaseUrlTest(unittest.TestCase):
 
                 self.assertEqual(mock_post.call_count, 1)
 
+    @patch.dict("llm.os.environ", {"DPR_LLM_MIN_INTERVAL_SECONDS": "0"}, clear=False)
+    @patch("llm.requests.post")
+    def test_chat_supports_gemini_openai_base_and_sanitizes_payload(self, mock_post):
+        mock_post.return_value = self._mock_response()
+        client = LLMClient(
+            api_key="gemini-key",
+            model="gemini-3.8-flash",
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        )
+        client.kwargs["thinking"] = {"type": "disabled"}
+        client.kwargs["presence_penalty"] = 0.2
+
+        client.chat([{"role": "user", "content": "hello"}])
+
+        self.assertEqual(
+            mock_post.call_args.args[0],
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        )
+        sent = mock_post.call_args.kwargs["json"]
+        self.assertNotIn("thinking", sent)
+        self.assertNotIn("frequency_penalty", sent)
+        self.assertNotIn("presence_penalty", sent)
+        self.assertEqual(sent["max_tokens"], 16384)
+
+    @patch.dict("llm.os.environ", {"DPR_LLM_MIN_INTERVAL_SECONDS": "0"}, clear=False)
+    @patch("llm.time.sleep")
+    @patch("llm.requests.post")
+    def test_chat_429_retries_with_backoff_and_succeeds(self, mock_post, mock_sleep):
+        rate_resp = MagicMock()
+        rate_resp.status_code = 429
+        rate_resp.headers = {"Retry-After": "7"}
+        rate_resp.text = '{"error":{"message":"Resource exhausted"}}'
+        rate_resp.json.return_value = {"error": {"message": "Resource exhausted"}}
+        err = Exception("429 Too Many Requests")
+        err.response = rate_resp
+        rate_resp.raise_for_status.side_effect = err
+
+        mock_post.side_effect = [rate_resp, self._mock_response()]
+        client = LLMClient(
+            api_key="gemini-key",
+            model="gemini-3.8-flash",
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        )
+
+        result = client.chat([{"role": "user", "content": "hello"}])
+
+        self.assertEqual(result["content"], "ok")
+        self.assertEqual(mock_post.call_count, 2)
+        mock_sleep.assert_called_once_with(7.0)
+
 
 if __name__ == "__main__":
     unittest.main()

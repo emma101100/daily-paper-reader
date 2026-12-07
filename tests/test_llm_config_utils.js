@@ -37,6 +37,14 @@ function testBuildChatCompletionsEndpoint() {
     buildChatCompletionsEndpoint('https://api.example.com/custom-root'),
     'https://api.example.com/custom-root/v1/chat/completions',
   );
+  assert.equal(
+    buildChatCompletionsEndpoint('https://generativelanguage.googleapis.com/v1beta/openai'),
+    'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  );
+  assert.equal(
+    buildChatCompletionsEndpoint('https://generativelanguage.googleapis.com/v1beta/openai/'),
+    'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  );
 }
 
 function testSanitizeModelList() {

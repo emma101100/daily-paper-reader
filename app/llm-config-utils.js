@@ -37,7 +37,7 @@
     if (/\/chat\/completions$/i.test(raw)) return raw;
     const normalized = normalizeBaseUrlForStorage(raw);
     if (!normalized) return '';
-    if (/\/v\d+$/i.test(normalized)) {
+    if (/\/(?:v\d+(?:alpha|beta)?(?:\/openai)?|openai)$/i.test(normalized)) {
       return `${normalized}/chat/completions`;
     }
     return `${normalized}/v1/chat/completions`;

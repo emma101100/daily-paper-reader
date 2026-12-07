@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import threading
 import time
 from typing import List, Dict, Tuple, Any, Optional
 
@@ -10,11 +11,16 @@ import requests
 统一的 LLM 客户端封装。
 
 提供商/模型命名规则：'provider/model'，provider 大小写不敏感，model 保留大小写与路径。
-当前运行链路仅支持 DeepSeek；本地 reranker 不走 LLM API。
+支持 DeepSeek 与其他 OpenAI Chat Completions 兼容端点（如 Google Gemini OpenAI 兼容层）。
 """
 
 # 单次实验级别的全局 token 统计（需由调用方在实验开始前手动 reset）
 DEFAULT_MAX_OUTPUT_TOKENS = 393216
+DEFAULT_GEMINI_MAX_OUTPUT_TOKENS = 16384
+DEFAULT_GEMINI_MIN_INTERVAL_SECONDS = 4.0
+
+_LLM_RATE_LIMIT_LOCK = threading.Lock()
+_LLM_LAST_REQUEST_AT: Dict[str, float] = {}
 
 
 def resolve_max_output_tokens(default: int = DEFAULT_MAX_OUTPUT_TOKENS) -> int:
@@ -124,9 +130,59 @@ class LLMClient:
             raise ValueError("缺少可用的 LLM base_url")
         if raw.lower().endswith("/chat/completions"):
             return raw
-        if re.search(r"/v\d+$", raw, re.IGNORECASE):
+        if re.search(r"/(?:v\d+(?:alpha|beta)?(?:/openai)?|openai)$", raw, re.IGNORECASE):
             return f"{raw}/chat/completions"
         return f"{raw}/v1/chat/completions"
+
+    @classmethod
+    def _is_gemini_target(cls, base_url: str | None = None, model: str | None = None) -> bool:
+        url = str(base_url or "").strip().lower()
+        model_name = str(model or "").strip().lower()
+        return "generativelanguage.googleapis.com" in url or model_name.startswith("gemini-")
+
+    @classmethod
+    def _resolve_min_interval_seconds(cls, base_url: str | None = None, model: str | None = None) -> float:
+        raw = os.getenv("DPR_LLM_MIN_INTERVAL_SECONDS")
+        if raw is not None and str(raw).strip() != "":
+            try:
+                return max(0.0, float(raw))
+            except Exception:
+                return 0.0
+        if cls._is_gemini_target(base_url=base_url, model=model):
+            return DEFAULT_GEMINI_MIN_INTERVAL_SECONDS
+        return 0.0
+
+    def _wait_for_rate_limit_slot(self, base_url: str | None = None) -> None:
+        min_interval = self._resolve_min_interval_seconds(base_url=base_url, model=self.model)
+        if min_interval <= 0:
+            return
+        bucket = (str(base_url or self.base_url or "").strip().lower() or "default")
+        with _LLM_RATE_LIMIT_LOCK:
+            now = time.monotonic()
+            last_at = _LLM_LAST_REQUEST_AT.get(bucket)
+            if last_at is not None:
+                wait_seconds = min_interval - (now - last_at)
+                if wait_seconds > 0:
+                    time.sleep(wait_seconds)
+            _LLM_LAST_REQUEST_AT[bucket] = time.monotonic()
+
+    @staticmethod
+    def _compute_retry_sleep_seconds(exc: Exception, attempt_idx: int) -> float:
+        response = getattr(exc, "response", None)
+        status_code = getattr(response, "status_code", None)
+        headers = getattr(response, "headers", None)
+        if headers:
+            retry_after = headers.get("Retry-After") or headers.get("retry-after")
+            if retry_after is not None:
+                try:
+                    return min(60.0, max(1.0, float(retry_after)))
+                except Exception:
+                    pass
+        if status_code == 429:
+            return min(60.0, 5.0 * (2 ** max(0, attempt_idx - 1)))
+        if status_code in (500, 502, 503, 504):
+            return min(15.0, 2.0 * max(1, attempt_idx))
+        return 0.0
 
     def _iter_retry_bases(self, total_attempts: int = 6) -> List[str]:
         bases = self._iter_request_bases()
@@ -147,6 +203,8 @@ class LLMClient:
         try:
             url = (base_url or self.base_url or '').lower()
             model = str(self.model or '').strip().lower()
+            if self._is_gemini_target(base_url=url, model=model):
+                return 'gemini'
             if 'deepseek' in url:
                 return 'deepseek'
             if model.startswith('deepseek-'):
@@ -550,19 +608,33 @@ class LLMClient:
 
         # 对输出 token 上限做保护；DeepSeek V4 支持更长输出，默认按 384K 预留。
         try:
+            explicit_max_env = os.getenv("DPR_LLM_MAX_OUTPUT_TOKENS") or os.getenv("LLM_MAX_OUTPUT_TOKENS")
             max_output_tokens = resolve_max_output_tokens()
             if isinstance(payload.get('max_tokens'), int) and payload['max_tokens'] > max_output_tokens:
                 payload['max_tokens'] = max_output_tokens
         except Exception:
-            pass
+            explicit_max_env = None
 
         start_time = time.time()
         request_bases = self._iter_retry_bases(total_attempts=6)
         last_error: Exception | None = None
         for attempt_idx, req_base in enumerate(request_bases, start=1):
             request_url = self._build_chat_completions_url(req_base)
+            req_payload = dict(payload)
+            if self._is_gemini_target(base_url=req_base, model=model_name):
+                # Google Gemini OpenAI 兼容层不接受 DeepSeek 私有字段及部分惩罚项/超大默认 max_tokens
+                req_payload.pop('thinking', None)
+                req_payload.pop('frequency_penalty', None)
+                req_payload.pop('presence_penalty', None)
+                if (
+                    not explicit_max_env
+                    and isinstance(req_payload.get('max_tokens'), int)
+                    and req_payload['max_tokens'] > DEFAULT_GEMINI_MAX_OUTPUT_TOKENS
+                ):
+                    req_payload['max_tokens'] = DEFAULT_GEMINI_MAX_OUTPUT_TOKENS
             try:
-                response = requests.post(request_url, headers=headers, json=payload, timeout=120)
+                self._wait_for_rate_limit_slot(req_base)
+                response = requests.post(request_url, headers=headers, json=req_payload, timeout=120)
                 response.raise_for_status()
                 try:
                     response_data = response.json()
@@ -694,10 +766,17 @@ class LLMClient:
                     raise
                 if attempt_idx < len(request_bases):
                     next_base = request_bases[attempt_idx] if attempt_idx < len(request_bases) else ''
-                    print(
-                        f"请求失败（base={req_base}，第 {attempt_idx} 次），"
-                        f"将回退到 {next_base}"
-                    )
+                    sleep_seconds = self._compute_retry_sleep_seconds(e, attempt_idx)
+                    if sleep_seconds > 0:
+                        print(
+                            f"请求失败（base={req_base}，第 {attempt_idx} 次），"
+                            f"等待 {sleep_seconds:.1f}s 后重试（next={next_base}）"
+                        )
+                    else:
+                        print(
+                            f"请求失败（base={req_base}，第 {attempt_idx} 次），"
+                            f"将回退到 {next_base}"
+                        )
                     if hasattr(e, "response") and e.response is not None:
                         try:
                             print("错误详情(JSON):", e.response.json())
@@ -706,6 +785,8 @@ class LLMClient:
                                 print("错误详情(TEXT):", e.response.text[:500])
                             except Exception:
                                 pass
+                    if sleep_seconds > 0:
+                        time.sleep(sleep_seconds)
                     continue
                 print(f"通过 requests 调用 API 时出错: {e}")
                 if hasattr(e, "response") and e.response is not None:

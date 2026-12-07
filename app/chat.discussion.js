@@ -1280,7 +1280,7 @@ window.PrivateDiscussionChat = (function () {
       }
       if (raw.includes('/chat/completions')) return raw;
       const normalized = raw.replace(/\/+$/, '');
-      if (/\/v\d+$/i.test(normalized)) {
+      if (/\/(?:v\d+(?:alpha|beta)?(?:\/openai)?|openai)$/i.test(normalized)) {
         return `${normalized}/chat/completions`;
       }
       return `${normalized}/v1/chat/completions`;
