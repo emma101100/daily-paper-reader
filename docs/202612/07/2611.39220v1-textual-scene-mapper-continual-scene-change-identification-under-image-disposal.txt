@@ -1,0 +1,598 @@
+Title: Textual Scene Mapper: Continual Scene Change Identification Under Image Disposal
+
+URL Source: https://arxiv.org/pdf/2611.39220v1
+
+Published Time: Tue, 01 Dec 2026 02:58:08 GMT
+
+Number of Pages: 14
+
+Markdown Content:
+# Textual Scene Mapper: Continual Scene Change Identification Under Image Disposal 
+
+Phalguna Reddy Baddam Kanji Tanaka 
+
+Abstract 
+
+For mobile robots performing long-term autonomy, maintaining a consistent environment map requires continuously tracking dynamic state changes (Scene Change Identification: SCI). Textual Scene Memory (TSM), which discards high-resolution raw images and retains only lightweight textual representations, offers storage efficiency and semantic generalization. Rather than treating text as passive logs, we formulate TSM as explicit linguistic scene parameterization, where structured-and-descriptive text serves as symbolic model parameters queried by a frozen foundation model under unknown future state-change queries. However, reliable linguistic parameterization under strict raw-image disposal faces three challenges: (1) localization-error sensitivity from naive coordinate string serialization, (2) false positives from lexical drift across viewpoint shifts, and (3) catastrophic forgetting–viewed through replay-free continual learning–when temporary occlusions are misread as physical disappearance and overwrite accumulated parameters. We formulate long-term TSM maintenance as a Spatio-Temporal Decentralized Partially Observable Markov Decision Process (Dec-POMDP) and establish the formal requirements specification and pluggable architecture for Textual Scene Mapper (TSM). We derive requirements (REQ-1.1-REQ-3.4) across qualitative spatial abstraction, hybrid textual encoding ( ot = o f ree t ⊕ ostruct t ) with static landmarks and unknown occlusion tags, Bayesian surprise gating, change memory pools, context retrieval, occlusion gating, and two-stage offline edge policy adaptation with deterministic verifiers. Proof-of-Concept validation on 10 multi-view sets in Isaac Sim 5.1.0 raises recall from 90% (9 /10) to 100% (10 /10) and cuts false positives by 72.2% (255 to 71) over the free-form baseline. 
+
+I. I NTRODUCTION 
+
+A. Background and Motivation: Necessity of Textual Scene Memory in Long-Term Autonomy 
+
+To execute long-term autonomy over weeks or months in indoor and human-inhabited environments, a mobile robot must continuously track dynamic state changes caused by human activities and object relocations (Scene Change Identification: SCI) and maintain an internally consistent map. Conventional 3D geometric maps (e.g., point clouds and occupancy grids) and high-dimensional local invariant feature maps suffer from storage bloat during large-scale, long-term operation, degraded distinctiveness in environments with repetitive structures (the distinctiveness–invariance trade-off), and sensitivity to illumination variations. In contrast, Textual Scene Memory (TSM)—which discards high-resolution raw sensor data from local spatial observations and converts spatial structures and semantic information into compact symbolic and linguistic descriptions (Map-to-Text)— is a promising paradigm that achieves fast matching and high semantic generalization with a minimal memory footprint. Crucially, whereas conventional approaches parameterize an environment via 3D geometric coordinates or continuous neural network weights updated through gradient descent, TSM treats the structured-and-descriptive text itself as explicit linguistic scene parameters interpreted by a frozen foundation model. Unlike dense visual embeddings or neural scene representations (e.g., 3D Gaussian Splatting) that remain tightly coupled to specific encoder architectures and prohibit direct human inspection, text serves as a model-agnostic, human- and LLM-interpretable persistent medium that remains compatible across foundation model upgrades while structurally filtering out personally identifiable information (PII) via predefined schemas. Symbolizing spatial layouts using unique local viewpoints or static landmarks as reference anchors yields significantly higher spatial discriminability than unordered feature sets. However, extending this paradigm from single-shot place recognition to sequential memory maintenance and updating under continuous environmental dynamics requires a rigorous, implementation-agnostic system specification. 
+
+B. Boundary Between Geometric and Textual Representations: Qualitative Spatial Abstraction 
+
+When specifying the requirements for long-term TSM, it is first necessary to establish a clear boundary between coordinate data in conventional geometric SLAM and the textual scene memory studied in this work. Conventional geometric SLAM records 3D point clouds and object poses as millimeter-precision floating-point coordinates [x, y, z]. Simply converting these numbers into ASCII strings constitutes mere coordinate serialization rather than symbolic or linguistic spatial memory. Raw coordinate strings fluctuate every time due to minor localization errors or viewpoint offsets, causing temporal string comparisons to break down while preventing language models (LLMs) from leveraging commonsense and spatial contextual reasoning. Therefore, establishing genuine textual scene memory requires the fundamental architectural requirement of eliminating high-precision metric coordinate lists and abstracting spatial information into qualitative, intuitive descriptions that humans and language models can semantically reason about . As one illustrative example of a design guideline that realizes this  
+
+> This work was partially supported by MECSST Grant (23K11270, 26K15002), by KURATA grants and by TATEISI Science And Technology Foundation. P. R. Baddam and K.Tanaka are with Graduate School of Engineering, University of Fukui, Japan.
+
+tnkknj@u-fukui.ac.jp arXiv:2611.39220v1 [cs.RO] 29 Nov 2026 boundary, spatial distances, areas, and scales can be quantized into approximate expressions within two significant digits (e.g., “a space of about 1.2 tatami mats,” “a corridor approximately 35 ft ahead,” or “right next to the shelf”), matching the granularity at which humans perceive space in daily conversation. By separating precise metric measurement (metric SLAM) from qualitative, semantic long-term memory (TSM), we define a linguistic parameter basis that is directly amenable to natural language reasoning in the shared semantic space of LLMs without geometric reconstruction or model weight updates. 
+
+C. Technical Challenges Requiring Architectural Specification 
+
+Unlike conventional continual learning in continuous neural weight spaces with experience replay, maintaining an environment map solely as discrete linguistic parameters under strict raw-image disposal and absent deployment-time supervision requires overcoming three structural challenges: 1) Linguistic Parameterization Under Unknown Future Queries and Lexical Drift: Because raw visual observations are immediately discarded at memory encoding time, the front-end must write down a textual parameter representation before knowing which specific object state or spatial relation will change in the future. However, when visual observations are converted directly into naive free-form natural language text, variations in the robot’s patrol trajectory or camera viewpoint ( vA → vB) induce lexical drift even when the physical environment remains completely static. Consequently, temporal text comparisons suffer from frequent false positives, misidentifying unchanged objects as changed. 2) Catastrophic Forgetting Due to Occlusion (Continual Learning Analogy): Through the analogy of continual learning in SLAM, the irreversible translation from raw visual scenes into compact textual parameters under immediate image disposal can be viewed directly as learning model parameters from sensory experience without experience replay. Under this analogy, when a known object temporarily leaves the camera’s field of view due to viewpoint shifts or foreground obstacles, mistaking this temporary occlusion for physical disappearance and deleting or overwriting existing textual records manifests as catastrophic forgetting , irreversibly destroying previously accumulated symbolic parameters. Because raw images cannot be rehearsed post hoc, preventing catastrophic forgetting in replay-free linguistic memory remains a fundamental open challenge—and a central target for our continual learning extensions— requiring a structural mechanism that strictly decouples extrinsic observation noise (viewpoint shifts and temporary occlusions) from intrinsic environmental changes. 3) Limitations of Monolithic Design and Lack of Verifiability: Integrating local text encoding, event gating, spatio-temporal context retrieval, uncertainty filtering, and edge-model adaptation into a single monolithic black box makes it impossible to isolate which stage caused a memory corruption error. A formal modular specification with strict input–output interfaces is required so that core representations can be validated independently before scaling to full programmatic automation and on-device edge deployment without prematurely locking in specific underlying algorithms. 
+
+D. Our Approach: Requirements Specification and Phased Validation Scope 
+
+To address these challenges without restricting future algorithmic choices, we formulate long-term textual scene memory maintenance as a Spatio-Temporal Decentralized Partially Observable Markov Decision Process (Dec-POMDP) [1] and establish the system requirements specification for Textual Scene Mapper (TSM) , a pluggable functional architecture composed of model- and algorithm-agnostic functional blocks ( REQ-1.1 –REQ-3.4 ). At the core of this specification is an explicit linguistic parameter representation at encoding time that generalizes across unknown future change queries without retaining raw images. Under the qualitative spatial abstraction principle, rather than compressing visual information into a single unstructured textual modality, the front-end specifies two parallel encoders: a 
+
+free-form description encoder (ofree  
+
+> t
+
+) that flexibly verbalizes spatial layouts and visual attributes, and a canonical state encoder 
+
+(ostruct  
+
+> t
+
+) that extracts discrete states anchored to invariant spatial landmarks alongside explicit uncertainty tags ( unknown )representing out-of-view or occluded regions based on a canonical vocabulary schema. These outputs are fused via hybrid textual encoding (ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+). Grounding relative spatial descriptions and discrete state schemas in static landmarks preserves compatibility with future geometric viewpoint planning and local map descriptors while achieving viewpoint invariance and preventing memory corruption under occlusion [2]. Crucially, to maintain rigorous academic transparency while preserving engineering flexibility, this paper clearly distinguishes between architectural requirements specification and current empirical validation status : 
+
+> •
+
+Complete System Requirements Specification (All Modules): We specify the functional requirements, mathematical formulations, input–output contracts, and theoretical rationale ( why each mechanism is required to prevent failure modes) for all modules across the full long-horizon architecture—including representation-space Bayesian surprise observation gating, self-evolving change memory pools, spatio-temporal context retrieval, uncertainty filtering, and two-stage offline policy adaptation for compact on-device language models guided by deterministic rule-based verifiers. All extension modules are specified purely in terms of functional invariants and interface contracts rather than specific third-party libraries, model families, or optimization implementations. • Foundational Proof-of-Concept (PoC) Validation (Core Representation): At the current initial stage, we empirically validate the foundational core of this specification—namely, hybrid textual encoding ( ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+) and dialogue-style state-change reasoning—under a strictly controlled manual PoC protocol in a 3D physics simulator, isolating representation invariance from downstream system-level noise before executing programmatic automation. 
+
+E. Main Contributions 
+
+The main contributions of this paper are summarized as follows: 1) Formal Problem Formulation as a Spatio-Temporal Dec-POMDP (Sections III-A–III-B): We formalize long-term map maintenance under strict raw-image disposal as a Spatio-Temporal Dec-POMDP in which hybrid text serves as explicit scene model parameters encoded prior to knowing future change queries. Under the qualitative spatial abstraction principle (e.g., via two-significant-digit approximations), we systematize six categories of intrinsic scene changes distinct from extrinsic observation noise and specify a discrete memory action space ( Amem ). 2) Complete Modular Requirements Specification and Rationale (Sections III-C–III-E): We define strict functional requirements ( REQ-1.1 –REQ-3.4 ) and input–output interfaces for all pipeline modules, deriving the theoretical and information-theoretic rationale explaining why each component (hybrid encoding, unknown uncertainty gating, Bayesian surprise triggers, self-evolving memory pools, and two-stage offline edge policy adaptation with deterministic verifiers) is necessary for long-horizon consistency without binding the architecture to specific existing implementations. 3) Foundational PoC Validation of Core Representation Requirements (Section IV): Through controlled multi-view experiments in Isaac Sim 5.1.0 (Sets 1–10) that isolate representation performance from system-level confounding factors, we empirically confirm that our hybrid representation achieves 100% recall (10/10) of true state changes while reducing false positives by 72.2% compared to free-form text alone, and we establish quantitative metrics (MC-F1, CFR, and IAR) for benchmarking subsequent automated phases. 
+
+F. Paper Organization 
+
+Section II reviews related work and clarifies the positioning of our framework. Section III presents the mathematical formu-lation, change taxonomy, complete functional requirements specification ( REQ-1.1 –REQ-3.4 ), and formal mathematical and information-theoretic specifications for every module. Section IV presents the controlled PoC validation of the core encoding and reasoning modules, including the full dataset visualizations, per-set results, and methodological justification. Section V concludes the paper and outlines the implementation roadmap. II. R ELATED WORK 
+
+This section reviews four primary research areas relevant to maintaining Textual Scene Memory (TSM) in long-term autonomy, highlighting the limitations of existing methods and clarifying the academic positioning of our modular requirements specification. 
+
+A. Scene Change Identification in Long-Term Autonomy 
+
+Research on Scene Change Identification (SCI) for long-term autonomy has traditionally evolved around 3D point cloud differencing, occupancy grid map updates, and outlier rejection in Visual Place Recognition (VPR). Geometric change detection methods achieve high spatial precision by aligning millimeter-resolution point clouds acquired from LiDAR or depth sensors. However, they suffer from severe storage bloat over extended operation and frequent false positives caused by minor localization drift or sensor noise. Furthermore, in appearance-based and deep-feature scene change detection, methods typically assume simultaneous access to paired images or stored visual embeddings, and it remains difficult to decouple extrinsic domain variations—such as illumination shifts and camera viewpoint changes ( vA → vB)—from intrinsic environmental changes like furniture relocation or door opening and closing. Unlike conventional metric- or feature-based SCI approaches that rely on geometric parameters or stored visual representations, our specification enforces immediate disposal of raw images and visual embeddings at observation time, performing change identification directly over explicit linguistic scene parameters abstracted into qualitative, intuitive spatial descriptions. 
+
+B. Symbolic Spatial Representations and Textual Scene Memory 
+
+To compactly represent environmental structures under strict computational and bandwidth constraints, converting local spatial observations or 3D scene graphs into symbolic and linguistic descriptions has attracted increasing attention. Classical symbolization methods based on visual Bag-of-Words or unordered local invariant features enable fast matching, yet they discard spatial layouts and inter-object topological relationships, resulting in degraded discriminability in indoor environments with repetitive structures. Conversely, methods that anchor spatial configurations to a canonical reference viewpoint or invariant landmarks achieve strong discriminability, while recent object-state benchmarks such as OSCaR [3] and ChangeIt-Frames [4] demonstrate the utility of textual and discrete state vocabularies for describing object states. Nevertheless, most existing efforts focus on static single-shot place recognition, visual question answering conditioned on a known query, or isolated clip-level state classification rather than specifying persistent scene parameter representations capable of answering unknown future state-change queries under continuous environmental dynamics. Moreover, naive Map-to-Text approaches that prompt Vision-Language Models (VLMs) to generate free-form captions directly from images are optimized for describing current visual appearance rather than serving as invariant scene parameters; consequently, they suffer from lexical drift across different viewpoints of an identical static scene, or degenerate into raw coordinate serialization by storing floating-point coordinates as plain text strings. Under our qualitative spatial abstraction principle (e.g., two-significant-digit approximations as one illustrative guideline), we specify fusing a free-form description encoder ( ofree  
+
+> t
+
+) with a static-landmark-anchored discrete state schema ( ostruct  
+
+> t
+
+) via hybrid textual encoding, constructing an explicit linguistic parameter representation that achieves both descriptive expressiveness and viewpoint invariance without locking into a single external ontology. 
+
+C. Catastrophic Forgetting and Occlusion Robustness in Continual Learning 
+
+Systems that incrementally accumulate knowledge in dynamic environments face the stability–plasticity dilemma in continual learning. Viewed through the continual learning analogy in SLAM—where irreversible scene-to-text translation under immediate image disposal corresponds to updating symbolic scene parameters from sensory experience without experience replay—maintaining textual scene parameters introduces four distinct challenges beyond conventional neural network adaptation: (1) an irreversible, replay-free information bottleneck , where discarding raw images prohibits experience replay and requires encoding query-agnostic sufficient statistics in a single pass; (2) non-stationary environmental dynamics versus observation shifts , requiring the system to distinguish genuine physical changes (demanding plasticity) from viewpoint offsets or temporary occlusions (demanding stability) solely in text space; (3) discrete symbolic parameter editing rather than smooth gradient-based weight regularization, where unconstrained text rewriting induces lexical drift and breaks entity identity; and (4) delayed or absent supervision at deployment , where no ground-truth feedback indicates whether a missing entity has physically vanished or merely left the field of view. In particular, mistaking temporary occlusion for physical disappearance triggers severe catastrophic forgetting via the erroneous deletion or overwriting of valid historical records. Conventional approaches based on Bayesian state filtering or experience replay rely on continuous existence probability updates or raw data rehearsal, making them unsuitable under strict memory constraints where raw images are immediately discarded. By combining hybrid textual encoding ( ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+) with an explicit uncertainty tag ( unknown ) representing unobservable or occluded states and enforcing a structural decoupling rule between known → unknown transitions and physical removal (Section III-C), our specification resolves the discrete stability–plasticity dilemma and prevents catastrophic forgetting directly within the linguistic parameter space without retaining raw images. 
+
+D. Sequential Decision-Making and Modular Memory Management with Language Models 
+
+Recent studies have rapidly advanced the use of Large Language Models (LLMs) and Small Language Models (SLMs) for robotic decision-making and external memory control via context retrieval. However, numerical-vector sequence modeling approaches such as Decision Transformers [5] suffer from representation mismatch across heterogeneous modules and delayed credit assignment under scalar return-to-go conditioning. In contrast, grounding language models in executable action constraints [2] and structured tool/API command generation [6] has proven effective for adhering to formal protocols and suppressing out-of-distribution (OOD) execution errors. Despite these advances, most existing LLM-based robotic systems adopt monolithic architectures tightly coupled to a specific foundation model family, fixed retrieval backend, or single training algorithm, hindering systematic progression from foundational representation verification to autonomous on-device edge deployment. Grounded in a Spatio-Temporal Dec-POMDP formulation [1], our work establishes a pluggable functional block architecture and formal requirements specification (REQ-1.1 –REQ-3.4 ) that strictly decouples the core encoding and reasoning modules validated in our v1 Proof-of-Concept from incremental extension modules (spatio-temporal context retrieval, uncertainty filtering, and offline policy adaptation for compact edge language models guided by deterministic verifiers) through implementation-agnostic input–output interfaces. III. P ROPOSED METHOD 
+
+A. Problem Formulation: Textual Scene Memory Maintenance as a Spatio-Temporal Dec-POMDP 
+
+Although the long-term Textual Scene Memory (TSM) maintenance problem addressed in this work is physically executed by a single mobile robot, strict partial observability caused by discarding raw images for memory efficiency and spatio-temporal fragmentation imposed by the context-length limits of inference models render it structurally equivalent to a cooperative problem among multiple spatio-temporally distributed memory-updating agents. Viewed through our continual learning analogy in SLAM—where irreversible scene-to-text translation updates symbolic scene parameters without experience replay—we formalize long-term map maintenance as a Spatio-Temporal Decentralized Partially Observable Markov Decision Process (Dec-POMDP) [1] defined by the tuple G = ⟨N , S , Amem , P, Ω, O, R, γ⟩:• Spatio-Temporal Decision-Making Agents ( N = {1, . . . , n}): Represents local memory-updating agents associated with distinct topological regions (zones or landmark nodes em ∈ Mt ) or different patrol timestamps and camera viewpoints ( vA, vB, . . . ). Because agents cannot directly share raw images across time or viewpoints, they cooperatively maintain map consistency through the shared external scene memory Mt . 
+
+> •
+
+Event-Driven Discrete Time Axis ( t ∈ Ttrig ): To prevent wasted computation and redundant false updates in static environments, the discrete time step t advances only when an observation trigger gate ( REQ-1.2 ) detects a significant environmental event, rather than at every raw sensor frame.  
+
+> •
+
+Global State Space ( S ): Denotes the true underlying 3D physical and semantic state st ∈ S of the entire environment (including true object placements, open/closed or on/off states, and change persistence across all rooms). During execution, agents cannot directly observe st . 
+
+> •
+
+Private Observation Space and Linguistic Scene Parameterization ( Ω, O): At each triggered step t, the agent acquires multi-view raw images It conditioned on its current viewpoint vi (REQ-1.1 ) and immediately discards It
+
+(REQ-1.3 ) after mapping it via hybrid textual encoding ( REQ-1.4 –1.6 ) into a textual observation ot = ofree  
+
+> t
+
+⊕ostruct  
+
+> t
+
+∈
+
+Ωi (comprising a free-form description and a discrete state list including unknown for out-of-view objects). Rather than acting as a passive log, ot functions as explicit linguistic scene parameters queried by a frozen foundation model; thus, the observation function O must encode invariant sufficient statistics at write time before knowing which specific state-change queries will arise in the future.  
+
+> •
+
+Memory Operation Action Space (Amem ): Conditioned on the current observation ot and retrieved historical memory context Rt (REQ-2.2 ), each agent selects a discrete memory operation command at ∈ Amem (REQ-3.3 )according to its policy πθ (at | ot , Rt ), choosing among definitive updates ( COMMIT ADD / COMMIT UPDATE ), deletion (COMMIT REMOVE ), transient deferral ( DEFER TRANSIENT ), and noise rejection ( REJECT NOISE ) [2].  
+
+> •
+
+Environment Dynamics and Delayed Reward ( P, R, γ): The transition dynamics P govern intrinsic environmental changes, viewpoint transitions induced by robot navigation, and external memory state updates ( Mt−1 → Mt ) resulting from at . While the reward rt = R(st , at ) evaluates long-horizon logical consistency across the entire map, true step-wise persistence labels are unavailable during deployment, creating a delayed credit assignment problem analogous to replay-free continual learning without deployment supervision. Our specification addresses this via deterministic logical consistency invariants and occlusion gating ( REQ-3.2 , REQ-3.4 ) to prevent catastrophic forgetting. 
+
+B. Taxonomy of Intrinsic Scene Changes and Qualitative Spatial Abstraction 1) Boundary with Geometric Representations: Principle of Qualitative Spatial Abstraction: Simply converting 3D point clouds or floating-point object coordinates [x, y, z] from conventional geometric SLAM into ASCII text strings constitutes mere coordinate serialization . Because raw numerical strings fluctuate with minor localization drift or viewpoint offsets, temporal string comparisons break down and fail to support semantic reasoning. Therefore, our textual encoding specification adheres to the core architectural invariant of eliminating high-precision metric coordinate lists and abstracting spatial layouts into qualitative, intuitive descriptions that humans and language models can semantically reason about . Under unknown future change queries, encoding unconstrained free-form text alone yields high-variance scene parameters that drift across viewpoints, whereas rigid slots alone lack descriptive coverage. As one illustrative example of a design guideline that realizes this boundary, spatial distances, areas, and scales can be quantized into approximate expressions within two significant digits (e.g., space 1.2 tatami for “a space of about 1.2 tatami mats,” approx 35 ft 
+
+for “approximately 35 ft ahead,” or qualitative adjacency to static landmarks). By filtering out metric measurement noise and extracting only static-landmark-anchored topological relations and discrete states, the encoder guarantees high viewpoint invariance ( φstruct (I(vA) 
+
+> t
+
+) ≈ φstruct (I(vB) 
+
+> t
+
+)) and stable semantic inference across distinct camera viewpoints vA and vB without geometric reconstruction or model weight updates. 
+
+2) Systematic Taxonomy of Intrinsic Scene Changes: Under the qualitative spatial abstraction principle, once extrinsic observation noise—such as camera viewpoint motion, illumination changes, and temporary occlusions (targeted by 
+
+REJECT NOISE )—is decoupled and discarded, intrinsic scene changes occurring within the physical environment are categorized into six distinct classes, as summarized in Table I: 1) Geometric / Spatial Changes: Physical shifts in the relative position, orientation, or occupied region of an existing object (e.g., moving or rotating a chair). Anchored to static landmarks via qualitative descriptions (e.g., two-significant-digit approximate shifts), persistent relocations are distinguished from viewpoint noise and handled via 
+
+COMMIT UPDATE .2) Topological / Relational Changes: Qualitative transitions in connectivity, adjacency, or support predicates between objects or spatial regions (e.g., on(bottle, desk) → on(bottle, floor) ). As a core structural cue in coordinate-free textual memory, topological transitions require prompt reflection via COMMIT UPDATE .3) Semantic / Object-Level Changes: The addition of a new object (COMMIT ADD ), permanent removal (COMMIT REMOVE ), or replacement of an object in the scene. Mistaking temporary occlusion for physical disappear-ance and issuing COMMIT REMOVE is the primary trigger of catastrophic forgetting in replay-free linguistic memory. TABLE I SYSTEMATIC TAXONOMY OF INTRINSIC SCENE CHANGES AND CORRESPONDING MEMORY OPERATIONS (AMEM )                            
+
+> Intrinsic Category Primary Target Manifestation in Canonical Description Memory Action ( Amem )
+> 1. Geometric Position / orientation Qualitative/coarse shift relative to static landmarks COMMIT UPDATE /DEFER TRANSIENT
+> 2. Topological Inter-object relations Relational predicate transition ( on ,adjacent to )COMMIT UPDATE
+> 3. Semantic Addition / removal Entity set change (new appearance / permanent removal) COMMIT ADD /COMMIT REMOVE
+> 4. State & Attribute Open/close, ON/OFF Discrete state slot update within the same entity ID COMMIT UPDATE
+> 5. Kinematic Pedestrians / carts Transient variation lacking revisit persistence DEFER TRANSIENT /REJECT NOISE
+> 6. Scale Aggregation granularity Entity splitting/merging (absorbed via normalization) REJECT NOISE
+
+4) State & Attribute Changes: Changes in mutable internal states or functional attributes while the object’s spatial position and identity remain unchanged (e.g., door opening closed → open , or appliance power OFF → ON ). These are processed by updating discrete attribute slots within the canonical state encoder (Section III-C). 5) Kinematic / Transient Changes: Short-lived, non-persistent variations caused by dynamic agents such as pedestrians or temporarily parked carts. Committing transient entities to persistent memory creates “ghost objects” upon revisit; hence, they are filtered out via DEFER TRANSIENT .6) Scale & Granularity Changes: Variations in recognition granularity caused by observation distance or resolution differences (e.g., perceiving a pile of books collectively versus individually). Normalizing entities along a unified semantic granularity suppresses false-positive object additions via REJECT NOISE .
+
+C. System Overview and Formal Functional Requirements Specification 
+
+Grounded in the Spatio-Temporal Dec-POMDP formulation and the qualitative spatial abstraction principle, Fig. 1 illustrates the overall architecture of Textual Scene Mapper (TSM) , designed as a Pluggable Functional Architecture composed of model- and algorithm-agnostic functional blocks. Rather than locking the system into a specific vision-language model, retrieval database, or policy optimization library, this specification defines strict input–output interface contracts and functional invariants ( REQ-1.1 –REQ-3.4 ) across three architectural domains, summarized in Table II. The pipeline operates across three functional domains: 1) Stage 1: Environment Observation and Explicit Linguistic Parameterization (Front-End, REQ-1.1 –REQ-1.6 ): 
+
+Multi-view raw images It acquired by the sensor module ( REQ-1.1 ) are admitted to encoding only when the event-driven observation trigger gate ( REQ-1.2 ) detects a candidate change, and are immediately discarded upon encoding (REQ-1.3 ) to guarantee a replay-free memory footprint. Under the qualitative spatial abstraction principle (Section III-B.1), the front-end drives two parallel encoders without knowing future state-change queries: a free-form description encoder (ofree  
+
+> t
+
+, REQ-1.4 ) that flexibly verbalizes spatial layouts and visual attributes without raw coordinate lists, and a canonical state encoder (ostruct  
+
+> t
+
+= {(ck, ℓ k, σk,t )}, REQ-1.5 ) that extracts qualitative spatial relations ℓk anchored to static landmarks, discrete object states, and explicit occlusion tags ( unknown ) based on a canonical vocabulary schema. Their outputs are fused into a unified hybrid observation ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+(REQ-1.6 ), forming an explicit linguistic scene parameter basis. 2) Pluggable Memory Management and Policy Adaptation Domain ( REQ-2.1 –REQ-2.3 ): Viewed through our continual-learning-in-SLAM analogy, this back-end domain governs long-horizon parameter persistence and edge policy refinement. It comprises an external scene memory storage (Mt−1) paired with a self-evolving change memory pool 
+
+(Pt ) that retains landmark-anchored parameters and prunes noisy transition examples via revisit utility feedback (REQ-2.1 ); a spatio-temporal context retrieval module ( Rt ) that fetches relevant historical memories by landmark proximity and semantic similarity ( REQ-2.2 ); and an offline policy adaptation interface ( REQ-2.3 ) that distills protocol compliance into compact on-device language models. By enforcing strict input–output contracts, this domain supports degenerate operation in two-step change identification tasks by passing the prior observation ot−1 directly as 
+
+Rt .3) Stage 2: Scene Change Identification (SCI), Occlusion Decoupling, and Verification ( REQ-3.1 –REQ-3.4 ): The 
+
+dialogue-style SCI reasoning module ( REQ-3.1 ) compares Rt against ot to propose candidate memory edits. Next, the uncertainty and occlusion gating module ( REQ-3.2 ) enforces a structural decoupling invariant: transitions from a known state to an unobserved state ( known → unknown ) are classified as extrinsic viewpoint or foreground occlusions rather than physical removals, directly preventing catastrophic forgetting of accumulated symbolic parameters. Finally, the discrete memory action controller (REQ-3.3 ) outputs verified symbolic commands at ∈ Amem , and the deterministic verifier (REQ-3.4 ) audits schema compliance, entity-ID grounding, and safety constraints against ground truth. 
+
+D. Dialogue-Style State-Change Reasoning Protocol and Phased Validation Scope 
+
+Within REQ-3.1 , the memory-updating policy πθ (at | ot , Rt ) of the Spatio-Temporal Dec-POMDP is realized via structured natural language interaction ( Dialogue-Style Sequence Modeling ) [6]: Fig. 1. Overview of the modular Textual Scene Memory (TSM) requirements architecture. Solid-line blocks denote the core specification validated in v1, blocks marked with [!] indicate steps isolated under the controlled PoC protocol in Section IV, and dashed-line blocks represent pluggable extension interfaces ( REQ-1.2 , REQ-2.1 –2.3 , REQ-3.2 ) specified for long-horizon deployment in v2 and beyond.  
+
+> •
+
+Three-Tier Dialogue Prompt Structure: The inference model is conditioned on a three-tier prompt contract comprising: (1) a System Prompt defining the agent’s role, canonical schema rules, and the hard safety invariant prohibiting the classification of unknown states as physical disappearance ( COMMIT REMOVE ); (2) an Observation Prompt (User Turn) presenting the current hybrid parameters ot alongside the retrieved historical context Rt ; and (3) an Action Prompt (Assistant Turn) eliciting step-by-step logical chain-of-thought reasoning [7] followed by discrete memory operation commands in Amem . 
+
+> •
+
+Separation Between v1 PoC Validation and v2+ Autonomous Extensions: In Fig. 1, solid-line blocks define the core linguistic parameterization and reasoning specification. Among these, the five steps marked with [!] (REQ-1.1 ,
+
+REQ-1.4 , REQ-1.5 , REQ-1.6 , and REQ-3.1 /3.4 ) are executed under a strictly controlled manual PoC protocol in Section IV (Sets 1–10) to isolate representation invariance from engineering noise. Conversely, the dashed-line extension blocks ( REQ-1.2 , REQ-2.1 –2.3 , REQ-3.2 ) and programmatic automation of the [!] steps represent incremental engineering phases for v2 and beyond under identical input–output contracts, whose formal mathematical specifications and theoretical rationale are detailed below. 
+
+E. Formal Mathematical Specifications and Theoretical Rationale for Pluggable Modules 1) Event-Driven Trigger Gate ( REQ-1.2 ) and Self-Evolving Change Memory Pool ( REQ-2.1 , REQ-2.2 ): To maintain long-horizon consistency without retaining raw images, the pluggable observation gating and memory management modules satisfy the following formal specifications:  
+
+> •
+
+Candidate Event-Driven Gate via Representation-Space Bayesian Surprise ( REQ-1.2 ): To avoid frame-by-frame VLM captioning and discrete probability saturation, raw observations It are projected onto a similarity weight vector 
+
+wt ∈ ∆K−1 over coordinate-free deterministic typological descriptors (e.g., Bag-of-Words) to smooth domain noise. Defining Bayesian surprise in this representation space as the Kullback–Leibler (KL) divergence between the sequential prior P(θ | w<t ) predicted from past trajectories and the posterior P(θ | w≤t ) after observing wt :
+
+SBayes (t) = DKL 
+
+
+
+P(θ | w≤t ) P(θ | w<t )
+
+
+
+, (1) TABLE II SUMMARY OF FUNCTIONAL REQUIREMENTS SPECIFICATION (REQ-1.1 –REQ-3.4 ) AND INPUT –O UTPUT CONTRACTS 
+
+Req. ID Functional Module Input → Output Contract Functional Invariant & Theoretical Rationale 
+
+REQ-1.1 Multi-View Sensor Acquisition Physical/Sim Scene →
+
+Viewpoint-tagged raw image I(vi)
+
+> t
+
+Captures local spatial observations across patrol viewpoints without requiring global metric map alignment. 
+
+REQ-1.2 Observation Trigger Gate (Ext.) (It , Mt−1) → Trigger ∈ { 0, 1} Suppresses redundant encoding in static scenes via representation-space surprise ( SBayes (t) > τBayes ). 
+
+REQ-1.3 Immediate Raw-Image Disposal It → /0 (post-encoding) Enforces strict replay-free memory footprint; prohibits storing raw pixels or dense visual embeddings. 
+
+REQ-1.4 Free-Form Encoder ( ofree  
+
+> t
+
+) It → ofree  
+
+> t
+
+(qualitative text) Verbalizes open-ended layout/context under qualitative abstraction; eliminates raw floating-point 
+
+[x, y, z] lists. 
+
+REQ-1.5 Canonical State Encoder ( ostruct  
+
+> t
+
+) It → { (ck, ℓ k, σk,t )} Grounds discrete state slots in static landmarks and emits explicit unknown tags for occluded/out-of-view items. 
+
+REQ-1.6 Hybrid Parameter Fusion (ofree  
+
+> t
+
+, ostruct  
+
+> t
+
+) → ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+Constructs query-agnostic explicit linguistic parameters balancing descriptive coverage and viewpoint invariance. 
+
+REQ-2.1 External Scene Memory & Pool (Ext.) 
+
+(Mt−1, at ) → (Mt , Pt ) Persists landmark-anchored linguistic parameters and prunes noisy change records via revisit utility feedback. 
+
+REQ-2.2 Spatio-Temporal Retrieval (Ext.) (ot , Mt−1) → Rt Retrieves landmark-matched historical context within foundation model context limits (degenerates to ot−1
+
+in 2-step PoC). 
+
+REQ-2.3 Offline Policy Adaptation (Ext.) Doffline → πθ Adapts compact on-device language models via protocol imitation and verifier-guided optimization without online risk. 
+
+REQ-3.1 Dialogue-Style SCI Reasoning (ot , Rt ) → Draft at Infers intrinsic state transitions in a shared semantic space via a 3-tier prompt (System / Observation / Action). 
+
+REQ-3.2 Uncertainty & Occlusion Gating (Ext.) 
+
+(Draft at , ot , Rt ) → Verified at Decouples known → unknown transitions as observation occlusion rather than removal, preventing catastrophic forgetting. 
+
+REQ-3.3 Discrete Memory Action Controller Verified at → at ∈ Amem Emits symbolic parameter edits (COMMIT ADD/UPDATE/REMOVE ,
+
+DEFER TRANSIENT , REJECT NOISE ). 
+
+REQ-3.4 Deterministic Verifier (ut , at , Mt−1) → r ∈ {− 1, 0, +1} Enforces schema validity, ID grounding, and 
+
+unknown -deletion prohibition; computes MC-F1, CFR, and IAR. 
+
+downstream hybrid textual encoding is triggered only when SBayes (t) > τBayes , balancing computational efficiency with selective extraction of semantically meaningful events.  
+
+> •
+
+Self-Evolving Change Memory Pool and Erroneous Transition Pruning (REQ-2.1 , REQ-2.2 ): To pre-vent the accumulation of erroneous change records caused by perceptual misclassifications or viewpoint noise, a storage structure termed the Self-Evolving Change Memory Pool Pt = {κ1, . . . , κ|Pt |} with capacity limit Cpool 
+
+is embedded within the external scene memory Mt . Each entry κi = ( id i, δi, ctx i, verdict i,Ui, ni,tlast ,i) stores the canonical state transition δi, static-landmark-anchored qualitative spatial context ctx i, persistence label verdict i ∈{Persistent , Transient , Occlusion }, utility score Ui ∈ [0, 1] reflecting historical contribution to map consis-tency, and cumulative reference count ni. When retrieving past change examples for Rt (REQ-2.2 ), entries are ranked via a composite priority score integrating semantic similarity, utility, frequency penalty, and a novelty bonus Bnov (κi):Score (qt , κi) = wsim · Sim (qt , κi) + wutil ·Ui − wfreq · ln (1 + ni) + wnov · Bnov (κi). (2) Combined with hierarchical cluster-diverse selection across object categories to prevent retrieval bias, post-hoc revisit verification feedback (Credit t ∈ { 0, +1}) updates utility scores via Ui ← (1 − η)Ui + η · Credit t , naturally pruning noisy transition prompts over time while retaining reliable transition knowledge. 
+
+2) Two-Stage Offline Policy Adaptation ( REQ-2.3 ) and Deterministic Verifier ( REQ-3.4 ): To support autonomous real-time operation without cloud latency or bandwidth overhead in v2 and beyond, REQ-2.3 specifies an offline policy adaptation interface tailored to compact on-device Small Language Models (SLMs, 2B–7B parameters) [8], [9]. Rather than relying on risky online trial-and-error in physical environments, the specification defines a two-stage offline alignment contract: 1) Stage 1: Return-Agnostic Autoregressive SFT (Protocol Distillation): On an offline dialogue trajectory dataset 
+
+DSFT = {τ(k)}MSFT  
+
+> k=1
+
+, the model minimizes the negative log-likelihood of imitating ground-truth memory operation responses a(k),it ∈ Amem conditioned on the dialogue history τ(k) 
+
+> ≤(u(k),it)
+
+:
+
+LSFT (θ ) = − 1
+
+MSFT 
+
+> MSFT
+
+# ∑ 
+
+> k=1
+> T(k)
+
+# ∑
+
+> t=1
+> N
+
+# ∑
+
+> i=1
+
+log Pθ
+
+
+
+a(k),it τ(k) 
+
+> ≤(u(k),it)
+
+
+
+. (3) 2) Stage 2: OOD Boundary Filtering and GRPO Alignment: Constructing a boundary subset DOOD containing hard cases where the SFT policy πθSFT commits misclassifications or constraint violations, the policy maximizes the Group Relative Policy Optimization (GRPO) [10] objective over G sampled candidate responses {aij}Gj=1 using group-relative advantages ˆ A j,s:
+
+JGRPO (θ ) = Euit ∼DOOD , {aij }Gj=1∼πθSFT 
+
+(
+
+1
+
+G
+
+> G
+
+# ∑
+
+> j=1
+
+1
+
+|aij| 
+
+> |aij|
+
+# ∑
+
+> s=1
+
+min 
+
+h
+
+ρ j,s(θ ) ˆA j,s,
+
+clip  ρ j,s(θ ), 1 − ε, 1 + ε ˆA j,s
+
+i
+
+− β DKL 
+
+πθ ∥ πref 
+
+)
+
+. (4) The Deterministic Rule-Based Verifier (REQ-3.4 ) responsible for both GRPO reward assignment and automated benchmark evaluation enforces the valid action constraint set Avalid (uit , Mt−1) ⊆ Amem [2]—requiring (i) valid JSON schema [11] compliance, (ii) reference only to existing entity IDs in Mt−1 or ot , and (iii) strict prohibition of issuing 
+
+COMMIT REMOVE for entities in the unknown state—and computes a three-tier scalar reward against ground truth ˆ ait :
+
+r(uit , ait ) = 
+
+
+
++1, if ait = ˆait and ait ∈ Avalid ,
+
+0, if ait̸ = ˆait and ait ∈ Avalid ,
+
+−1, if ait /∈ Avalid ,
+
+(5) where +1 rewards exact ground-truth compliance, 0 grants safe deferral without catastrophic forgetting, and −1 penalizes syntactic errors, hallucinated entity IDs, or erroneous deletion of unknown objects. Furthermore, during inference, if greedy decoding produces an invalid operation ( ait /∈ Avalid ), fallback resampling from a top-p/top-k truncated distribution prevents logical corruption of the scene memory. 
+
+3) Information-Theoretic Rationale and Long-Horizon Evaluation Metrics: The theoretical justification for why our architecture achieves accurate spatial reasoning while discarding raw images lies in decoupling the end-to-end information transformation into two distinct stages:  
+
+> •
+
+Lossy Domain-Invariant Compression via Linguistic Scene Parameterization (Front-End): Mapping visual observa-tions It to hybrid textual observations ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+(H(ot ) ≪ H(It )) constitutes intentional lossy compression [12] that identifies explicit linguistic scene parameters prior to knowing future state-change queries. By eliminating raw coordinate serialization in favor of qualitative spatial descriptions (e.g., two-significant-digit approximations) and static-landmark-anchored discrete state schemas (including unknown tags), the front-end acts as a structured information bottleneck that selectively discards extrinsic observation noise (metric drift, illumination shifts, and viewpoint offsets) while preserving query-agnostic sufficient statistics despite the absence of experience replay.  
+
+> •
+
+Lossless Shared Semantic Space Embedding and Discrete Stability–Plasticity Control (Back-End): The dialogue prompt ut integrating canonical scene parameters and retrieved historical context is tokenized into a lossless discrete token sequence and embedded into a unified pretrained semantic space Rd [13]. Unlike numerical-vector sequence modeling [5], which suffers from representation mismatch across heterogeneous modules, operating within a shared linguistic parameter space allows a frozen foundation model to leverage pretrained commonsense reasoning without geometric reconstruction or model weight updates. Furthermore, this architecture directly resolves the four continual-learning challenges identified in Section II-C: static-landmark anchoring and canonical slots regularize discrete parameter edits against lexical drift (preserving entity identity without continuous weight regularization), while structured uncertainty gating ( known → unknown 7 → REJECT NOISE / DEFER TRANSIENT ) decouples observation shifts from true environmental changes and prevents catastrophic forgetting even without ground-truth supervision at deployment. To quantitatively evaluate long-horizon performance once the fully automated pipeline (programmatic execution of the 
+
+[!] steps and dashed extension blocks in Fig. 1) is deployed in v2 and beyond, we define three standard evaluation metrics: 1) Map Consistency F1 Score (MC-F1): The harmonic mean of precision and recall between the final scene memory 
+
+MT at the end of a long-horizon patrol and the true 3D semantic state set S ∗ 
+
+> T
+
+reflecting only persistent changes (MC-F1 = 2 · Precision · Recall /(Precision + Recall )). TABLE III MIGRATION DESIGN FROM CONTROLLED MANUAL PROTOCOL (V1) TO FULLY AUTOMATED PIPELINE (V2 AND BEYOND )                  
+
+> Pipeline Stage (Fig. 1) Controlled Protocol in This Study (v1) Programmatic Implementation Design (v2 and Beyond)
+> 1. Multi-View Observation (REQ-1.1 ,1.2 )Manual camera placement and state rendering in Isaac Sim GUI
+> Headless Automated Data Generation & Surprise Gating:
+> Automated camera trajectory sampling and randomized object state transitions with ground-truth JSON export, paired with Bayesian surprise event gating ( SBayes (t)>τBayes ). 2. Textual Encoding ( P1 ,P2 ) & Fusion ( REQ-1.4 –1.6 )Manual image attachment in chat UI and manual concatenation of ofree
+> t⊕ostruct
+> t
+> Asynchronous Batch Inference & Schema-Constrained Decoding: Parallel VLM batch encoding with JSON Schema constrained decoding and automated vocabulary expansion from external state datasets (OSCaR [3], ChangeIt-Frames [4]). 3. SCI Reasoning ( P3 ) & Memory ( REQ-2.1 –2.3 ,
+> 3.1 –3.3 )Manual copy-pasting of two-step notes into chat UI for direct text comparison
+> Autonomous Reasoning Loop & Spatio-Temporal Retrieval:
+> Automated read/write control over external memory Mtand memory pool Pt, uncertainty filtering rejecting known →
+> unknown transitions, and two-stage offline edge SLM adaptation. 4. Quantitative Evaluation (REQ-3.4 )Experimenter audit and tallying under deterministic counting rules
+> Deterministic Verifier Evaluation Harness: Automated matching between structured outputs and simulation ground-truth JSON to continuously compute MC-F1, CFR, and IAR.
+
+2) Catastrophic Forgetting Rate (CFR): The proportion of known objects that still physically exist in the environment but became unknown due to viewpoint shifts or occlusions and were erroneously deleted ( COMMIT REMOVE ) or overwritten (lower is better). 3) Invalid / Out-of-Distribution Action Rate (IAR): The fraction of generated memory operation commands at that violate the deterministic verifier’s valid action set Avalid (ut , Mt−1), defined as IAR = 1 
+
+> T
+
+∑Tt=1 I(at /∈ Avalid (ut , Mt−1)) .
+
+4) Phased Migration Design Toward Full Programmatic Automation: Building upon the empirically validated effectiveness of hybrid textual encoding, the manual [!] steps and dashed extension blocks in Fig. 1 are scheduled for complete programmatic automation in v2 and beyond through four modular engineering replacements that preserve the exact input– output contracts specified in Table II, as summarized in Table III: IV. F OUNDATIONAL PROOF -OF -C ONCEPT VALIDATION OF CORE REQUIREMENTS 
+
+In this section, we empirically validate the foundational core of our architectural specification—namely, hybrid textual encoding ( ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+, REQ-1.4 –1.6 ) under strict raw-image disposal ( REQ-1.3 ) and dialogue-style state-change reasoning ( REQ-3.1 , REQ-3.4 )—on a multi-view benchmark dataset in a 3D physics simulator. We detail the experimental setup, compared representations, deterministic counting rules, quantitative and qualitative findings, and the methodological justification explaining why our human-controlled evaluation protocol establishes rigorous validity as a Proof-of-Concept (PoC). 
+
+A. Experimental Environment and Controlled Evaluation Protocol (Sets 1–10) 1) Simulation Environment and Multi-View State-Change Dataset: To rigorously decouple camera viewpoint shifts (extrinsic observation noise) from intrinsic environmental changes, we constructed a 10-set indoor benchmark dataset (five kitchen sets and five bedroom sets) using the Isaac Sim 5.1.0 physics simulator ( REQ-1.1 ). Each set consists of three rendered views (set N A, set N B, and set N C) at a resolution of 1920 × 1080 using a wide-angle camera (focal length 14 mm, horizontal aperture 20 .955):  
+
+> •
+
+Reference Observation ( IA, set N A): Captured from Camera 1, depicting the initial scene prior to any environmental state change.  
+
+> •
+
+Viewpoint-Shifted Static Observation ( IB, set N B): Captured from a nearby viewpoint (Camera 2) within the same room. All object states remain completely identical to IA; only the camera viewpoint has shifted.  
+
+> •
+
+Viewpoint-Shifted Changed Observation ( IC, set N C): Captured from Camera 2 after applying exactly one intrinsic state change (open/closed or on/off) to a single target object in the scene. Fig. 2 shows the rendered multi-view triplets across all ten sets, and Table IV summarizes the corresponding room environments, ground-truth state changes in IC, and their categories in our change taxonomy (Section III-B.2). 
+
+2) Compared Representations and Controlled Prompt Design: We employed Gemini (model: Hydrogen) as the foundation model. To completely eliminate context leakage across trials, every inference run was executed once in a fresh, independent chat session. We compared two explicit linguistic parameter representations:  
+
+> •
+
+Baseline Representation (Free-Form Description Only: ofree  
+
+> t
+
+, REQ-1.4 ): Uses solely the free-form descriptive note 
+
+X1 generated by applying Prompt P1 (instructing the model to describe the visual scene qualitatively in detail without raw metric coordinates) to each observation IX (X ∈ { A, B,C}). Kitchen Environment (Sets 1–5)               
+
+> (a) Set 1: Refrigerator door ( closed →open )
+> (b) Set 2: Pot lid ( lid on →lid off )
+> (c) Set 3: Cabinet door ( closed →open )
+> (d) Set 4: Oven door ( closed →open )
+> (e) Set 5: Rice cooker lid ( lid closed →lid open )
+
+Bedroom Environment (Sets 6–10)           
+
+> (f) Set 6: Laptop lid ( closed →open )
+> (g) Set 7: Cupboard drawer ( closed →open )
+> (h) Set 8: Cupboard door ( closed →open )
+> (i) Set 9: Desk drawer ( closed →open )
+> (j) Set 10: Table lamp ( off →on )
+
+Fig. 2. Multi-view benchmark dataset across kitchen (Sets 1–5, left) and bedroom (Sets 6–10, right) environments rendered in Isaac Sim 5.1.0. In each triplet, from left to right: reference observation ( IA), viewpoint shift only ( IB), and single intrinsic state change ( IC ). TABLE IV ENVIRONMENT SETTINGS AND GROUND -T RUTH STATE CHANGES IN IC (S ETS 1–10) 
+
+Set Room Intrinsic State Change in IC (Ground Truth) Change Category (Section III-B.2) 
+
+1 Kitchen Refrigerator door ( closed → open ) State & Attribute 2 Kitchen Pot lid ( lid on → lid off ) Topological & State 3 Kitchen Cabinet door ( closed → open ) State & Attribute 4 Kitchen Oven door ( closed → open ) State & Attribute 5 Kitchen Rice cooker lid ( lid closed → lid open ) State & Attribute 6 Bedroom Laptop lid ( closed → open ) State & Attribute 7 Bedroom Cupboard drawer ( closed → open ) Geometric & State 8 Bedroom Cupboard door ( closed → open ) State & Attribute 9 Bedroom Desk drawer ( closed → open ) Geometric & State 10 Bedroom Table lamp ( off → on ) State & Attribute  
+
+> •
+
+Proposed Representation (Hybrid Linguistic Parameterization: ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+, REQ-1.4 –1.6 ): Concatenates the free-form note X1 with the structured state list X2 generated by Prompt P2 . Grounded in canonical object-state vocabularies established in external object-state benchmarks such as OSCaR [3] and ChangeIt-Frames [4], Prompt P2 
+
+defines a unified 23-category dictionary covering kitchen and bedroom appliances and fixtures with discrete state slots (open /closed , on /off , lid on /lid off ) anchored to static landmarks alongside an explicit unknown tag for occluded or unobservable states, outputting (object, state) tuples. For Scene Change Identification (SCI), raw images were strictly discarded ( REQ-1.3 ) and the text-to-text comparison Prompt P3 (REQ-3.1 ) was applied across 40 pairs: (1) A vs. B (IA vs. IB: viewpoint shift only; ground truth is “no change”) and (2) A vs. C (IA vs. IC: viewpoint shift plus a single intrinsic state change; ground truth is solely the single item in Table IV). TABLE V QUANTITATIVE COMPARISON OF MULTI -V IEW SCENE CHANGE IDENTIFICATION (S ETS 1–10) 
+
+Set Target Object Baseline A vs. B Baseline A vs. C Proposed A vs. B Proposed A vs. C False Pos. ( ↓) Found / False Pos. ( ↓) False Pos. ( ↓) Found / False Pos. ( ↓)
+
+1 Refrigerator door 10 Yes / 10 15 Yes / 5 2 Pot lid 14 Yes / 14 0 Yes / 0 
+
+3 Cabinet door 12 Yes / 10 0 Yes / 0 
+
+4 Oven door 12 Yes / 18 3 Yes / 0 
+
+5 Rice cooker lid 14 Yes / 8 10 Yes / 3 6 Laptop lid 15 Yes / 13 1 Yes / 3 7 Cupboard drawer 14 Yes ∗ / 15 2 Yes / 3 8 Cupboard door 16 No / 13 4 Yes / 5 9 Desk drawer 8 Yes / 8 6 Yes / 1 10 Table lamp 16 Yes / 15 8 Yes / 2 
+
+Total All 10 Sets 131 9/10 (90%) / 124 49 (–62.6%) 10/10 (100%) / 22 (–82.3%)    
+
+> ∗In Set 7 Baseline A vs. C, the model described the drawer’s geometric appearance as a pull-out box without explicitly stating a closed →open
+> transition.
+
+3) Deterministic Evaluation Counting Rules: All 40 comparison outputs were audited under identical deterministic counting rules ( REQ-3.4 ) for both representations. Each bullet point reported by the model as a difference or state change was counted as one reported change. Notes explicitly attributed by the model solely to camera viewpoint shifts and lists of unchanged states were excluded, whereas erroneous reports of non-state visual differences (lexical drift) and transitions from a known state to unknown (due to viewpoint shift or occlusion) were counted as false positives. 
+
+B. Experimental Results and Quantitative/Qualitative Analysis 
+
+Table V presents the per-set and aggregate quantitative comparison between the baseline and proposed representations across all ten sets. From the experimental results, three core empirical findings emerge: 1) 100% Recall of Intrinsic State Changes Under Severe Viewpoint Shifts: Whereas the free-form baseline failed to detect the true change in Set 8 (Fig. 2h)—misidentifying the two viewpoints as entirely different rooms due to large camera displacement (9/10 sets, 90% recall)—our proposed hybrid representation preserved spatial identity via static-landmark-anchored canonical descriptions and accurately identified the true state change across all 10 sets (100% recall) without retaining raw images. Moreover, in Set 7 (Fig. 2g), while the baseline only described the drawer’s geometric appearance as a pull-out box without recognizing the semantic state transition, our hybrid schema explicitly captured the closed → open transition. 2) 72.2% Overall Reduction in False Positives: Across all 20 comparisons, total false positives dropped from 255 in the baseline (131 in A vs. B and 124 in A vs. C) to 71 in our proposed method (49 in A vs. B and 22 in A vs. C), representing an overall reduction of 72.2% (62.6% under pure viewpoint shifts in A vs. B, and 82.3% under combined viewpoint and state changes in A vs. C). This confirms that the structured state schema ostruct  
+
+> t
+
+(REQ-1.5 ) effectively suppresses lexical drift in free-form text. 3) Achievement of Zero-False-Positive Inference: While the baseline failed to achieve zero false positives in any comparison (0/20), our proposed method achieved completely error-free change identification (zero false positives) in two A vs. B sets (Sets 2 and 3; Figs. 2b–c) and three A vs. C sets (Sets 2, 3, and 4; Figs. 2b–d). Residual false positives in sets with steep camera angle changes (e.g., Set 1 A vs. B; Fig. 2a) were primarily triggered by boundary objects leaving the field of view ( known → unknown ), empirically motivating the dedicated uncertainty and occlusion gating module ( REQ-3.2 ) specified for long-horizon deployment. 
+
+C. Methodological Justification of the Human-Controlled Protocol as a Proof-of-Concept (v1) 
+
+In the experiments presented in Sections IV-A and IV-B, the five core steps marked with [!] in Fig. 1 and Section III-D ( REQ-1.1 , REQ-1.4 , REQ-1.5 , REQ-1.6 , and REQ-3.1 /3.4 ) were executed under a strictly controlled manual operation protocol by the experimenter. Adopting a human-controlled protocol rather than full programmatic automation at this initial stage establishes rigorous methodological legitimacy as a Proof-of-Concept (PoC) for three fundamental reasons: 1) Pure Isolation of Representation Bottlenecks (Eliminating Confounding Factors): In a fully automated end-to-end pipeline, system-level engineering noise—such as API timeouts, asynchronous batch-processing context contamination, or JSON parser syntax errors—can confound experimental outcomes, making it impossible to distinguish intrinsic limitations of the proposed linguistic scene parameterization from pipeline implementation bugs. By manually initiating an independent fresh chat session per trial and strictly controlling identical prompts ( P1 –P3 ) and hybrid text concatenation, we purely isolated and measured the intrinsic information preservation and viewpoint invariance of 
+
+ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+.2) Full Transparency and Token-Level Auditability: Because all raw rendered images (set N A/B/C), intermediate generated textual parameters (A1–C2), and comparison reasoning logs (set N base/prop AB/AC) are preserved and audited by the experimenter, the exact root causes of failure modes or residual false positives (such as sensitivity to steep camera angle shifts in Set 1 A vs. B and known → unknown boundary transitions) can be completely traced at the token level without black-box opacity. 3) Establishing an Empirical Gold Standard for the Deterministic Verifier ( REQ-3.4 ): Auditing all 40 comparison outputs under deterministic counting rules (Section IV-A.3) provides the empirical foundation for edge-case decision rules—such as distinguishing visual phrasing variations from genuine state transitions and strictly prohibiting 
+
+COMMIT REMOVE on unknown transitions—that must be encoded into the deterministic rule-based verifier ( REQ-3.4 
+
+and Section III-E.2) in subsequent automated phases. V. C ONCLUSION 
+
+A. Summary of Contributions 
+
+In this paper, we formulated long-horizon Textual Scene Memory (TSM) maintenance as explicit linguistic scene parameterization and established the formal system requirements specification and pluggable functional architecture for 
+
+Textual Scene Mapper (TSM) , enabling mobile robots in long-term autonomy to maintain a logically consistent environment map under strict raw-image disposal. Our main contributions are summarized as follows: 1) Spatio-Temporal Dec-POMDP Formulation and Qualitative Spatial Abstraction: Viewed through the continual learning analogy in SLAM—where irreversible scene-to-text translation updates symbolic scene parameters without experience replay—we formulated long-term map maintenance as a Spatio-Temporal Dec-POMDP. Under the architectural invariant of qualitative spatial abstraction (which eliminates high-precision metric coordinate serialization in favor of intuitive descriptions, e.g., two-significant-digit approximations), we systematized six categories of intrinsic scene changes distinct from extrinsic observation noise alongside a discrete memory action space ( Amem ). 2) Complete Modular Requirements Specification ( REQ-1.1 –REQ-3.4 ) and Occlusion Decoupling: We defined strict, implementation-agnostic input–output interface contracts across the entire pipeline, centering on parallel hybrid textual encoding ( ot = ofree  
+
+> t
+
+⊕ ostruct  
+
+> t
+
+) anchored to static landmarks with explicit unknown uncertainty tags. By enforcing a structural decoupling invariant between viewpoint-induced occlusion ( known → unknown ) and physical disappearance, our specification prevents catastrophic forgetting of accumulated symbolic parameters without retaining raw images. 3) Foundational PoC Validation of Core Requirements: Through controlled multi-view experiments in Isaac Sim 5.1.0 (Sets 1–10) that isolated representation invariance from system-level confounding factors while establishing full token-level auditability, we empirically demonstrated that our hybrid linguistic parameterization achieves 100% recall (10/10 sets) of true state changes while reducing total false positives by 72.2% (62.6% under pure viewpoint shifts and 82.3% under combined viewpoint and state changes) compared to the free-form baseline. 
+
+B. Future Work 
+
+In future work, we will incrementally instantiate the pluggable extension interfaces specified in Sections III-C–III-E while preserving the exact input–output contracts validated in v1. First, we will automate the front-end observation trigger (REQ-1.2 ) via representation-space Bayesian surprise and scale canonical state encoding ( REQ-1.5 ) using external object-state vocabularies (such as OSCaR [3] and ChangeIt-Frames [4]) to evaluate long-horizon patrol trajectories under our automated metrics (MC-F1, CFR, and IAR). Second, we will integrate external scene memory persistence, self-evolving change memory pools ( REQ-2.1 ), spatio-temporal context retrieval ( REQ-2.2 ), and dedicated occlusion gating ( REQ-3.2 )to further advance continual-learning stability across multi-room, multi-session deployments. Finally, we will execute our two-stage offline policy adaptation contract ( REQ-2.3 )—combining protocol imitation (SFT) with deterministic-verifier-guided constraint optimization (GRPO)—for compact on-device Small Language Models (SLMs), realizing autonomous, real-time, edge-native textual scene memory maintenance without cloud dependency. REFERENCES [1] Frans A Oliehoek and Christopher Amato. A Concise Introduction to Decentralized POMDPs . Springer, 2016. [2] Michael Ahn, Anthony Brohan, Noah Brown, Yevgen Chebotar, Omar Cortes, Byron David, Chelsea Finn, Chuyuan Fu, Keerthana Gopalakrishnan, Karol Hausman, et al. Do as i can, not as i say: Grounding language in robotic affordances. arXiv preprint arXiv:2204.01691 , 2022. [3] Nguyen Nguyen, Jing Bi, Ali Vosoughi, Yapeng Tian, Pooyan Fazli, and Chenliang Xu. Oscar: Object state captioning and state change representation. In Findings of the Association for Computational Linguistics: NAACL 2024 , pages 3565–3576, 2024. [4] Tom´ aˇ s Souˇ cek, Jean-Baptiste Alayrac, Antoine Miech, Ivan Laptev, and Josef Sivic. Look for the change: Learning object states and state-modifying actions from untrimmed web videos. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 13012–13021, 2022. [5] Lili Chen, Kevin Lu, Aravind Rajeswaran, Kimin Lee, Aditya Grover, Misha Laskin, Pieter Abbeel, Aravind Srinivas, and Igor Mordatch. Decision transformer: Reinforcement learning via sequence modeling. In Advances in Neural Information Processing Systems , volume 34, pages 15084–15097, 2021. [6] Timo Schick, Jane Dwivedi-Yu, Roberto Dess` ı, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. Toolformer: Language models can teach themselves to use tools. In Advances in Neural Information Processing Systems , volume 36, pages 68539–68551, 2023. [7] Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed H. Chi, Quoc V. Le, and Denny Zhou. Chain-of-thought prompting elicits reasoning in large language models. In Advances in Neural Information Processing Systems , volume 35, pages 24824–24837, 2022. [8] Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang, Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei Huang, et al. Qwen technical report. 
+
+arXiv preprint arXiv:2309.16609 , 2023. [9] Aaron Grattafiori, Abhinanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, et al. The llama 3 herd of models. arXiv preprint arXiv:2407.21783 , 2024. [10] Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, YK Li, Y Wu, et al. Deepseekmath: Pushing the limits of mathematical reasoning in open language models. arXiv preprint arXiv:2402.03300 , 2024. [11] JSON Schema. JSON schema: A media type for describing JSON documents. https://json-schema.org/ , 2020. Accessed: 2026-11-28. [12] Thomas M Cover and Joy A Thomas. Elements of Information Theory . Wiley-Interscience, 2nd edition, 2006. [13] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. Attention is all you need. In Advances in Neural Information Processing Systems , volume 30, pages 5998–6008, 2017.

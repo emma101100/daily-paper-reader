@@ -1,0 +1,88 @@
+Title: Suzuri: A Local-First, AI-Native Research Development Environment
+
+URL Source: https://arxiv.org/pdf/2611.39125v1
+
+Published Time: Tue, 01 Dec 2026 02:49:08 GMT
+
+Number of Pages: 5
+
+Markdown Content:
+# Suzuri: A Local-First, AI-Native Research Development Environment 
+
+Harry Jiannan Wang 
+
+University of Delaware 
+
+hjwang@udel.edu 
+
+## Abstract 
+
+AI has already changed how research is done: agents search literature, draft prose, and write and run analysis code. What has not changed is where . The work remains scattered across a reference manager, a notes app, a writing tool, a code editor, and a chat window: what human and agent produce crosses tool boundaries as pasted text and exported files, the author pays in constant application-switching, and the agent never sees the whole project. Part of the solution has already emerged bottom-up: local-first, plain-markdown knowledge management—vaults of files that humans read rendered and agents read raw—has gained wide traction. But writing still happens in another tool and code in a third, and agents are native to the code editor and the chat window—not to the place where notes, sources, and the manuscript live. We name the missing tool the Research Development Environment 
+
+(RDE)—the scholarly analogue of the IDE, defined by five properties—and present Suzuri, an open-source RDE built as a fork of the Zed editor, in which agent chat, skill runs, and Model Context Protocol (MCP) calls to external services, scientific writing and typesetting, and code and data analysis all happen in one folder on local disk. Suzuri is extensible by design: we demonstrate Kiroku, a skill for human–agent behavior analytics that reconstructs and analyzes the research process from Claude Code logs, and present key features under development and the future roadmap. 
+
+## 1 Introduction 
+
+The AI-native research workflow already exists. Researchers ask agents to survey literature, draft related-work sections, write and run analysis code, and critique their own arguments; systems that automate the research lifecycle end-to-end presuppose exactly this mode of work [Lu et al., 2024, Wei et al., 2025]. What does not yet exist is a place where that workflow lives: the researcher writes notes in one tool, papers in another, code in a third, keeps references in a fourth—and the agent, in a chat window, sees none of them. Every boundary taxes the work: the researcher ferries material from tool to tool by hand, the agent acts only on whatever fragment is pasted into its window, and research productivity pays for both. Local-first, plain-markdown knowledge management has found its flagship in Obsidian 1: the notes are plain markdown files on your own disk, and the app is a rendering layer over them. The same property turned out to be exactly what agents need. Karpathy [2026] describes agent-maintained personal knowledge bases—wikis of markdown files that an LLM extends and cross-references as sources arrive—built on Obsidian precisely because agents read the same plain files that humans read rendered. Plain local files are the substrate on which humans and agents genuinely share a workspace, and research artifacts are moving the same way, with agent-native formats proposed to succeed the 
+
+> 1https://obsidian.md
+> 40th Conference on Neural Information Processing Systems (NeurIPS 2026). Workshop: AI-Native Academia: Authorship, Peer Review, and Conference Governance under AI. arXiv:2611.39125v1 [cs.HC] 28 Nov 2026
+
+PDF paper itself [Liu et al., 2026]. But a knowledge vault does not compile a paper, render a PDF next to the paragraph citing it, or run code: the substrate is not an environment. This paper names the missing tool category and reports a working implementation. We define the 
+
+Research Development Environment by five properties and present Suzuri, an open-source RDE forked from the Zed editor, 2 together with its ecosystem and a roadmap from reference management to claim-level provenance. 
+
+## 2 The Research Development Environment 
+
+We define a Research Development Environment as a workspace satisfying five properties; we state them as properties, not a product, so that nothing below depends on one vendor. 
+
+P1. Local-first with plain files. Notes, source PDFs, bibliography, data, code, and the manuscript are files in one directory tree on local disk, in formats that outlive the tool—so an agent can reach everything the author can, by reading and writing files, with no API, export, or copy-paste step between them. 
+
+P2. Native rendering of every research artifact. Markdown, L ATEX and Typst with live compiled output, and PDFs render inside the environment, so no part of the work requires another application. 
+
+P3. Code and analysis in place. Program scripts (Python, R, TypeScript, Jupyter notebooks, . . . ) execute inside the environment against the folder’s own data—the computational half of research is a default component, not another application. 
+
+P4. Agents as native workspace participants. Agents act through permissioned, logged tool calls, and their output arrives as reviewable edits to files—not as chat text the human retypes. 
+
+P5. Extensible by construction. New capability arrives as components—agent skills, Model Con-text Protocol (MCP) servers, editor extensions—rather than as changes to the editor, so the environment grows into an ecosystem rather than a monolith. Table 1 situates familiar tools against these properties: each covers a slice, none covers all five. Table 1: Familiar tools against the five RDE properties, from public documentation as of August 2026. ✓ = supported by default; ◦ = partial or via extensions; blank = not available.                       
+
+> Suzuri Obsidian Overleaf Zed/Cursor P1 Local-first plain files ✓✓✓
+> P2 Native rendering ✓◦◦◦
+> P3 Code & analysis in place ✓◦
+> P4 Agents native ✓◦◦✓
+> P5 Extensible ✓✓✓
+> Open source ✓◦◦
+
+## 3 Suzuri: an open RDE and its ecosystem 
+
+Suzuri is an open-source RDE built as a fork of the Zed editor. 3 Building on a code editor rather than a writing tool is the central design decision: the editor already supplies version control, language servers, task running, a terminal, and a mature agent-integration surface—agents arrive over the Agent Client Protocol (ACP), reach outward through MCP servers, and act under per-tool permission rules with edits landing as accept/reject diffs. We chose Zed over the more popular VS Code for three reasons: it is a native, GPU-accelerated Rust editor rather than an Electron app, so the rendering surfaces Suzuri adds—live preview, PDF, typeset output—stay fast; ACP originated there, making external agents first-class rather than bolted on; and it carries an active extension community. What a code editor lacks is everything a writer needs; Suzuri’s additions are confined mostly to fork-owned    
+
+> 2https://zed.dev
+> 3Suzuri (GPL-3.0) and Kiroku (MIT) are open source: https://github.com/harrywang/suzuri and https:// github.com/harrywang/kiroku .
+
+2Table 2: Suzuri against the five RDE properties, as of v0.5.8. Shipped means implemented and in daily use. 
+
+Status Mechanism 
+
+P1 Local-first files Shipped Markdown notes, PDFs, .bib , data and code in one di-rectory on local disk that agents read and write directly; 
+
+[[wikilinks]] , backlinks, and broken-link diagnostics via a PKM language server; a citation picker pulls Zotero items into 
+
+refs/refs.bib and refs/*.pdf .P2 Native rendering Shipped Markdown renders in place and reveals its source under the cursor (tables, callouts, embeds, editable frontmatter, Pandoc-style [@key] citations rendered in any of ∼80 CSL styles); a native PDF pane with real text selection; L ATEX and Typst live preview with self-installing compilers; export to PDF, Word, HTML, L ATEX, and EPUB. P3 Code & analysis Shipped Jupyter kernels power a REPL in ordinary source files; .ipynb 
+
+notebooks open, run, and save; every language Zed already supports (Python, R, TypeScript, . . . )—syntax, LSP, debugger, terminal, task runner—carries over unchanged. P4 Agent participants Shipped External agents (Claude Code, Codex, . . . ) hosted in-workspace over ACP, running against the same directory the author is editing; per-tool permission rules distinguishing auto-run from confirm-first actions; agent edits land in buffers as accept/reject diffs. P5 Extensibility Shipped Agents arrive over ACP carrying their own skills; MCP servers connect external services; Zed’s extension and language-server surfaces are inherited. Kiroku ships as a skill, not an editor feature. 
+
+Figure 1: Suzuri in use on a test project, one window over one local folder: the project panel, a L ATEX source buffer and its live-compiled PDF, and an agent thread that has just extended the document and re-run the compiler. components for markdown live preview, PDF viewing, and typeset preview. Table 2 maps the five properties onto release v0.5.8; Figure 1 shows the environment in use. Because Suzuri inherits Zed’s extension surfaces and hosts agents that carry their own skills and MCP connections, RDE capabilities do not have to be built into the editor. We demonstrate this extensibility by building Kiroku, a skill that archives the agent harness’s own session transcripts into the project folder and analyzes them in two ways. First, we adopt CRAFT from our prior 3Figure 2: Kiroku’s report for a different, four-session research project, shown to illustrate the report; the run on this paper’s own session is reported in the text. Top: the CRAFT operator profile and session aggregates, then the research-process profile attributing logged evidence to the eight-stage pipeline of Liu et al. [2025]; stages with no logged trace read no evidence , not zero effort. work AgentFit 4: five dimensions scoring how effectively the human drives the agents (Figure 2, top)—Context (context and cache use), Reach (tools, subagents, skills), Autonomy (runs without correction), Flow (consistency over time), and Throughput (output per session and dollar). Second, we add research-process analytics based on the Agent-Based Auto Research pipeline of Liu et al. [2025] (Table 3; Figure 2, bottom), attributing each stage only from observable evidence: scholarly hosts fetched, file types written, binaries run. Run on the session that wrote this paper, it found evidence for two of eight stages—Literature (71%) and Paper (29%)—and, instructively, nothing for Idea, although the five properties of Section 2 were the session’s actual intellectual work: a log-derived record is good evidence of what was touched and poor evidence of what was thought. Table 3: The Agent-Based Auto Research pipeline [Liu et al., 2025]: four phases over eight stages, the model Kiroku attributes logged evidence to.              
+
+> Phase Stages
+> Preliminary Research Literature ·Idea ·Method Empirical Study Experiment Paper Development Paper ·Evaluation ·Rebuttal Dissemination Promotion
+
+## 4 Conclusion and Future Work 
+
+In this paper we named the Research Development Environment as the missing tool category for AI-native research, defined it by five properties, and presented Suzuri as a working, open implementation. The project is gaining initial traction, with community-contributed code already merged, and we present this work at the workshop as a call for participation and contribution—toward a new research workflow and environment for AI-native academia. Suzuri is still at an early stage. It now ships reference management: a cite-picker brings Zotero items into the folder as plain files ( refs/refs.bib , refs/*.pdf ) that human and agent read and write alike. The main item still ahead is provenance —from logged tool calls on version-controlled files, Suzuri’s environment tracking can record whether each manuscript span was typed by the author, pasted in, or written by an agent, and by which agent turn. 
+
+> 4https://github.com/harrywang/agentfit
+
+4References 
+
+Andrej Karpathy. llm-wiki: LLM agents building and maintaining personal knowledge bases of mark-down files. https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f ,2026. GitHub gist, April 2026. Chengwei Liu, Chong Wang, Jiayue Cao, Jingquan Ge, et al. A vision for auto research with LLM agents. arXiv preprint arXiv:2504.18765 , 2025. Jiachen Liu, Jiaxin Pei, Jintao Huang, Chenglei Si, Ao Qu, Xiangru Tang, et al. The last human-written paper: Agent-native research artifacts. arXiv preprint arXiv:2604.24658 , 2026. Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha. The AI scientist: Towards fully automated open-ended scientific discovery. arXiv preprint arXiv:2408.06292 , 2024. Jiaqi Wei, Yuejin Yang, Xiang Zhang, Yuhan Chen, Xiang Zhuang, et al. From AI for science to agentic science: A survey on autonomous scientific discovery. arXiv preprint arXiv:2508.14111 ,2025. 5

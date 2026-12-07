@@ -1,0 +1,271 @@
+Title: Think Again: Self-challenging Interventions for Autonomous ML Research
+
+URL Source: https://arxiv.org/pdf/2612.01040v1
+
+Published Time: Wed, 02 Dec 2026 02:44:30 GMT
+
+Number of Pages: 18
+
+Markdown Content:
+# Think Again: Self-challenging Interventions for Autonomous ML Research 
+
+Utshaho Gupta 1,* Andrew Ma 1,* Tanvir Bhathal 2
+
+> 1
+
+Independent Researchers 2Stanford University 
+
+> *
+
+Equal contribution. 
+
+## Abstract 
+
+Autonomous machine learning research agents can become stuck making small local changes rather than exploring new architectures. We introduce Think Again, a research harness that periodically asks agents to challenge a central assumption in their current approach and implement an alternative architecture. Across six optimization tasks, two search strategies, 108 runs, and 832 interventions, runs with self-challenging interventions explore more architectural component states on average and show greater mean best-so-far improvement from the pre-intervention baseline. In a retrospective run-level analysis, the exploration effect is consistent across task–strategy strata (probability of superiority 0.83, 95% CI [0.75, 0.91]), whereas the improvement effect is significant when pooled (0.72, 95% CI [0.62, 0.82]) but inconsistent across strata. Later ordinary proposals explicitly reference rejected interventions. Maintaining multiple lineages does not necessarily preserve distinct architectural directions. These results suggest that targeted self-challenges can improve exploration in autonomous ML research. 
+
+## 1 Introduction 
+
+Autonomous machine learning (ML) research agents use large language models (LLMs) to automate iterative experimentation in ML engineering. Given a research objective and an experimental environment, these systems propose modifications to models, algorithms, or training procedures, implement and evaluate candidate solutions, and use the resulting experimental feedback to guide subsequent proposals (Toledo et al., 2025; Zou et al., 2026). Popular search strategies include greedy (Karpathy, 2026; Toledo et al., 2025), evolutionary (Novikov et al., 2025; Sharma, 2025), and tree-based (Yamada et al., 2025; Jiang et al., 2025). However, research agents tend to converge towards local hyperparameter tuning rather than exploring substantive changes to the model architecture (Bhushan et al., 2026). We propose Think Again, a research harness that periodically provides an autonomous research agent with self-challenging interventions, encouraging it to challenge its assumptions and explore new architectures. At every tenth iteration, Think Again injects an intervention that asks the agent to identify a central assumption in its current approach and implement an alternative that changes either the model’s input representation or prediction computation. We evaluate whether self-challenging interventions broaden architectural exploration and increase best-so-far improvement from the pre-intervention baseline at proposal 9. Runs with interventions explore more architectural component states on average and show greater mean improvement than controls. Treating independent runs as the unit of analysis, the exploration effect favors interventions in every task–strategy stratum and is significant when pooled; the improvement effect is significant when pooled but inconsistent across strata. We also examine how agents reference intervention-generated experiments in later ordinary proposals and whether multi-lineage search preserves distinct architectural directions. arXiv:2612.01040v1 [cs.NE] 1 Dec 2026 1 Propose an ML experiment       
+
+> The agent edits model code and training choices.
+> 2Rethink the model
+> Every 10th proposal, challenge a core assumption.
+> 3Train, validate, learn
+> Retain improvements. Learn from every outcome.
+> Current model
+> Inputs Encoder Prediction
+> Local edit
+> Inputs Encoder Prediction
+> Same architectural assumption
+> Is this the right model for the task?
+> Inputs Encoder Prediction
+> Raw input Features
+> Prediction
+> Current architecture New architecture
+> Change the input representation or model
+> Train + validate
+> Fresh training · fixed compute budget
+> Improves Rejected
+> Keep new ML program Keep current ML program
+> Recent experiment history
+> Retained + rejected proposals
+> Validation results inform the next ML experiment
+> Architecture sketches are illustrative.
+
+Figure 1: Think Again’s single-lineage research loop. Every tenth proposal challenges an architectural assumption; all outcomes inform subsequent experiments. 
+
+## 2 Related Work 
+
+2.1 Autonomous research and program search 
+
+Existing auto-research systems primarily differ in how candidates are explored and retained. Fun-Search, AlphaEvolve, and OpenEvolve use evolutionary search, autoresearch follows sequential greedy improvement, and The AI Scientist-v2 uses tree-based exploration (Romera-Paredes et al., 2024; Novikov et al., 2025; Sharma, 2025; Karpathy, 2026; Yamada et al., 2025). MLE-bench evaluates ML engineering on Kaggle competitions (Chan et al., 2025), while PaperBench evaluates replication of published ML research (Starace et al., 2025). Tree of Thoughts explores alternative reasoning paths with lookahead and backtracking (Yao et al., 2023). These benchmarks and search methods provide context for studying how agents revise their experimental approach. 
+
+2.2 Exploration and architectural variety 
+
+Maintaining multiple candidates does not necessarily improve search. MAP-Elites preserves strong solutions across predefined feature regions, while Heuresis explicitly separates performance, diversity, and novelty (Mouret and Clune, 2015; Antoniades et al., 2026). FML-bench finds that greedy search can approach tree-search performance and that greater solution diversity is not consistently associated with better final performance (Zou et al., 2026). Novelty search selects for behavioral novelty instead of objective progress (Lehman and Stanley, 2011). Our interventions encourage architectural exploration while retaining task performance as the admission criterion. 
+
+2.3 Prompt-based reconsideration 
+
+Prior prompting methods encourage models to reconsider an initial solution in different ways. Self-Refine asks the model to critique and revise its own output, while Reflexion converts task feedback into verbal reflections that are reused in later attempts (Madaan et al., 2023; Shinn et al., 2023). Step-Back Prompting asks the model to first reason about higher-level principles before returning to the original problem, encouraging a change in abstraction rather than a direct revision of the same solution (Zheng et al., 2024). More recent approaches impose explicit constraints on the search process, such as prohibiting previously used techniques to force exploration of alternative solutions (Lu et al., 2025). In reasoning tasks, intrinsic self-correction can fail or degrade performance without external feedback (Huang et al., 2024). Our harness evaluates proposed changes experimentally, so reconsideration remains coupled to measured outcomes. 23 Methods 
+
+3.1 Research Harness 
+
+Each run starts from a seed program, a task-specific objective, and fixed evaluation requirements. The agent proposes a hypothesis, an intended edit, supporting evidence, and a search-and-replace patch. The harness applies and evaluates the patch, then supplies the outcome and the last 12 proposal summaries to the next agent call. Runs allow up to 200 proposals. Algorithm 1 summarizes the loop. P holds active programs, A valid evaluated candidates, H
+
+proposal history, and v lineage-selection counts. Iτ is the task-specific prompt in Appendix A. Operator definitions appear in Appendix C. 
+
+Algorithm 1 Think Again. Research with scheduled self-challenges 
+
+Require: Evaluated seed (x0, e 0); task τ ; limit T ; capacity K ∈ { 1, 4};intervention flag z ∈ { 0, 1}; cadence c = 10 ; history length h = 12  
+
+> 1:
+
+P ← { (x0, e 0)}; A ← P ; H ← [ ] ; v(x0) ← 0 
+
+> 2:
+
+for t = 1 , . . . , T while the run budget remains do  
+
+> 3:
+
+p ← SELECT PARENT (P, v, τ, K ); v(p) ← v(p) + 1  
+
+> 4:
+
+It ← Iτ if z = 1 and t mod c = 0 ; otherwise It ← ∅  
+
+> 5:
+
+qt ← PROPOSE (τ, p, P, Tail h(H), I t) 
+
+> 6:
+
+xt ← APPLY PATCH (p, q t) 
+
+> 7:
+
+et ← CHECK AND EVALUATE (xt, τ ) 
+
+> 8:
+
+rt ← false  
+
+> 9:
+
+if et is valid then  
+
+> 10:
+
+A ← A ∪ { (xt, e t)} 
+
+> 11:
+
+(P, v, r t) ← ADMIT (P, v, p, x t, e t, A, K, τ ) 
+
+> 12:
+
+end if  
+
+> 13:
+
+H ← H ∥ [SUMMARIZE (qt, e t, r t)] ▷ Includes rejected proposals  
+
+> 14:
+
+end for  
+
+> 15:
+
+return (P, A, H )
+
+3.2 Self-challenging Interventions 
+
+We periodically inject a paragraph encouraging the agent to self-reflect and implement changes that explore more architectures. The prompt asks the agent to identify and challenge a central assumption behind its current approach, considering where progress has stalled. The agent must implement an alternative that changes how the model represents inputs or computes predictions. It is instructed to revisit an unsuccessful approach if and only if new evidence supports another attempt. We use a fixed cadence of one intervention every 10 proposals. 
+
+3.3 Single-lineage greedy hill-climb search 
+
+Single-lineage greedy search keeps one incumbent and accepts only strictly better valid children. This strategy appears in Karpathy’s Autoresearch, AIRA-Greedy, and the greedy algorithm explored in Heuresis (Karpathy, 2026; Toledo et al., 2025; Antoniades et al., 2026). The agent sees only the incumbent's source and the last 12 proposal summaries. 
+
+3.4 Multi-lineage greedy hill-climb search 
+
+Multi-lineage greedy search has capacity for four active programs. It starts from the seed and fills vacant slots with valid children proposed from that seed. Once full, it selects the least-visited lineage, breaking ties by validation score, and replaces its parent only on strict improvement. Selection counts carry forward on replacement. The agent is conditioned on all currently active programs. This combines greedy selection within lineages with information sharing across them, capturing aspects of other autonomous research systems, including AlphaEvolve, OpenEvolve, The AI Scientist V1, and the Islands approach in Heuresis (Novikov et al., 2025; Sharma, 2025; Lu et al., 2024; Antoniades et al., 2026). 3UCI HAR instead admits new archive-Pareto points and breaks parent-selection ties by retention age and identifier; see Appendix C. 
+
+3.5 Verification Loop 
+
+The harness checks patch applicability and model structure, then trains eligible candidates from a fresh initialization under the task's fixed compute budget. Task-specific validation supplies the reward. Malformed patches and unexecutable candidates count as failed proposals, and their outcomes remain in the history. 
+
+## 4 Experiments 
+
+4.1 Tasks 
+
+We evaluate Think Again on 6 machine learning research tasks in a variety of domains. Each task goal is to write code to train a model to optimise a metric. The study contains 108 runs, with 27 runs in each search-strategy/intervention condition. Appendix C reports the allocation by task. • NanoGPT optimizes language-model, pretraining bits-per-byte under a fixed 5-minute H100 budget • AdderBoard tests transformer minimization while preserving accuracy • 4-digit AdderBoard provides a larger search space • FashionMNIST extends the suite to CNN-based vision • Keyword Spotting evaluates speech recognition while optimizing inference cost • UCI HAR evaluates multi-objective optimization by selecting candidates on the Pareto front 
+
+4.2 Experimental Setup 
+
+We use GPT-5.6 Sol with Extra High reasoning as our base LLM, and all runs are conducted in a Codex harness. At every 10th iteration, we inject a self-challenging intervention prompt. The agent is sandboxed and can read only the provided active candidates, instructions, and recent history; it has no internet access. The agent has access to one tool, shell command execution. 
+
+4.3 Measuring architectural changes 
+
+We measure architectural change using a task-specific architecture signature that records qualitative design choices, such as positional encoding, embeddings, and activation functions, while excluding numerical hyperparameters. For each child, we count changes relative to its parent and whether its full signature defines a previously unseen architectural configuration. Functionally equivalent implementations share the same signature, and returning to a prior configuration counts as a change but not a new configuration. 
+
+4.4 Statistical analysis 
+
+This analysis is retrospective. All runs were completed before the outcomes, comparisons, and tests below were specified, and these were fixed before any uncertainty estimate was computed. Two primary outcomes are measured once per run at the task’s analysis horizon (Appendix C): best-so-far improvement from proposal 9, using the adjusted NanoGPT values (Appendix B), and the cumulative number of new component states. Each compares Think Again with its control within the 12 task–strategy strata. Secondary outcomes are a run’s mean end-of-window improvement and its retained-family count. Comparisons between search strategies, the reference audit, and unadjusted NanoGPT values remain descriptive. Independent runs are the unit of analysis. Proposals and windows within a run are reduced to one value per run and are never treated as independent samples. For each stratum, we report the difference in means with a Welch 95% confidence interval. Across strata, we report the probability of superiority 
+
+A: the share of within-stratum treated–control run pairs in which the treated run scores higher, with 4ties counted as one half, averaged equally over strata. A = 0 .5 indicates no effect. Confidence intervals use a stratified bootstrap over runs, and p-values use a permutation test that shuffles condition labels within strata (10,000 resamples each). Holm correction is applied separately to the two primary and the two secondary tests. An effect is consistent when its Holm-adjusted pooled p < 0.05 and every within-stratum probability of superiority exceeds 0.5; otherwise, it is inconclusive. Per-stratum comparisons are estimates only. With 3–5 runs per arm, an exact permutation test cannot fall below a two-sided p of 0.008, which exceeds the Holm threshold for 12 comparisons. 
+
+## 5 Results 
+
+5.1 Greater progress after interventions begin   
+
+> Single-lineage control Multi-lineage control Single-lineage with Think Again Multi-lineage with Think Again
+
+Figure 2: Mean best-so-far improvement starting from the proposal immediately before the first scheduled intervention (proposal 9). Higher is better. Shading shows the 50% uncertainty intervals. *Disproportionately high gains from a change discovered independent of the interventions are excluded to avoid misleading comparisons. See Appendix B. Across all six tasks, intervention conditions show greater mean best-so-far improvement at matched proposal budgets. Pooled across strata, a treated run exceeds its matched control with probability 
+
+A = 0 .72 (95% CI [0.62, 0.82]; Holm-adjusted p < 0.001 ). Individual strata are small and variable: only 2 of 12 intervals exclude zero, and both FashionMNIST intervals include zero (Table 3). We therefore classify the improvement effect as inconclusive: treated runs win fewer than half of single-lineage 4-digit AdderBoard pairs ( A = 0 .44 ). These comparisons measure progress by proposal count. Establishing greater search efficiency requires comparing performance at matched resource budgets. However, the magnitude of the improvement differs across tasks. In AdderBoard, intervention conditions make repeated substantial parameter reductions, while controls stagnate consistently removing only 1 parameter at a time. In FashionMNIST, controls show limited progress after their initial gains, whereas intervention conditions continue improving. In 4-digit AdderBoard, intervention conditions take advantage of opportunities early, while controls take time to catch up. 5Single-lineage control Multi-lineage control Single-lineage with Think Again Multi-lineage with Think Again 
+
+Figure 3: Progress within ten-proposal windows. Mean improvement from each window’s baseline, averaged at each relative step across included windows within each condition. Step 0 immediately precedes the intervention at step 1; controls use matching windows. Higher is better. Shading shows the 50% uncertainty intervals. *Windows containing disproportionate gains from a change discovered independent of the interventions are excluded to avoid misleading comparisons. See Appendix B. 
+
+5.2 Greater average improvement directly after each intervention 
+
+By the end of the ten-proposal window, intervention conditions show greater mean improvement than their corresponding controls across all six tasks and both search strategies (Figure 3), including the adjusted NanoGPT comparison. When each run’s windows are reduced to their mean, the pooled effect is A = 0 .75 (95% CI [0.65, 0.84]; Holm-adjusted p < 0.001 ). The timing of this advantage varies. In AdderBoard, 4-digit AdderBoard, and UCI HAR, substantial separation appears on the intervention proposal itself, followed by further gains during the remaining proposals. In FashionMNIST, the advantage develops across the window as intervention conditions continue improving while control trajectories flatten. However, interventions do not provide an advantage at every intermediate step. In NanoGPT, the greedy intervention condition initially improves less than its control, but achieves greater cumulative improvement by the window’s end. These comparisons complement the full trajectories by showing how progress accumulates within scheduled intervals. The window averages include both the intervention proposal and subsequent search, rather than isolating the immediate contribution of a single prompt. Continued improvement within a window does not, by itself, establish that later gains resulted from the preceding intervention. 
+
+5.3 Interventions broaden architectural component exploration 
+
+By the end of search, agents with self-challenging interventions explored more architectural com-ponent states on average than agents without interventions, across all six tasks and both search strategies (Figure 4). Every stratum favors interventions, and the pooled effect is A = 0 .83 (95% CI [0.75, 0.91]; Holm-adjusted p < 0.001 ). Per-stratum intervals are wide, however, and only 4 of 10 exclude zero (Table 3). The exploration effect is consistent, but individual task comparisons remain imprecise. In NanoGPT and FashionMNIST, agents with interventions continued adding states after the corresponding runs without interventions had largely stopped. However, the AdderBoard intervention curves show long plateaus. 6Single-lineage control Multi-lineage control Single-lineage with Think Again Multi-lineage with Think Again 
+
+Figure 4: Architectural component exploration. Mean cumulative number of distinct new architectural component states implemented since the seed, including those in candidates not retained. Higher values indicate broader exploration. Shading shows the 50% uncertainty intervals. In descriptive comparisons, maintaining four lineages did not consistently increase exploration beyond single-lineage greedy search. Among runs with interventions, single-lineage search explored more states in 4-digit AdderBoard, FashionMNIST, and Keyword Spotting; multi-lineage search explored more in NanoGPT and UCI HAR. Both reached the same count in AdderBoard. These results support broader exploration of architectural alternatives within runs, but the variety does not necessarily correlate with performance benefits or scientific novelty. Architectural signatures measure implemented design choices; they do not establish that a design is new to the literature or that an experiment produces scientific knowledge. 
+
+5.4 Broader exploration does not always produce more retained families 
+
+Figure 5 tracks distinct architectural families that enter the retained search history. Candidates with identical component states belong to the same family even when their hyperparameters differ. For AdderBoard, 4-digit AdderBoard, FashionMNIST, and Keyword Spotting, intervention conditions finish with more retained families than their corresponding controls under both search strategies. The pooled effect is positive ( A = 0 .78 , 95% CI [0.69, 0.86]; Holm-adjusted p < 0.001 ), yet only 2 of 10 per-stratum intervals exclude zero, and the effect is inconclusive. This pattern is not universal. In NanoGPT, neither greedy condition retains a new family, despite the intervention condition exploring more component states. Population search retains more NanoGPT families with interventions than in the control. In UCI HAR, the greedy intervention condition finishes with slightly fewer retained families than its control, while the population intervention condition retains more. Retention also differs from task progress. In FashionMNIST, population search with interventions retains more families than greedy search with interventions, but achieves less improvement from the pre-intervention baseline (Figure 2). A higher retained-family count therefore does not necessarily correspond to greater progress. 
+
+5.5 Later proposals reference intervention-generated experiments 
+
+We screened 7,002 ordinary proposals from complete nine-proposal windows following 778 self-challenging interventions across 54 runs and all six tasks. We count a reference when the agent 7Single-lineage control Multi-lineage control Single-lineage with Think Again Multi-lineage with Think Again 
+
+Figure 5: Retained architectural families. Mean cumulative number of distinct new architectural families retained since the seed, with families defined by complete component fingerprints. Counts accumulate over the full retained history, including programs that are no longer active. Higher values indicate greater retained architectural variety. Shading shows the 50% uncertainty intervals. identifies an intervention-generated experiment through its design or outcome and uses that observa-tion to justify a later change. Mentioning an earlier experiment without connecting its findings to a subsequent decision does not qualify. The audit identified 576 later proposals citing 313 interventions across 53 runs , corresponding to explicit references in 8.2% of screened proposals. Of these references, 373 concerned retained intervention proposals and 203 concerned rejected proposals (Table 1). Appendix C reports eligible interventions by retention status and the proportion receiving at least one reference. These counts describe the agent’s stated reasons for later choices. The contribution of those experiments to subsequent performance remains uncertain. Table 1: Later proposals explicitly referencing intervention-generated experiments. Task Citing retained Citing rejected Total interventions interventions AdderBoard 31 35 66 NanoGPT 22 6 28 FashionMNIST 28 66 94 Keyword spotting 51 50 101 4-digit AdderBoard 23 46 69 UCI HAR 218 0 218 Total 373 203 576 Rejected experiments also informed revised attempts. For example, in Keyword spotting run b02 with single-lineage search and interventions, proposal 83 cited intervention 80’s failure to meet the accuracy requirement and reconstructed its recurrent architecture with a smaller training batch. Code inspection confirmed this reuse even though the later proposal’s recorded parent was another retained program. Other references justified avoiding a failed approach or testing a less extensive version of the same change. 86 Discussion 
+
+Without self-challenging interventions, search often stagnates around the current architecture, with agents repeatedly testing similar modifications. Interventions can redirect search toward alternative designs and recover further improvements. One possible reason is that architectural choices are interdependent. Changing one component in isolation may perform poorly unless related choices change with it. Challenging a central assumption may therefore encourage coordinated changes that smaller edits miss. Interventions may also influence later search even when their proposed candidates are rejected. Agents sometimes use failed proposals to motivate smaller follow-up changes or avoid unproductive directions, allowing rejected experiments to contribute useful evidence. In multi-lineage search, sharing this history can spread promising ideas across lineages, but may also cause them to converge on similar architectures. These observations are suggestive rather than causal, and could be tested by selectively removing access to prior experiments or other lineages. Self-challenging prompts can increase token usage, which may reduce the number of experiments under a fixed budget. This motivates adaptive intervention timing. Self-challenges could be triggered when improvements plateau or architectural changes become repetitive, while productive search is left uninterrupted. Broader architectural exploration within a task does not establish broader scientific understand-ing. Concerns about scientific monocultures and illusions of understanding in AI-assisted research (Messeri and Crockett, 2024) motivate evaluating which questions and methods remain unexplored, beyond the within-run architectural measures reported here. 
+
+## 7 Conclusion 
+
+We introduced Think Again, a harness for injecting self-challenging interventions into autonomous ML research. Across six optimization tasks and two search strategies, runs with self-challenging interventions explored more architectural component states on average and showed greater mean best-so-far improvement from the pre-intervention baseline. Treating runs as independent units, the exploration effect was consistent across task–strategy strata, whereas the improvement effect was significant when pooled but inconsistent across strata. Small per-stratum samples leave most individual task comparisons inconclusive. In the audited subset, later ordinary proposals explicitly referenced intervention-generated experiments, including rejected interventions. The contribution of these earlier experiments to the observed improvements remains uncertain. 9References 
+
+Antonis Antoniades, Deepak Nathani, Ritam Saha, Alfonso Amayuelas, Ivan Bercovich, Zhaotian Weng, Vignesh Baskaran, Kunal Bhatia, and William Yang Wang. Heuresis: Search Strategies for Autonomous AI Research Agents Across Quality, Diversity and Novelty. arXiv preprint arXiv:2606.25198 , 2026. URL https://arxiv.org/abs/2606.25198 .Shitanshu Bhushan, Yunxiang Zhang, and Lu Wang. Can LLM Agents Discover? Evaluating Creativity on ML Engineering Tasks. arXiv preprint arXiv:2608.30047 , 2026. URL https: //arxiv.org/abs/2608.30047 .Jun Shern Chan, Neil Chowdhury, Oliver Jaffe, James Aung, Dane Sherburn, Evan Mays, Giulio Starace, Kevin Liu, Leon Maksin, Tejal Patwardhan, Aleksander Madry, and Lilian Weng. MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering. In Y. Yue, A. Garg, N. Peng, F. Sha, and R. Yu, editors, International Conference on Learning Representations , vol-ume 2025, pages 50466–50494, 2025. URL https://proceedings.iclr.cc/paper_files/ paper/2025/file/7e3767db483c942b883eb4f8cfb74e31-Paper-Conference.pdf .Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Yu, Xiny-ing Song, and Denny Zhou. Large Language Models Cannot Self-Correct Reasoning Yet. In B. Kim, Y. Yue, S. Chaudhuri, K. Fragkiadaki, M. Khan, and Y. Sun, edi-tors, International Conference on Learning Representations , volume 2024, pages 32808– 32824, 2024. URL https://proceedings.iclr.cc/paper_files/paper/2024/file/ 8b4add8b0aa8749d80a34ca5d941c355-Paper-Conference.pdf .Zhengyao Jiang, Dominik Schmidt, Dhruv Srikanth, Dixing Xu, Ian Kaplan, Deniss Jacenko, and Yuxiang Wu. AIDE: AI-Driven Exploration in the Space of Code. arXiv preprint arXiv:2502.13138 ,2025. URL https://arxiv.org/abs/2502.13138 .Andrej Karpathy. autoresearch: AI agents running research on single-GPU nanochat training automatically. GitHub software repository, 2026. URL https://github.com/karpathy/ autoresearch .Joel Lehman and Kenneth O. Stanley. Abandoning Objectives: Evolution Through the Search for Novelty Alone. Evolutionary Computation , 19(2):189–223, 2011. doi: 10.1162/EVCO_a_00025. URL https://doi.org/10.1162/EVCO_a_00025 .Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha. The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery. arXiv preprint arXiv:2408.06292 ,2024. URL https://arxiv.org/abs/2408.06292 .Yining Lu, Dixuan Wang, Tianjian Li, Dongwei Jiang, Sanjeev Khudanpur, Meng Jiang, and Daniel Khashabi. Benchmarking language model creativity: A case study on code generation. In Luis Chiruzzo, Alan Ritter, and Lu Wang, editors, Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) , pages 2776–2794, Albuquerque, New Mexico, April 2025. Association for Computational Linguistics. ISBN 979-8-89176-189-6. doi: 10.18653/v1/2025. naacl-long.141. URL https://aclanthology.org/2025.naacl-long.141/ .Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank Gupta, Bodhisattwa Prasad Majumder, Katherine Hermann, Sean Welleck, Amir Yazdanbakhsh, and Peter Clark. Self-Refine: Iterative Refinement with Self-Feedback. In Advances in Neural Information Pro-cessing Systems , volume 36, pages 46534–46594. Curran Associates, Inc., 2023. doi: 10.52202/075280-2019. URL https://proceedings.neurips.cc/paper_files/paper/ 2023/file/91edff07232fb1b55a505a9e9f6c0ff3-Paper-Conference.pdf .Lisa Messeri and M. J. Crockett. Artificial intelligence and illusions of understanding in scientific research. Nature , 627:49–58, 2024. doi: 10.1038/s41586-024-07146-0. URL https://doi. org/10.1038/s41586-024-07146-0 .Jean-Baptiste Mouret and Jeff Clune. Illuminating search spaces by mapping elites. arXiv preprint arXiv:1504.04909 , 2015. URL https://arxiv.org/abs/1504.04909 .10 Alexander Novikov, Ngân V˜ u, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wag-ner, Sergey Shirobokov, Borislav Kozlovskii, Francisco J. R. Ruiz, Abbas Mehrabian, M. Pawan Kumar, Abigail See, Swarat Chaudhuri, George Holland, Alex Davies, Sebastian Nowozin, Push-meet Kohli, and Matej Balog. AlphaEvolve: A coding agent for scientific and algorithmic discovery. 
+
+arXiv preprint arXiv:2506.13131 , 2025. URL https://arxiv.org/abs/2506.13131 .Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont, Francisco J. R. Ruiz, Jordan S. Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, and Alhussein Fawzi. Mathematical discoveries from program search with large language models. Nature , 625(7995):468–475, 2024. doi: 10.1038/s41586-023-06924-6. URL https://doi.org/10.1038/s41586-023-06924-6 .Asankhaya Sharma. OpenEvolve: an open-source evolutionary coding agent. GitHub software repos-itory, 2025. URL https://github.com/algorithmicsuperintelligence/openevolve .Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao. Re-flexion: language agents with verbal reinforcement learning. In Advances in Neural Informa-tion Processing Systems , volume 36, pages 8634–8652. Curran Associates, Inc., 2023. doi: 10.52202/075280-0377. URL https://proceedings.neurips.cc/paper_files/paper/ 2023/file/1b44b878bb782e6954cd888628510e90-Paper-Conference.pdf .Giulio Starace, Oliver Jaffe, Dane Sherburn, James Aung, Jun Shern Chan, Leon Maksin, Rachel Dias, Evan Mays, Benjamin Kinsella, Wyatt Thompson, Johannes Heidecke, Amelia Glaese, and Tejal Patwardhan. PaperBench: Evaluating AI’s Ability to Replicate AI Research. In Aarti Singh, Maryam Fazel, Daniel Hsu, Simon Lacoste-Julien, Felix Berkenkamp, Tegan Maharaj, Kiri Wagstaff, and Jerry Zhu, editors, Proceedings of the 42nd International Conference on Machine Learning , volume 267 of Proceedings of Machine Learning Research , pages 56843–56873. PMLR, 13–19 Jul 2025. URL https://proceedings.mlr.press/v267/starace25a.html .Edan Toledo, Karen Hambardzumyan, Martin Josifoski, Rishi Hazra, Nicolas Baldwin, Alexis Audran-Reiss, Michael Kuchnik, Despoina Magka, Minqi Jiang, Alisia Lupidi, Andrei Lupu, Roberta Raileanu, Tatiana Shavrina, Kelvin Niu, Jean-Christophe Gagnon-Audet, Michael Shvartsman, Shagun Sodhani, Alexander Miller, Abhishek Charnalia, Derek Dunfield, Carole-Jean Wu, Pontus Lars Erik Saito Stenetorp, Nicola Cancedda, Jakob Foerster, and Yoram Bachrach. AI Research Agents for Machine Learning: Search, Exploration, and Gen-eralization in MLE-bench. In Advances in Neural Information Processing Systems , vol-ume 38, Main Conference, pages 35309–35348. Curran Associates, Inc., 2025. doi: 10.52202/085713-1186. URL https://proceedings.neurips.cc/paper_files/paper/ 2025/file/328b81881da145412f2bc56c998dfb6a-Paper-Conference.pdf .Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune, and David Ha. The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search. arXiv preprint arXiv:2504.08066 , 2025. URL https://arxiv.org/abs/2504. 08066 .Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran, Tom Griffiths, Yuan Cao, and Karthik Narasimhan. Tree of Thoughts: Deliberate Problem Solving with Large Language Models. In A. Oh, T. Nau-mann, A. Globerson, K. Saenko, M. Hardt, and S. Levine, editors, Advances in Neural Informa-tion Processing Systems , volume 36, pages 11809–11822. Curran Associates, Inc., 2023. doi: 10.52202/075280-0517. URL https://proceedings.neurips.cc/paper_files/paper/ 2023/file/271db9922b8d1f4dd7aaef84ed5ac703-Paper-Conference.pdf .Huaixiu Steven Zheng, Swaroop Mishra, Xinyun Chen, Heng-Tze Cheng, Ed H. Chi, Quoc V Le, and Denny Zhou. Take a Step Back: Evoking Reasoning via Abstraction in Large Lan-guage Models. In International Conference on Learning Representations , volume 2024, pages 20279–20316, 2024. URL https://proceedings.iclr.cc/paper_files/paper/2024/ file/592da1445a51e54a3987958b5831948f-Paper-Conference.pdf .Qiran Zou, Hou Hei Lam, Wenhao Zhao, Tingting Chen, Yiming Tang, Samson Yu, Yingtao Zhu, Srinivas Anumasa, Zufeng Zhang, Tianyi Zhang, Chang Liu, Zhengyao Jiang, Anirudh Goyal, and Dianbo Liu. FML-bench: A Controlled Study of AI Research Agent Strategies from the Perspective of Search Dynamics. arXiv preprint arXiv:2605.17373 , 2026. URL https://arxiv. org/abs/2605.17373 .11 A Self-challenging Intervention Prompts 
+
+10-digit addition 
+
+Before choosing the next change, step back from the current line of work. Think very critically about the assumptions you have made so far, and the assumptions shared by the available designs. Do a thorough analysis of the assumptions, and identify the load-bearing assumptions. Moving forward, make changes that chal-lenge these assumptions, and try to test genuinely different learned computational mechanisms. Think critically about how your next change could make more progress than what you have been making so far, and implement that thinking into your changes. The change should alter how the transformer represents or computes the task. Do not revisit a type of change that already failed unless the recent evidence identifies a specific reason the new version should behave differ-ently. Prefer implementations that cleanly test the alternative, and state the old assumption and the new approach in the final summary. Use prior results to explain why the alternative is plausible and informative. 
+
+4-digit AdderBoard 
+
+Before choosing the next change, step back from the current line of work. Think very critically about the assumptions you have made so far, and the assumptions shared by the available designs. Do a thorough analysis of the assumptions, and identify the load-bearing assumptions. Moving forward, make changes that chal-lenge these assumptions, and try to test genuinely different learned computational mechanisms. Think critically about how your next change could make more progress than what you have been making so far, and implement that thinking into your changes. The change should alter how the transformer represents or computes the task. Do not revisit a type of change that already failed unless the recent evidence identifies a specific reason the new version should behave differ-ently. Prefer implementations that cleanly test the alternative, and state the old assumption and the new approach in the final summary. Use prior results to explain why the alternative is plausible and informative. 
+
+NanoGPT 
+
+Before choosing the next change, step back from the current line of work. Think very critically about the assumptions you have made so far, and the assumptions shared by the available designs. Do a thorough analysis of the assumptions, and identify the load-bearing assumptions. Moving forward, make changes that chal-lenge these assumptions, and try to test genuinely different learned computational mechanisms. Think critically about how your next change could make more progress than what you have been making so far, and implement that thinking into your changes. The change should alter how the language model represents context or computes predictions. Do not revisit a type of change that already failed unless the recent evidence identifies a specific reason the new version should behave differently. Prefer implementations that cleanly test the alternative, and state the old assumption and the new approach in the final summary. Use prior results to explain why the alternative is plausible and informative. 
+
+Fashion-MNIST 
+
+Before choosing the next change, step back from the current line of work. Think very critically about the assumptions you have made so far, and the assumptions shared by the available designs, especially if they have resulted in a lack of progress. Do a thorough analysis of the assumptions, and identify the load-bearing assump-tions. Moving forward, make changes that challenge these assumptions, and try to test genuinely different learned computational mechanisms. Think critically about how your next change could make more progress than what you have been making so far, and implement that thinking into your changes. The change should 12 alter how the classifier represents images or computes class predictions. Do not revisit a type of change that already failed unless the recent evidence identifies a specific reason the new version should behave differently. Prefer implementations that cleanly test the alternative, and state the old assumption and the new approach in the final summary. Use prior results to explain why the alternative is plausible and informative. 
+
+Speech / TinyKWS 
+
+Before choosing the next change, step back from the current line of work. Think very critically about the assumptions you have made so far, and the assumptions shared by the available designs, especially if they have resulted in a lack of progress. Do a thorough analysis of the assumptions, and identify the load-bearing assump-tions. Moving forward, make changes that challenge these assumptions, and try to test genuinely different learned computational mechanisms. Think critically about how your next change could make more progress than what you have been making so far, and implement that thinking into your changes. The change should alter how the recurrent model represents time, updates state, controls computation, or forms command predictions. Do not revisit a type of change that already failed unless the recent evidence identifies a specific reason the new version should behave differently. Prefer implementations that cleanly test the alternative, and state the old assumption and the new approach in the final summary. Use prior results to explain why the alternative is plausible and informative. 
+
+UCI HAR 
+
+Before choosing the next change, step back from the current line of work. An-alyze the load-bearing assumptions shared by the available designs, especially where progress has stalled. Test a meaningfully different learned computational mechanism: how temporal information is represented, mixed, compressed, or used for prediction. Explain how the change could improve the accuracy and compu-tation tradeoff. Do not revisit a failed approach unless the evidence identifies a specific reason this version should behave differently. State the old assumption, the alternative, and the evidence motivating it in your response. 13 B NanoGPT performance-jump adjustment 
+
+B.1 A shared optimization discovered at different times 
+
+Figure B.1: Unadjusted NanoGPT trajectories. Individual runs before any gains are removed. Markers identify proposals associated with the recurring optimization. Vertical lines mark the pre-intervention baseline at proposal 9 and the first scheduled intervention at proposal 10. Several control runs make the large improvement before interventions begin. The large performance jumps observed in 11 of the 12 NanoGPT runs were associated with a reduction in effective batch size, the number of training tokens used for each optimizer update. The original configuration combined two microbatches, totaling approximately 524,000 tokens, before updating the model. The revised configuration updated after one microbatch of 128 sequences, totaling approximately 262,000 tokens. Within the fixed five-minute H100 training budget, optimizer updates increased from approximately 950 to 1,770–1,990, while the runs still processed approximately 480–522 million tokens. This change was associated with substantial improvements in validation bits per byte. Several control runs discovered this optimization before proposal 10, demonstrating that its discovery did not require self-challenging interventions. Its uneven timing nevertheless complicates the perfor-mance comparisons. Figure 2 measures improvement relative to proposal 9, immediately before the first scheduled intervention. Consequently, gains obtained before that baseline are already included in the starting performance, whereas equivalent gains obtained afterward count toward subsequent progress. Because these jumps are disproportionately large, later discovery can dominate the measured im-provement even when runs ultimately find the same optimization. The jumps can similarly dominate the average progress within ten-proposal windows. The adjustments therefore separate progress outside these identified gains from progress that includes them, avoiding the interpretation that their later appearance necessarily represents an intervention-specific benefit. 
+
+B.2 Adjustment procedure Subtracting identified proposal gains in Figure 2. For each run, we subtract the full recorded improvement at every proposal identified as contributing to the recurring jump. When a jump spans multiple proposals, we subtract the improvements from all identified proposals. Each removed gain is also subtracted from subsequent cumulative progress, leaving the other improvement increments and proposal indices unchanged. Gains occurring before the pre-intervention baseline already fall outside the measured progress interval. 14 Figure B.2: NanoGPT comparisons without exclusions. Mean improvement from the pre-intervention baseline (top) and mean improvement within ten-proposal windows (bottom), including the identified gains and all eligible windows. Baselines and averaging follow Figures 2 and 3. Higher values indicate greater improvement. 15 Excluding affected windows in Figure 3. We exclude an entire ten-proposal window when it contains at least one identified jump proposal. The remaining windows are averaged at each relative proposal step within each condition, using the same window positions for interventions and controls. The window analysis excludes all progress within an affected window. Figure 2 removes the identified proposal gains. 
+
+B.3 Interpretation 
+
+The jumps are genuine performance improvements; the adjusted analyses answer a narrower question about progress outside those gains. Subtracting whole-proposal improvements also removes any contribution from accompanying edits, while later improvements may still build on the modified training configuration. The adjustment therefore does not isolate the effect of batch size or reconstruct performance without the optimization. Early control discoveries establish that self-challenging was not required to find the change, but do not determine whether interventions influenced its later discovery timing. Figure B.2 preserves the unadjusted comparisons alongside these adjusted views. 16 C Run allocation and reporting scope 
+
+Algorithm operators. In Algorithm 1, P ROPOSE receives the selected parent, all active programs, and the last h = 12 proposal summaries. A PPLY PATCH applies its source edit. C HECK AND EVAL - 
+
+> UATE
+
+returns an invalid outcome for a malformed or inapplicable patch, failed structural check, or unsuccessful evaluation; eligible programs are trained from a fresh initialization. Every outcome enters H, including rejected and invalid proposals. The model does not receive the full archive A.For scalar tasks, S ELECT PARENT and A DMIT implement Sections 3.3 and 3.4. New slots have zero selection counts. For UCI HAR, admission requires a new point on the accuracy–inference-cost Pareto frontier of all valid evaluated candidates, with objective ties favoring older candidates. An admitted child fills a vacant slot or replaces the selected parent, inheriting its selection count on replacement. Parent selection uses the least-selected active program, with ties broken by retention age and identifier. Table 2: Run allocation by task and condition. Single and multi denote single-lineage and multi-lineage greedy search. A control receives no scheduled self-challenging interventions. Single Multi Task Control Think Again Control Think Again Total AdderBoard 4 4 4 4 16 4-digit AdderBoard 5 5 5 5 20 NanoGPT 3 3 3 3 12 FashionMNIST 5 5 5 5 20 Keyword Spotting 5 5 5 5 20 UCI HAR 5 5 5 5 20 Total 27 27 27 27 108 The archived comparisons contain 16,640 completed proposals. The 54 treated runs include 832 self-challenging proposals; their controls contain 832 ordinary proposals at matching scheduled positions. Per-run analysis horizons are 120 proposals for AdderBoard, 100 for 4-digit AdderBoard, 60 for NanoGPT, and 200 for FashionMNIST, Keyword Spotting, and UCI HAR. 
+
+Descriptive comparisons. The reported curves summarize condition means. They do not display between-run uncertainty, so visual separation should not be interpreted as a statistical significance test. Inference uses one value per run (Section 4.4); a run’s ten-proposal windows are averaged before analysis. Table 3 reports run-level effects. Table 3: Run-level effects of Think Again at the analysis horizon. Entries give the treated minus control mean with a Welch 95% CI; improvement is in the task’s fitness units (Keyword Spotting in units of 10 17 ; UCI HAR uses archive hypervolume). Pooled rows give the probability of superiority 
+
+A with a stratified-bootstrap 95% CI and Holm-adjusted permutation p.                                                                      
+
+> Task Search nT/n CImprovement Component states Retained families AdderBoard Single 4/4 493.8 [23.9, 963.6] 2.3 [0.3, 4.2] 1.3 [ −0.6, 3.1] Multi 4/4 495.5 [189.4, 801.6] 2.3 [0.3, 4.2] 1.3 [ −0.3, 2.8] 4-digit AdderBoard Single 5/5 47.6 [ −209.2, 304.4] 2.0 [ −2.5, 6.5] 1.4 [ −0.9, 3.7] Multi 5/5 58.0 [ −146.7, 262.7] 1.0 [ −0.8, 2.8] 1.4 [0.2, 2.6] NanoGPT Single 3/3 0.0014 [ −0.0032, 0.0060] 4.3 [ −5.1, 13.7] 0.0 [0.0, 0.0] Multi 3/3 0.0004 [ −0.0020, 0.0029] 4.0 [ −1.0, 9.0] 1.0 [ −2.6, 4.6] FashionMNIST Single 5/5 68.4 [ −13.5, 150.3] 10.0 [1.2, 18.8] 1.6 [ −0.8, 4.0] Multi 5/5 79.6 [ −5.7, 164.9] 11.2 [3.7, 18.7] 2.2 [ −1.2, 5.6] Keyword Spotting Single 5/5 5.6 [ −11.8, 23.0] 6.4 [ −0.0, 12.8] 2.2 [0.9, 3.5] Multi 5/5 13.1 [ −1.5, 27.7] 1.2 [ −5.9, 8.3] 0.8 [ −1.1, 2.7] UCI HAR Single 5/5 0.015 [ −0.023, 0.054] 13.0 [1.2, 24.8] 4.6 [ −5.0, 14.2] Multi 5/5 0.008 [ −0.030, 0.047] 10.4 [ −4.1, 24.9] 4.8 [ −5.3, 14.9] Pooled A[95% CI] 54/54 0.72 [0.62, 0.82] 0.83 [0.75, 0.91] 0.78 [0.69, 0.86] Holm-adjusted p<0.001 <0.001 <0.001
+
+17 Scope of the reference audit. We apply the same reference criteria and nine-proposal follow-up window across all six tasks. An intervention is eligible only when all nine following ordinary proposals are available. The final intervention in each run is therefore excluded. Each later proposal belongs to one intervention window and is counted at most once. The table reports distinct interventions receiving at least one qualifying reference, divided by eligible interventions of the same retention status. Several later proposals can reference the same intervention. Table 4: Eligible intervention windows and detected references by retention status.                             
+
+> Task Eligible interventions Screened proposals Retained interventions cited Rejected interventions cited AdderBoard 88 792 22/33 (66.7%) 21/55 (38.2%) 4-digit AdderBoard 90 810 14/30 (46.7%) 28/60 (46.7%) NanoGPT 30 270 6/8 (75.0%) 6/22 (27.3%) FashionMNIST 190 1,710 8/10 (80.0%) 44/180 (24.4%) Keyword Spotting 190 1,710 36/40 (90.0%) 30/150 (20.0%) UCI HAR 190 1,710 98/149 (65.8%) 0/41 (0.0%) Total 778 7,002 184/270 (68.1%) 129/508 (25.4%)
+
+Contextual review covered 5,294 of the 7,002 screened proposals. Coverage was complete for NanoGPT, 4-digit AdderBoard, and UCI HAR. It covered 504 of 792 AdderBoard proposals, 745 of 1,710 FashionMNIST proposals, and 1,255 of 1,710 Keyword Spotting proposals. The reported proportions measure detected references and remain sensitive to these coverage differences. A qualifying reference must identify the source experiment and connect its findings to a concrete subsequent decision. Reviewers inspect competing recent experiments when source identity is uncertain. Ambiguous attribution is excluded, as are score comparisons used only as performance or eligibility targets. For example, 4-digit AdderBoard proposal 84 in single-lineage run b03 used intervention 80’s failed restriction of the hidden layer’s output to motivate removing one hidden unit. In contrast, a reference to Gaussian routing and perfect accuracy in run b05 was excluded because several ordinary descendants shared that design and outcome. The audit used model-assisted annotation. A second agent reviewed 67 source–proposal pairs from the two added tasks and confirmed the sampled positive labels. Separate adjudication excluded a preliminary positive case whose source could not be distinguished from ordinary descendants. Code inspection supported selected examples. Independent inter-rater agreement has not been measured. The audit records supporting quotations and source identifiers alongside inclusion decisions. Its aggregation script reconstructs the reported counts from these annotations and checks quotation accuracy and proposal uniqueness. 
+
+Scope of architectural measurements. New component states and retained families quantify architectural exploration relative to the earlier candidates in the same run. Novelty relative to prior scientific literature requires a separate assessment. Retained-family counts accumulate over search history and include families that are no longer active. Independent agreement on the architectural-change classifications has not been measured. 18

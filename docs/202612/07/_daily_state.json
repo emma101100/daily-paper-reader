@@ -1,0 +1,777 @@
+{
+  "date": "20261207",
+  "date_label": "",
+  "generated_at": "2026-12-07 12:26:10 UTC",
+  "recommend_exists": true,
+  "run_count": 1,
+  "papers": [
+    {
+      "paper_id": "2611.39546v2",
+      "route": "202612/07/2611.39546v2-scientistcrew-a-multi-agent-crew-of-ai-scientists-that-writes-checks-and-polishes-your-paper",
+      "title": "ScientistCrew: A Multi-Agent Crew of AI Scientists That Writes, Checks, and Polishes Your Paper",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 10.0,
+      "evidence": "用于自动化科学写作的多智能体系统",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39686v1",
+      "route": "202612/07/2611.39686v1-pact-paper-implementation-with-artifact-consistency-and-traceability",
+      "title": "PACT: Paper Implementation with Artifact Consistency and Traceability",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 10.0,
+      "evidence": "面向自动化科学的包含实现溯源图的多智能体框架",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.40962v1",
+      "route": "202612/07/2611.40962v1-insightpro-condensed-domain-knowledge-as-a-first-step-toward-autonomous-research",
+      "title": "InsightPro: Condensed Domain Knowledge as a First Step toward Autonomous Research",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 10.0,
+      "evidence": "用于自主科研构思的文献数据库",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.04936v1",
+      "route": "202612/07/2612.04936v1-copanion-towards-a-trustworthy-autonomous-research-agent",
+      "title": "Copanion: Towards a Trustworthy Autonomous Research Agent",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 10.0,
+      "evidence": "具有可审计性的可信自主科研智能体",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39125v1",
+      "route": "202612/07/2611.39125v1-suzuri-a-local-first-ai-native-research-development-environment",
+      "title": "Suzuri: A Local-First, AI-Native Research Development Environment",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "AI原生科研开发环境",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39484v1",
+      "route": "202612/07/2611.39484v1-acorn-ai-co-scientist-reporting-norms",
+      "title": "ACORN: AI CO-Scientist Reporting Norms",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "针对使用自主AI智能体研究的报告规范与检查清单",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39628v1",
+      "route": "202612/07/2611.39628v1-fact-feedback-attribution-with-controlled-trajectories-for-long-horizon-artifact-agents",
+      "title": "FACT: Feedback Attribution with Controlled Trajectories for Long-Horizon Artifact Agents",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "长程工件智能体的反馈归因",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39662v1",
+      "route": "202612/07/2611.39662v1-agent-skills-under-change-a-lifecycle-benchmark-and-coordinate-guided-updates",
+      "title": "Agent Skills Under Change: A Lifecycle Benchmark and Coordinate-Guided Updates",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "面向变化中智能体技能的生命周期基准",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.41123v1",
+      "route": "202612/07/2611.41123v1-prism-a-personalized-dual-memory-self-evolving-framework",
+      "title": "PRISM: A Personalized Dual-Memory Self-Evolving Framework",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "个性化双重记忆自演化框架",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.41223v1",
+      "route": "202612/07/2611.41223v1-towards-trustworthy-ai-agents-through-ontologies-knowledge-graphs-and-agent-memory-management-a-joint-statement-from-the-olympia-ai-data-infrastructure-summit-2026",
+      "title": "Towards Trustworthy AI Agents through Ontologies, Knowledge Graphs and Agent Memory Management. A Joint Statement from the Olympia AI Data Infrastructure Summit 2026",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "智能体记忆管理与知识接地",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.41382v1",
+      "route": "202612/07/2611.41382v1-deterministic-conflict-resolution-for-shared-memory-in-multi-agent-llm-systems",
+      "title": "Deterministic Conflict Resolution for Shared Memory in Multi-Agent LLM Systems",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "多智能体共享内存的确定性冲突解决",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.41901v2",
+      "route": "202612/07/2611.41901v2-envopt-closed-loop-environment-optimization-for-agent-post-training",
+      "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于智能体后训练的闭环环境优化",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.00733v1",
+      "route": "202612/07/2612.00733v1-mesh-co-evolving-beliefs-and-solutions-for-recursively-self-improving-discovery",
+      "title": "MESH: Co-Evolving Beliefs and Solutions for Recursively Self-Improving Discovery",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "科学发现中信念与解决方案的协同演化",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.01040v1",
+      "route": "202612/07/2612.01040v1-think-again-self-challenging-interventions-for-autonomous-ml-research",
+      "title": "Think Again: Self-challenging Interventions for Autonomous ML Research",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "自主机器学习研究智能体探索架构",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.01112v1",
+      "route": "202612/07/2612.01112v1-visioncreator-s1-evolving-visual-generation-agents-via-skill-grpo-optimization",
+      "title": "VisionCreator-S1: Evolving Visual-Generation Agents via Skill-GRPO Optimization",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于演化视觉生成智能体的技能增强强化学习",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.01503v1",
+      "route": "202612/07/2612.01503v1-dc-bench-does-agent-memory-keep-what-decisions-depend-on",
+      "title": "DC-Bench: Does Agent Memory Keep What Decisions Depend On?",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于评估智能体长期记忆的决策关键记忆基准",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.01614v1",
+      "route": "202612/07/2612.01614v1-bayesian-graphical-memory-for-active-evidence-retrieval-in-large-language-models",
+      "title": "Bayesian Graphical Memory for Active Evidence Retrieval in Large Language Models",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于主动证据检索的贝叶斯图记忆",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.01681v1",
+      "route": "202612/07/2612.01681v1-self-context-graph-based-context-self-management-for-long-horizon-agents",
+      "title": "Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于长程智能体的基于图的上下文管理",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.02507v1",
+      "route": "202612/07/2612.02507v1-the-placebo-improvement-stress-testing-false-claims-by-autonomous-research-agents",
+      "title": "The Placebo Improvement: Stress-Testing False Claims by Autonomous Research Agents",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "压力测试自主科研智能体的虚假声明",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.02770v1",
+      "route": "202612/07/2612.02770v1-evidencetree-an-auditable-confirmation-harness-for-adaptive-scientific-agents",
+      "title": "EvidenceTree: An Auditable Confirmation Harness for Adaptive Scientific Agents",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于科学声明的可审计确认框架",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.03276v1",
+      "route": "202612/07/2612.03276v1-embodievo-continual-experience-evolution-for-self-improving-embodied-agents",
+      "title": "EmbodiEvo: Continual Experience Evolution for Self-Improving Embodied Agents",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "组合经验图用于智能体记忆",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.03329v1",
+      "route": "202612/07/2612.03329v1-fantastic-ml-discoveries-and-where-to-find-them-expert-verified-evaluation-of-agents-at-the-frontier-of-ml-research",
+      "title": "Fantastic ML Discoveries and Where to Find Them: Expert-Verified Evaluation of Agents at the Frontier of ML Research",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于AI驱动机器学习研究的专家验证基准",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.03381v1",
+      "route": "202612/07/2612.03381v1-reproboundary-how-reliably-can-coding-agents-reproduce-ai-research-papers",
+      "title": "ReproBoundary: How Reliably Can Coding Agents Reproduce AI Research Papers?",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "评估编码智能体可靠复现AI研究论文能力的基准",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.03541v1",
+      "route": "202612/07/2612.03541v1-schema-mem-structured-and-evolving-memory-for-long-term-conversational-knowledge",
+      "title": "Schema-Mem: Structured and Evolving Memory for Long-term Conversational Knowledge",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于长期知识的结构化演化记忆图",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.03627v1",
+      "route": "202612/07/2612.03627v1-making-scientific-decisions-explicit-in-agent-driven-bioinformatics",
+      "title": "Making Scientific Decisions Explicit in Agent-Driven Bioinformatics",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "显式的科学决策与故障恢复",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.03740v1",
+      "route": "202612/07/2612.03740v1-dune-keeping-derived-memories-consistent-with-changing-facts",
+      "title": "DUNE: Keeping Derived Memories Consistent with Changing Facts",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "保持派生记忆与变化事实的一致性",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.04593v1",
+      "route": "202612/07/2612.04593v1-scholarly-communication-should-employ-world-models-to-make-implicit-knowledge-explicit",
+      "title": "Scholarly Communication Should Employ World Models to Make Implicit Knowledge Explicit",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "将学术交流转向科学世界模型以赋能AI科学发现",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.04824v1",
+      "route": "202612/07/2612.04824v1-causal-claim-to-trust-graph-calibrating-long-horizon-trust-from-claim-level-failure-provenance",
+      "title": "Causal Claim-to-Trust Graph: Calibrating Long-Horizon Trust from Claim-Level Failure Provenance",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "基于声明级失败溯源的因果声明-信任图",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.04831v1",
+      "route": "202612/07/2612.04831v1-longmemos-zero-llm-write-deterministic-long-term-memory-for-enterprise-ai-agents",
+      "title": "LongMemOS: Zero-LLM-Write Deterministic Long-Term Memory for Enterprise AI Agents",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "具有溯源功能的确定性长期记忆操作系统",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.04853v1",
+      "route": "202612/07/2612.04853v1-beyond-artifact-fidelity-measuring-epistemic-drift-in-llm-assisted-digital-forensics",
+      "title": "Beyond Artifact Fidelity: Measuring Epistemic Drift in LLM-Assisted Digital Forensics",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "在LLM辅助系统中测量认知漂移与声明-证据接地",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.05065v1",
+      "route": "202612/07/2612.05065v1-edgar-experience--and-graph-guided-recovery-for-agentic-reasoning",
+      "title": "EDGAR: Experience- and Graph-Guided Recovery for Agentic Reasoning",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于智能体的图引导恢复与可重用经验",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.05089v1",
+      "route": "202612/07/2612.05089v1-in-a-new-light-recursive-goal-branching-for-scientific-discovery",
+      "title": "In a New Light: Recursive Goal Branching for Scientific Discovery",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于科学发现的递归目标分支框架",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.05129v1",
+      "route": "202612/07/2612.05129v1-mem-infty-test-time-evolving-memory-embedding-models",
+      "title": "Mem-$\\infty$: Test-time Evolving Memory Embedding Models",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于长程智能体状态的演化情节记忆",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.05163v1",
+      "route": "202612/07/2612.05163v1-from-visual-questions-to-execution-learning-embodied-agents-via-evidence-grounded-agentic-post-training",
+      "title": "From Visual Questions to Execution: Learning Embodied Agents via Evidence-Grounded Agentic Post-Training",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "用于具身智能体的证据驱动代理后训练",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.05284v1",
+      "route": "202612/07/2612.05284v1-robots-should-not-start-over",
+      "title": "Robots Should Not Start Over",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "将执行记录转化为可复用知识的记忆智能体",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.05645v1",
+      "route": "202612/07/2612.05645v1-e2mem-learning-to-evolve-agentic-memory-efficiently-via-reasoning-within-semantic-boundaries",
+      "title": "E2Mem: Learning to Evolve Agentic Memory Efficiently via Reasoning within Semantic Boundaries",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "通过语义边界进行智能体记忆的高效演化范式",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.38911v1",
+      "route": "202612/07/2611.38911v1-seed-evolve-x-synthesizing-diverse-agentic-tasks-through-multi-strategy-evolution",
+      "title": "Seed-Evolve-X: Synthesizing Diverse Agentic Tasks through Multi-Strategy Evolution",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "用于可重用智能体技能的多策略演化",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39019v1",
+      "route": "202612/07/2611.39019v1-agentic-social-strategy-discovery-learning-what-matters-from-branched-futures",
+      "title": "Agentic Social Strategy Discovery: Learning What Matters from Branched Futures",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "将策略提炼为情境记忆",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39220v1",
+      "route": "202612/07/2611.39220v1-textual-scene-mapper-continual-scene-change-identification-under-image-disposal",
+      "title": "Textual Scene Mapper: Continual Scene Change Identification Under Image Disposal",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "用于长期自主性的文本场景记忆",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39431v1",
+      "route": "202612/07/2611.39431v1-roboagentlab-a-taxonomy-and-open-research-platform-for-agentic-robotics-across-acting-building-and-evolving",
+      "title": "RoboAgentLab: A Taxonomy and Open Research Platform for Agentic Robotics Across Acting, Building, and Evolving",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "代理机器人行动、构建与演化的分类法",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.38993v1",
+      "route": "202612/07/2611.38993v1-coweave-identity-specific-context-reasoning-for-persistent-multi-camera-tracking",
+      "title": "CoWeave: Identity-Specific Context Reasoning for Persistent Multi-Camera Tracking",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "用于追踪的记忆维护与证据检索",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39004v1",
+      "route": "202612/07/2611.39004v1-tap-learning-to-execute-real-world-tasks-safely-through-tail-aware-post-training",
+      "title": "TAP: Learning to Execute Real-World Tasks Safely through Tail-Aware Post-training",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "长程智能体执行安全性与风险厌恶后训练",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39243v1",
+      "route": "202612/07/2611.39243v1-beyond-the-task-what-patterns-do-multimodal-agents-pick-up-while-doing-their-job",
+      "title": "Beyond the Task: What Patterns Do Multimodal Agents Pick Up While Doing Their Job?",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "长程多模态智能体中的模式保留",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39572v2",
+      "route": "202612/07/2611.39572v2-agentic-robotics-a-functional-perspective",
+      "title": "Agentic Robotics: A Functional Perspective",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "智能机器人：关于状态表示与反馈的功能视角",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.39870v1",
+      "route": "202612/07/2611.39870v1-mobilellm-r2-advancing-on-device-language-models-from-reasoning-to-agents",
+      "title": "MobileLLM-R2: Advancing On-Device Language Models from Reasoning to Agents",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "推进端侧语言模型从推理向智能体演进",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.40947v1",
+      "route": "202612/07/2611.40947v1-tar-tool-attributed-regularization-for-search-efficient-multimodal-agents",
+      "title": "TAR: Tool-Attributed Regularization for Search-Efficient Multimodal Agents",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "TAR根据交互轨迹对响应的支持程度分配搜索惩罚。",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2611.41440v1",
+      "route": "202612/07/2611.41440v1-survaival-measuring-self-preservation-in-multi-turn-tool-using-ai-agents",
+      "title": "SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "agent-memory"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "SurvAIval通过多轮场景基准测试测量使用工具智能体的自我保护行为。",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    },
+    {
+      "paper_id": "2612.01680v1",
+      "route": "202612/07/2612.01680v1-a-community-framework-for-documenting-sharing-and-reusing-fair-mapping-specifications",
+      "title": "A community framework for documenting, sharing, and reusing FAIR mapping specifications",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "autoresearch"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "用于记录映射规范的社区框架",
+      "first_seen_at": "2026-12-07 12:26:10 UTC",
+      "updated_at": "2026-12-07 12:26:10 UTC"
+    }
+  ]
+}

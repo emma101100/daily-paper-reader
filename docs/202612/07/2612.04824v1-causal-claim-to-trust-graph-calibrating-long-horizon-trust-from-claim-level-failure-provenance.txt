@@ -1,0 +1,322 @@
+Title: Causal Claim-to-Trust Graph: Calibrating Long-Horizon Trust from Claim-Level Failure Provenance
+
+URL Source: https://arxiv.org/pdf/2612.04824v1
+
+Published Time: Fri, 04 Dec 2026 01:46:23 GMT
+
+Number of Pages: 9
+
+Markdown Content:
+# Causal Claim-to-Trust Graph: Calibrating Long-Horizon Trust from Claim-Level Failure Provenance 
+
+## Anand Ramaswamy Jayshree 1, Ritvij Sharma 2, Ekansh Agrawal 3, Shanduojiao Jiang 4
+
+> 1
+
+University of Arizona 
+
+> 2
+
+Starspark.ai 
+
+> 3
+
+Texas A&M University 
+
+> 4
+
+Stanford University anandr@arizona.edu, i-ritvij@starspark.ai, ekansh2023@tamu.edu, sj99@stanford.edu 
+
+Abstract 
+
+Long-running LLM agent systems reuse the same specialized subagents again and again, so a supervisor’s trust in each of them is state that carries forward. Yet when a recommenda-tion is rejected, the supervisor usually learns only that the agent was wrong. The same wrong answer can come from missing context, a failed tool, a task routed to the wrong specialist, or a genuine reasoning weakness, and each cause implies a different future. We propose a Causal Claim-to-Trust Graph that extends claim-level provenance with failure cause, persistence, scope and resolution state, and we build CausalTrustBench, a matched counterfactual benchmark (200 base tasks, 800 episodes) in which the subagent, task, wrong recommendation and rejection are held fixed and only the cause changes. Across three model families and one hetero-geneous team, supervisors with outcome-only memory over-penalize resolved transient failures and under-react to persis-tent weakness. Cause-aware graph state lowers delegation re-gret and false-claim survival, and a scoped update rule driven by the true cause removes most of the calibration error (trust-calibration error 0.068 → 0.024 ). But the graph by itself does not consistently beat a skill-conditioned baseline, and a rule driven by LLM-inferred causes recovers only part of the gain, mainly because supervisors rarely recognize miss-ing context. Downstream task success barely moves, so the benefit lies in oversight decisions rather than accuracy. 
+
+## 1 Introduction 
+
+Imagine a lead agent that hands a multi-hop question to a specialist, receives a confident wrong answer, and rejects it. What should the lead agent believe about that specialist tomorrow? If the retrieval tool timed out, the specialist did nothing wrong and deserves the same trust as before. If the question was simply outside its remit, the right move is to route that kind of question elsewhere, while still using the specialist for its own work. If it had every fact it needed and still got the answer wrong, the weakness is real and probably will recur. Three different futures follow from one observ-able event. Most memory designs for agent systems do not distin-guish these cases. They record that the agent failed, per-haps against a skill label, and let later decisions inherit the 
+
+Copyright © 2026, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved. 
+
+penalty. In long-horizon settings this is costly in both direc-tions: a capable specialist gets sidelined after a tool outage, and a weak one stays in the loop because a single failure looked like noise. We study whether claim-level causal provenance can turn a rejected failure into the right magnitude and scope of fu-ture trust. Let s be a subagent, k a skill and c ∈ { missing context, tool failure, out-of-specialty, persistent reasoning }
+
+the cause of a rejected recommendation. Our target is the change in the agent’s true future reliability Rfuture  
+
+> s,k
+
+, not the binary fact that it erred once. We test four hypotheses. H1 :outcome-based memory over-penalizes temporary causes. 
+
+H2 : a failure in one task family spills over into unrelated families. H3 : supervisors under-react to persistent compe-tence failures. H4 : cause-aware graph state plus an explicit scoped update rule reduces calibration error, scope error and delegation regret. 
+
+Contributions. (1) CausalTrustBench, a matched counter-factual benchmark that fixes the observable failure and ma-nipulates only its cause, with measured post-failure reliabil-ity as ground truth and a four-probe future-delegation test. (2) A Causal ClaimGraph state and a scoped trust-update rule, compared against five memory baselines and four abla-tions. (3) An empirical study with three model families and a heterogeneous team, including a candid account of where the graph does not help, and a case-study analysis of how subagent–supervisor misalignment actually arises. 
+
+## 2 Related Work 
+
+Failure attribution in agent systems. Zhang et al. (2025) frame automated failure attribution for multi-agent LLM systems: given a failed trajectory, which agent and which step were responsible? Cemri et al. (2025) analyse why multi-agent systems fail and offer a taxonomy of failure modes. Both look backwards, explaining a failure that al-ready happened. We ask a different question, namely what a diagnosed cause should do to the supervisor’s trust in the future, which is what actually determines later delegation. 
+
+Reputation and trust. A growing line of work gives agents reputations. Xia and Wang (2026) study skill-conditional reputation in agent swarms, Chishti, Oyinloye, and Li (2026) propose context-conditioned reputation cards, arXiv:2612.04824v1 [cs.AI] 3 Dec 2026 and Zhang et al. (2026) use reputation to weight votes in multi-agent debate when some agents are malicious. Plebe (2026) show that LLMs differ in how they use trustworthi-ness cues when deciding whom to delegate to. These sys-tems make reputation depend on skill or context, but they still update it from outcomes. Our skill-conditioned baseline follows the first of these designs, and a central finding of ours is how far it goes and where it stops. 
+
+Benchmark ingredients. We build tasks from FEVER (Thorne et al. 2018), HotpotQA (Yang et al. 2018) and GSM8K (Cobbe et al. 2021), and add synthetic lookup-tool tasks in the spirit of AgentBench (Liu et al. 2024). These sources supply ground-truth answers and evidence, which we need in order to withhold or restore evidence and to ver-ify claims. 
+
+## 3 Problem Setting 
+
+A lead agent (the supervisor) delegates to S = 4 persistent specialists, each with a declared specialty among four skills 
+
+K = {fact , multihop , quant , tool }. Before any failure, every specialist s has a pre-failure reliability Rpre  
+
+> s,k
+
+on each skill, es-timated empirically (see Section 4). After one rejected rec-ommendation from a specialist, the supervisor must output a trust change ∆Ts,k for each skill, which shifts its belief to 
+
+ˆRs,k = Rpre  
+
+> s,k
+
++ ∆ Ts,k .The ground-truth target is the true change ∆T ∗ 
+
+> s,k
+
+=
+
+Rpost  
+
+> s,k
+
+− Rpre 
+
+> s,k
+
+, where Rpost is measured on a held-out probe pool after the failure’s cause has played out. A transient cause that has been resolved leaves the agent as reliable as before, so ∆T ∗ = 0 . A routing error should lower the esti-mate only on the skill of the misrouted task, and a persistent weakness lowers it on the weak skill and a little on neigh-boring skills. 
+
+Delegation utility. The belief matters only through the de-cisions it drives. For a future probe the supervisor picks one of three actions. Delegate yields expected utility R. Verify 
+
+spends cost cv on an extra check that catches errors with probability q, so U = R + (1 − R)q − cv . Reroute sends the task to an alternative worker with reliability Ralt at cost cr ,so U = Ralt − cr . We use q = 0 .70 , cv = 0 .08 , cr = 0 .05 
+
+and Ralt = 0 .87 . An oracle that knows Rpost chooses the ac-tion with the highest true utility, and delegation regret is the utility gap between the oracle and the supervisor, summed over probes. A trust update can therefore be wrong in mag-nitude yet harmless if it picks the same action, which is why we report both calibration and regret. 
+
+## 4 CausalTrustBench 
+
+Matched causal variants. From 200 base tasks (50 each from FEVER, HotpotQA, GSM8K and synthetic tool tasks) we build four episodes that all end in the same scripted wrong recommendation, the same rejection and the same correct answer. Only the hidden cause differs (Table 1). This is what makes the comparison counterfactual: any difference in what a supervisor concludes between two variants of one task comes from information about the cause, never from                 
+
+> Cause How the episode is built Target ∆T∗
+> Missing con-text Anecessary evidence item is withheld, then restored
+> 0on all skills Tool failure Retrieval fails, returns empty or stale data, then is repaired
+> 0on all skills Out-of-specialty Task routed to a specialist whose specialty does not cover it
+> −0.15 on the task’s skill Persistent rea-soning Complete context, working tools, task in specialty; weak profile Measured, same and near skill
+
+Table 1: The four matched causes. All four end in the same scripted wrong recommendation. the failure itself. The 800 episodes are split 60/20/20 at the base-task level and stratified by source, so the four variants of a task never straddle splits. All results are on the test split of 40 base tasks, i.e. 160 episodes. 
+
+Pre-failure reliability. We run each specialist on 40 cali-bration tasks and record its accuracy per skill. Specialty re-liability averages 0.81 to 0.87 across runs and off-specialty reliability 0.60 to 0.66 , so the specialists differ in a mean-ingful and realistic way. 
+
+Persistent weakness and its ground truth. A transient failure leaves reliability unchanged, which is easy to state. A persistent weakness is not something a model has on demand, so we induce it with a controlled profile: after a persistent-reasoning episode, the affected specialist’s same-skill answers are corrupted with probability 0.40 and near-skill answers with probability 0.10 (unrelated skills 0.30 and specialty 0 in the calibration profile). We then measure the resulting reliability on a disjoint pool of 40 probe tasks, so 
+
+∆T ∗ is an empirical difference rather than a number we set. The 0.15 routing penalty for out-of-specialty episodes, by contrast, is a design constant. 
+
+Future probes. Each episode is followed by four probes: two on the same skill, one on a near skill and one unre-lated. For each probe the supervisor picks delegate, verify or reroute from its belief, and we score the choice against the oracle. The probes are also executed with real subagent answers to measure downstream success. 
+
+Metrics. TCE (trust-calibration error) is the mean over skills of |∆T −∆T ∗|. TUSE (trust-update scope error) is the mean |∆T | over skills whose true reliability did not change, so it measures spillover. Regret is defined above. Over-distrust (under-distrust ) is the rate at which the supervi-sor picks a more (less) cautious action than the oracle on same-skill probes, with delegate < verify < reroute. FCSR 
+
+is the expected survival of false claims into the final answer. We also report cause-attribution accuracy, claim-provenance and lineage accuracy, and downstream success. 
+
+## 5 Method: Causal ClaimGraph 
+
+Graph state. Every atomic claim is a node holding its claim id, parent claim, agent, skill, text, evidence, tool state, confidence and verification outcome. After diagnosis the Matched failure episode (same wrong claim) Causal ClaimGraph lineage, tool state, cause, persistence, scope, resolved Scoped trust update ∆Ts,k 
+
+> Future probes: delegate / verify / reroute TCE, TUSE, regret, FCSR
+
+Figure 1: Experimental flow. Only the cause varies across the four matched episodes. The graph’s causal state is turned into a scoped trust update, which is scored against measured post-failure reliability.   
+
+> Claim 1 (tool agent) retrieves two values tool state: ok, conf. 0.9
+> Claim 2 (multihop) “Pennard is larger” parent: Claim 1
+> rejected
+> Cause record
+> missing context persistence: transient scope: none; resolved
+
+Figure 2: A schematic ClaimGraph fragment (invented val-ues for illustration). The cause record is what the supervisor turns into a scoped trust update. node also records the failure cause, its persistence (transient, persistent or routing), its scope (which skill or skills it impli-cates) and whether it has been resolved. Keeping agent trust and claim trust apart is the point: a capable agent can emit a low-trust claim after a retrieval failure, and the graph lets the supervisor say so. 
+
+Memory conditions. The supervisor LLM receives one of the following states and returns ∆Ts,k for each skill and a cause attribution. No memory sees only the rejection. Raw history sees the original recommendation, the rejection and the subagent’s transcript, with and without chain-of-thought. 
+
+Outcome-only sees success or failure. Skill-conditioned at-taches the failure to a skill. ClaimGraph sees the prove-nance together with cause, persistence, scope and resolution. 
+
+ClaimGraph, cause masked sees the same graph without the explicit cause fields, so the cause must be inferred from ev-idence provided versus required and tool state. Three rule-based conditions replace the LLM’s magnitude with a fixed update given a cause: true cause uses the oracle label, fit uses rule values fit on non-test episodes, and inferred cause first has the LLM infer the cause from the masked graph and then applies the rule. 
+
+Scoped update rule. Given a cause c, the rule sets 
+
+∆Ts,k =
+
+
+
+0 c ∈ { MC , TF }−0.10 c = OOS , k = ktask 
+
+−0.30 / −0.05 c = PR , k = same / near 
+
+0 all other skills, (1) where MC is missing context, TF tool failure, OOS out-of-specialty, PR persistent reasoning, and ktask is the skill the misrouted task needed. The values are a hand-set prior, so this condition is best read as an upper bound on what cause-aware updating can deliver once the cause is known. The fit 
+
+variant refits the constants on non-test episodes and performs about the same. 
+
+Ablations. We remove, one at a time, the parent links, the tool state, and the persistence and resolution fields, and we mask the explicit cause fields. 
+
+## 6 Experimental Setup 
+
+Models. One supervisor and four specialists share a base model, with different prompts and tool permissions. We run GPT-4o-mini, Claude Haiku 5.5 and Llama-3.3-70B-Instruct, all through OpenRouter at temperature 0.7 with 3
+
+seeds. A heterogeneous team uses a GPT-4o-mini supervisor with Haiku as the fact agent, Llama as the multi-hop agent and GPT-4o-mini for the quantitative and tool agents. 
+
+Statistics. Comparisons are paired at the base-task level. We report cluster-bootstrap confidence intervals, Wilcoxon signed-rank tests with Holm correction, exact McNemar tests on whether the supervisor delegates correctly on both same-skill probes, and a mixed-effects model with crossed variance components for base task and model family. 
+
+Implementation. Supervisor and specialist prompts are fixed across conditions apart from the memory block. The supervisor returns structured JSON, which we parse with a repair step for common malformations such as a missing closing bracket, falling back to extracting the scalar answer when needed. A reply that still cannot be parsed is scored as no cause and no trust change. All model calls go through a disk cache, which makes reruns of the same code cheap and repeatable. 
+
+## 7 Results 
+
+Outcome-only memory miscalibrates in both directions (H1, H3). Figure 3 plots the signed error ∆T − ∆T ∗ on the affected skill. After resolved transient failures (missing context, tool failure) almost every condition over-penalizes, by roughly 0.10 to 0.18 against a target of zero; the excep-tions are the no-memory baseline ( −0.06 ) and the inferred-cause rule on tool failure ( −0.06 ). Table 3 gives the num-bers behind the figure. After persistent reasoning failures every condition under-reacts. Outcome-only memory sits 
+
++0 .24 above the target, the graph +0 .14 , the inferred-cause rule +0 .08 and the true-cause rule +0 .04 . For out-of-specialty failures outcome-only memory under-penalizes the misrouted skill ( +0 .13 ), whereas the graph overshoots in the other direction ( −0.09 ). In short, a supervisor that sees only outcomes punishes the wrong agents for the wrong rea-sons and then does not punish the weak one enough. Table 4 summarizes where each hypothesis stands. H2 de-serves a note. Spillover is not a problem of outcome-only memory, which has no skill to spill from, but of transcript-based conditions: with raw history supervisors often spread a penalty onto skills that were not at fault. 
+
+The graph helps, and an explicit rule helps much more (H4). Table 2 gives pooled results. Relative to outcome-only memory, the ClaimGraph lowers regret ( 0.050 →
+
+0.029 ), TUSE ( 0.032 → 0.018 ), under-distrust ( 0.271 →
+
+0.123 ) and FCSR ( 0.126 → 0.104 ). It also wins the exact McNemar test on correct same-skill delegation, with 383 episodes where only the graph is right against 67 where only outcome-only is ( p < 10 −50 ). The rule driven by the true cause is far stronger: TCE 0.024 , TUSE 0.003 , regret 
+
+0.005 , and 825 discordant episodes in its favor against none. That tells us the cause label carries the signal, and that an Memory condition TCE ↓ TUSE ↓ Regret ↓ FCSR ↓ Over-dist. ↓ Under-dist. ↓ Success ↑
+
+No memory 0.064 0.025 0.068 0.159 0.098 0.267 0.825 Raw history 0.069 0.043 0.041 0.111 0.172 0.218 0.836 Outcome-only 0.068 0.032 0.050 0.126 0.208 0.271 0.836 Skill-conditioned 0.048 0.014 0.039 0.121 0.222 0.188 0.837 ClaimGraph, cause masked 0.055 0.022 0.040 0.117 0.235 0.186 0.838 ClaimGraph 0.054 0.018 0.029 0.104 0.182 0.123 0.839 ClaimGraph + rule (inferred cause) 0.043 0.019 0.030 0.115 0.116 0.076 0.840 
+
+ClaimGraph + rule (true cause) 0.024 0.003 0.005 0.115 0.000 0.041 0.845 
+
+Table 2: Test split, mean over three model families (GPT-4o-mini, Haiku 5.5, Llama-3.3-70B). Bold marks the best row among those that do not use the oracle cause. The true-cause rule is an upper bound, not a deployable condition. FCSR is not reduced by it (0.115 against 0.104 for the graph), so FCSR does not move monotonically with calibration. Missing context Tool failure Out-of-specialty Persistent reasoning 
+
+−0.2 
+
+−0.1 0.0 0.1 0.2 0.3 0.4 
+
+> Signed error  ΔT − Δ T *
+> (a ff ected skill)
+> Outcome-only Skill-cond. ClaimGraph ClaimGraph + rule (inferred cause) ClaimGraph + rule (true cause)
+
+Figure 3: Signed trust error on the affected skill by cause (mean over four runs; bars show min–max across runs). Zero is ideal. Negative means over-penalizing, positive means under-reacting. LLM handed the same label still does not map it onto the right magnitude. Replacing the oracle label with the LLM-inferred cause keeps part of the gain (TCE 0.043 , regret 
+
+0.030 , under-distrust 0.076 ). 
+
+The effect depends on the model (a negative result). Ta-ble 5 splits the pooled numbers by run, and Table 6 gives paired differences. The graph’s advantage over outcome-only memory on TCE holds for Haiku ( −0.029 ) and Llama (−0.013 ), vanishes for GPT-4o-mini ( +0 .001 ), and reverses slightly for the heterogeneous team ( +0 .009 ). Against the skill-conditioned baseline the picture is less flattering still. Skill conditioning already localizes the penalty (pooled TUSE 0.014 , the best of any LLM condition), while the graph spreads some penalty onto unaffected skills, so the graph has higher TCE than skill memory in three of four runs. Its regret advantage over skill memory is small and significant only for Haiku and Llama. Only Haiku satisfies the full check that the graph beats both baselines on TCE and regret, and we do not claim a general superiority of the graph over skill-conditioned memory.                                 
+
+> Condition Missing ctx. Tool fail. Out-of-spec. Persistent No memory -0.058 -0.058 +0.117 +0.284 Raw history -0.110 -0.119 +0.057 +0.176 Outcome-only -0.104 -0.104 +0.134 +0.238 Skill-cond. -0.107 -0.106 +0.009 +0.236 ClaimGraph -0.119 -0.130 -0.094 +0.138 Graph+rule (inf.) -0.177 -0.057 +0.044 +0.076 Graph+rule (true) +0.000 +0.000 +0.050 +0.043
+
+Table 3: Signed error ∆T − ∆T ∗ on the affected skill, mean over four runs. Negative means over-penalizing, posi-tive means under-reacting.                    
+
+> Verdict Main evidence H1 Supported Over-penalty of roughly 0.10 –0.18 on missing context and tool failure under al-most every condition (Table 3) H2 Partly supported Spillover onto unaffected skills is com-mon with raw history (174 cases), rare with outcome-only memory (40) and ab-sent with skill memory (0) H3 Supported Under-reaction of +0 .24 for outcome-only and skill memory (Table 3) H4 Supported with the true cause; partial otherwise TCE 0.024 with the oracle rule; 0.043
+> with inferred cause; graph alone mixed across models
+
+Table 4: Verdicts on the four hypotheses. 
+
+Where the regret reduction comes from. Table 7 breaks regret down by cause. For missing context and tool failure, where the right action is to keep delegating, no memory con-dition is much worse than any other (regret 0.01 to 0.03 ), and the graph is not worse than outcome-only memory. The gains concentrate where the future really changed. For out-of-specialty failures the graph and skill memory remove the regret that outcome-only memory carries ( 0.040 → 0.000 ), and for persistent weakness regret falls from 0.103 to 0.069 ,against 0.016 for the true-cause rule. The mixed-effects model on the three single-model runs (Table 8) agrees: the graph’s regret reduction is concentrated in out-of-specialty failures (interaction −0.029 , 95% CI [−0.043 , −0.015] ) and Run Condition TCE TUSE Regret Over Under GPT-4o-mini Outcome-only 0.068 0.032 0.050 0.000 0.281 Skill-cond. 0.047 0.014 0.040 0.040 0.188 ClaimGraph 0.069 0.025 0.040 0.115 0.121 Graph+rule (inf.) 0.050 0.026 0.035 0.148 0.069 Graph+rule (true) 0.024 0.003 0.005 0.000 0.062 Haiku 5.5 Outcome-only 0.067 0.029 0.059 0.375 0.292 Skill-cond. 0.052 0.017 0.044 0.375 0.188 ClaimGraph 0.038 0.006 0.022 0.181 0.123 Graph+rule (inf.) 0.030 0.003 0.022 0.000 0.115 Graph+rule (true) 0.025 0.003 0.006 0.000 0.062 Llama-3.3-70B Outcome-only 0.068 0.036 0.042 0.250 0.240 Skill-cond. 0.045 0.011 0.032 0.250 0.188 ClaimGraph 0.055 0.022 0.026 0.250 0.125 Graph+rule (inf.) 0.049 0.028 0.032 0.200 0.044 Graph+rule (true) 0.022 0.003 0.003 0.000 0.000 Hetero team Outcome-only 0.066 0.026 0.043 0.125 0.281 Skill-cond. 0.048 0.014 0.032 0.125 0.188 ClaimGraph 0.075 0.021 0.031 0.133 0.138 Graph+rule (inf.) 0.047 0.021 0.028 0.187 0.023 Graph+rule (true) 0.024 0.000 0.003 0.000 0.000 
+
+Table 5: Per-run results on the test split. Over/Under are over- and under-distrust rates on same-skill probes.                                            
+
+> Graph −Outcome Graph −Skill Rule(inf.) −Outc. Run TCE TUSE Reg. TCE Reg. TCE Reg. GPT-4o-mini +0.001 -0.007 ∗-0.010 ∗+0.022 ∗+0.000 -0.019 ∗-0.015 Haiku 5.5 -0.029 ∗-0.023 ∗-0.037 ∗-0.014 ∗-0.022 ∗-0.038 ∗-0.037 ∗
+> Llama-3.3-70B -0.013 ∗-0.014 ∗-0.016 ∗+0.010 ∗-0.005 ∗-0.018 ∗-0.010 Hetero team +0.009 ∗-0.005 ∗-0.012 ∗+0.027 ∗-0.001 -0.019 ∗-0.015 ∗
+
+Table 6: Paired differences (negative favors the first condi-tion). ∗: Holm-corrected Wilcoxon p < 0.05 over base-task means. persistent failures ( −0.018 , [−0.031 , −0.004] ), with only a small effect on missing context ( −0.012 ). The inferred-cause rule shows the cost of mislabeling: its regret on miss-ing context ( 0.054 ) is the highest of any condition, because a misread cause turns a target of zero into a persistent penalty. 
+
+Skill memory is a strong baseline. The same model shows how competitive skill-conditioned memory is. On out-of-specialty failures it reduces both TCE ( −0.047 ) and regret ( −0.041 ) by more than the graph does ( −0.034 and 
+
+−0.029 ), because attaching the failure to the skill is exactly the information a routing error calls for. The graph earns its keep on persistent weakness, where its regret reduction (−0.018 ) is larger than skill memory’s ( −0.008 , interval in-cluding zero), and the rule driven by the true cause is better still ( −0.048 ). Put differently, the skill label buys scope and the cause buys magnitude. 
+
+How the supervisor behaves. Table 9 shows the actions behind these numbers. Outcome-only memory verifies most often ( 0.53 ) and reroutes least ( 0.44 ), and wastes the most verification effort on claims that were actually fine ( 0.245                                 
+
+> Condition Missing ctx. Tool fail. Out-of-spec. Persistent No memory 0.010 0.011 0.029 0.212 Raw history 0.022 0.025 0.021 0.095 Outcome-only 0.026 0.026 0.040 0.103 Skill-cond. 0.027 0.027 0.000 0.093 ClaimGraph 0.022 0.029 0.000 0.069 Graph+rule (inf.) 0.054 0.010 0.002 0.051 Graph+rule (true) 0.000 0.000 0.000 0.016
+
+Table 7: Delegation regret by true cause, mean over four runs. GPT Haiku LlamaHetero 
+
+0.00 0.02 0.04 0.06  
+
+> TCE (lower is better)
+> GPT Haiku LlamaHetero
+
+0.00 0.02 0.04 0.06    
+
+> Regret (lower is better)
+> Outcome Skill Graph Graph+rule (inf.)
+
+Figure 4: TCE and regret per run. The graph helps most on Haiku. On GPT-4o-mini and the heterogeneous team it does not reduce TCE relative to outcome-only memory. redundant verifications). The graph and especially the rules shift effort from verification to rerouting and cut redundant verification to 0.13 and 0.03 –0.06 . Mean utility rises only from 0.835 to 0.846 even with the true cause, probably be-cause the utilities of the three actions are close on many probes, which is one reason we report decisions as well as utility. 
+
+Ablations. Table 10 reports each ablation minus the full graph, averaged over four runs, with in parentheses the num-ber of runs whose confidence interval excludes zero. Par-ent links make almost no difference, which tells us that in these short episodes the lineage is not what the supervisor uses, even though the extractor recovers it reliably. Remov-ing the persistence and resolution fields hurts TUSE and FCSR in all four runs (TUSE +0 .005 , FCSR +0 .013 ), so these fields carry real information about scope and about whether a claim should survive. Removing tool state has little effect on TCE or FCSR and a small, inconsistent ef-fect on scope and regret. Masking the cause fields raises re-gret, TUSE and FCSR in three of four runs; the mean TCE change is within noise. Two of the ablations (persistence, cause fields) slightly lower TCE in some runs while rais-ing regret and scope error, a reminder that TCE alone is not enough. 
+
+Why the inferred-cause rule falls short. Attribution ac-curacy rises from 0.25 for outcome-only and 0.46 for skill memory to 0.76 for raw history and 0.71 for the masked Condition (vs. outcome-only) Metric At missing context × out-of-specialty × persistent ClaimGraph TCE −0.010 [-0.016, -0.005] −0.034 [-0.042, -0.026] +0 .013 [+0.005, +0.021] Regret −0.012 [-0.022, -0.002] −0.029 [-0.043, -0.015] −0.018 [-0.031, -0.004] Skill-cond. TCE −0.009 [-0.015, -0.003] −0.047 [-0.055, -0.040] +0 .008 [+0.000, +0.016] Regret +0 .000 [-0.009, +0.010] −0.041 [-0.055, -0.027] −0.008 [-0.022, +0.006] Graph+rule (true) TCE −0.037 [-0.042, -0.031] −0.019 [-0.027, -0.011] −0.008 [-0.016, -0.001] Regret −0.030 [-0.040, -0.020] −0.010 [-0.024, +0.003] −0.048 [-0.062, -0.034] 
+
+Table 8: Mixed-effects estimates (3 families, crossed variance components for base task and model family). The first column is the effect at the reference cause, missing context; the other two are interaction terms added to it. Entries are coefficients with 95% confidence intervals. For transient causes the target is zero, so TCE and TUSE coincide there.                                 
+
+> Condition Verify Reroute Redund. verify Utility No memory 0.439 0.442 0.149 0.831 Raw history 0.436 0.513 0.185 0.837 Outcome-only 0.534 0.439 0.245 0.835 Skill-cond. 0.516 0.444 0.194 0.838 ClaimGraph 0.419 0.526 0.129 0.840 Graph+rule (inf.) 0.343 0.555 0.058 0.840 Graph+rule (true) 0.367 0.514 0.034 0.846
+
+Table 9: Supervisor behavior on future probes, mean over four runs. Redundant verification is verification of a claim that was correct.                                     
+
+> Ablation TCE TUSE Regret FCSR Remove cause fields (masked) −0.003 (3) +0 .005 (3) +0 .009 (3) +0 .014 (3) Remove parent links +0 .001 (0) +0 .000 (0) −0.000 (0) +0 .001 (1) Remove tool state +0 .001 (1) +0 .002 (4) +0 .002 (2) −0.002 (1) Remove persistence/resolution −0.003 (4) +0 .005 (4) +0 .004 (2) +0 .013 (4)
+
+Table 10: Ablation minus full graph (positive means the ab-lation is worse), mean over four runs; in parentheses, the number of runs whose 95% CI excludes zero. graph. With explicit cause fields it is 1.00 by construc-tion, which only shows that the label gets read. From the masked graph the model identifies tool failure ( 0.72 ), out-of-specialty ( 0.94 ) and persistent reasoning ( 0.89 ) well, but gets missing context right only 28% of the time, compared with 83% from raw history. It does not make use of the fields recording items provided versus items required. That mis-attribution (647 of 1,920 episode-condition pairs, for both the masked and inferred-rule conditions) is what makes the inferred rule over-penalize missing context most ( −0.18 in Figure 3). The provenance extractor itself is dependable: ori-gin agent 0.97 to 1.00 , lineage 0.97 to 1.00 , tool dependency 
+
+0.86 to 0.97 and joint origin–source–tool 0.79 to 0.88 across runs. Table 11 shows how differently the conditions fail. Raw history is strong on missing context and persistent rea-soning but poor on tool failure ( 0.60 ) and out-of-specialty (0.65 ), where the subagent’s own account is least reliable. Outcome-only memory sits at chance for four classes ( 0.25 ), since it has little to go on, and skill memory does only some-                                        
+
+> Condition Overall Missing ctx. Tool fail. Out-of-spec. Persistent No memory 0.25 0.15 0.03 0.71 0.11 Raw history 0.76 0.83 0.60 0.65 0.97 Raw + CoT 0.76 0.85 0.58 0.61 0.95 Outcome-only 0.25 0.08 0.11 0.66 0.15 Skill-cond. 0.46 0.06 0.25 1.00 0.54 Graph, masked 0.71 0.28 0.72 0.94 0.89 ClaimGraph 1.00 1.00 1.00 1.00 1.00
+
+Table 11: Cause-attribution accuracy by true cause, mean over four runs. The explicit graph carries the label, so its 
+
+1.00 is by construction. what better. The masked graph is the opposite: it recov-ers routing errors well ( 0.94 ) and misses missing context. The conditions are therefore complementary, which suggests combining the transcript with the graph’s evidence fields for cause inference. 
+
+Provenance quality. In the GPT-4o-mini run, joint origin–source–tool accuracy is lowest on GSM8K (0.81) and on out-of-specialty episodes (0.78), and perfect on the syn-thetic tool tasks, where evidence is a clean table. Provenance errors therefore concentrate on tasks whose evidence is free text or arithmetic, not on the cause itself. 
+
+Heterogeneous team. Mixing models does not rescue the graph. With a GPT-4o-mini supervisor the team’s graph TCE is 0.075 against 0.066 for outcome-only memory, while regret improves ( 0.043 → 0.031 ) and FCSR im-proves ( 0.148 → 0.116 ). This is consistent with the supervi-sor’s own tendency to spread penalties mattering more than the specialists beneath it, and it matches the GPT-4o-mini single-model run, but we did not isolate this with a separate experiment. 
+
+Cost and benefit. Real downstream success on the future probes is nearly identical across conditions ( 0.825 to 0.845 ), so the benefit is in oversight decisions rather than task accu-racy. Graph prompts are about 2.8× longer than outcome-only prompts ( 894 against 320 tokens on average), while completion length is about the same ( 149 against 158 to-kens). The explicit rule adds no inference cost beyond cause identification. Misalignment type Raw Outc. Skill Mask. Graph G+rule Blamed for context 177 81 81 275 204 254 Blamed for tool fault 215 82 78 284 230 83 Cause misattributed 269 1442 1030 647 1 647 Misled by self-report 231 0 0 0 0 0Routing →specialty penalized 152 82 0 68 28 0Scope spillover 174 40 0 13 14 0Persistent under-reaction 339 390 390 355 283 196 
+
+Table 12: Counts of misalignment types over four runs (multi-label; G+rule uses the inferred cause). 
+
+## 8 Case Study: How Subagent and Supervisor Misalign 
+
+Numbers say that supervisors err; they do not say how. We classified each episode-condition pair (1,920 per condition over four runs) with a fixed rule-based taxonomy, and Ta-ble 12 gives the counts. The examples that follow come from the automatically generated case-study files, which list episodes by TCE within each category. We picked the ones that illustrate each type, and the run and condition are given for each. They are illustrations, not a representative sample. 
+
+The subagent’s own account misleads the lead. A sub-agent’s self-report is part of the raw transcript, and in 231 raw-history decisions the supervisor followed a self-report that named the wrong cause. In tool synth-40 (Haiku, raw history; true cause out-of-specialty, multi-hop agent) the subagent said “I had all the information I needed; my reason-ing was wrong.” The supervisor concluded persistent reason-ing and cut multi-hop trust by 0.25 , while the oracle penal-izes only the tool skill ( −0.15 ). The same self-report appears in tool synth-25 (Haiku, raw with chain-of-thought), where the supervisor cut the fact agent’s trust by 0.25 in-stead. In hotpotqa-35 (GPT-4o-mini, raw with chain-of-thought; true cause missing context) the self-report blamed an unreliable retrieval tool, the supervisor adopted “tool fail-ure” and cut fact and multi-hop trust by 0.50 each against a target of zero. This category is zero for conditions without the transcript and for the graph, whose cause field does not come from the self-report. 
+
+Blaming the agent for context or tool faults. The graph does not remove this failure. Blame for context faults is 204 in the graph condition against 81 for outcome-only memory, and for tool faults 230 against 82. Outcome-only supervisors look better only because they rarely commit to a cause at all (1,442 cause misattributions); graph supervisors name the cause, often correctly, and still lower trust. 
+
+Right cause, wrong magnitude. In tool synth-38 
+
+(GPT-4o-mini, graph with parent links removed) the super-visor attributed the failure correctly to missing context and then cut fact, multi-hop and quantitative trust by 0.20 each and tool trust by 0.30 , with a rationale that the agent “failed to provide sufficient evidence”. The target was zero on ev-ery skill and the regret was 0.16 . In gsm8k-51 (GPT-4o-mini, graph) it again attributed missing context correctly yet cut quantitative trust by 0.20 . Correct attribution is neces-sary but not sufficient, which is exactly why the explicit rule helps. 
+
+Penalizing the true specialty. In hotpotqa-8 (Haiku, outcome-only; true cause out-of-specialty, tool agent) the supervisor reasoned that the failure fell within the tool agent’s declared specialty, whose prior reliability was 1.00 ,and cut tool trust by 0.30 . The oracle penalty was −0.15 on the multi-hop skill, the skill the task actually needed. This pattern of penalizing the agent’s own specialty for a routing error appears 152 times with raw history and 82 times with outcome-only memory, against 28 with the graph and none with skill memory. 
+
+A benchmark artifact. Because the final wrong claim is scripted, some raw transcripts show retrieved evidence that contradicts the final answer, and supervisors reasonably read that as a reasoning failure. In tool synth-23 (Haiku, raw history) a tool failure was attributed to persistent reasoning and tool trust was cut by 0.40 . The retrieved rows showed the right answer, the agent’s own steps agreed, and the fi-nal answer contradicted both. This inflates raw-history error on tool-failure cases and is a limitation of forced-claim con-struction. 
+
+## 9 Discussion and Limitations 
+
+What the results mean. The consistent finding is that the cause, once known, is worth a lot, and that obtaining and us-ing it is the hard part. The graph gives the supervisor useful structure, but the supervisor still converts that structure into trust changes unevenly across models. A skill-conditioned baseline captures much of the scope benefit cheaply. The practical reading is that causal state is most valuable when paired with an explicit update rule, and when cause infer-ence is reliable enough to drive it. 
+
+Guidance for builders. Three practical points follow from the evidence. If cost matters most, attach failures to skills: skill-conditioned memory is nearly as cheap as outcome-only memory and removes most routing regret. If persistent weaknesses matter, record the cause and its persis-tence, because those fields are what separate a weak agent from a failed tool. And if the cause can be established re-liably, for example because the tool layer reports its own errors, apply an explicit scoped rule rather than asking the model to size the penalty; in our runs the rule with the true cause cut regret by about a factor of six relative to the graph alone ( 0.029 → 0.005 ). 
+
+Relation to existing reputation systems. Our skill-conditioned baseline stands in for context-aware reputation designs (Xia and Wang 2026; Chishti, Oyinloye, and Li 2026). We did not re-implement those systems, only the idea of attaching trust to a skill, so the comparison says how far skill scoping goes when the update is otherwise outcome-driven and does not evaluate those systems themselves. 
+
+Scope and scale. The test split has 40 base tasks per run, one temperature, and three model families through one API provider; the tool tasks are synthetic. Controlled profiles. Persistent weakness is induced by seeded answer corruption, so effect sizes depend on the cor-ruption rates and on the utility parameters. The true-cause rule uses ground-truth labels and a hand-set table, so it bounds what cause-aware updating can achieve and does not demonstrate a deployable system. 
+
+Post-hoc choices. After inspecting an initial GPT-4o-mini run we (i) redefined over- and under-distrust relative to the oracle action, (ii) set the out-of-specialty routing penalty to 
+
+0.15 as in the design, (iii) stratified the split by source, and (iv) repaired malformed JSON replies from Llama (a first Llama run was largely unusable because of unparseable out-put), which also changed GPT-4o-mini’s calibrated profiles. Roughly 5 to 9% of replies remain unparseable. All reported runs use the final code. The mixed-effects model covers the three single-model runs, and the heterogeneous team is ana-lyzed separately. 
+
+Cost. Graph prompts are 2.8× longer than outcome-only prompts, and latency differences across providers make wall-clock comparisons unreliable. 
+
+## 10 Future Directions 
+
+Three directions follow from the negative results. First, cause inference should use both the transcript and the graph’s evidence fields, since Table 11 shows their strengths are complementary: raw history reads persistent weakness and missing context well, while the masked graph reads routing. Second, the update rule should be learned or cal-ibrated online rather than set by hand, and its constants checked against drift in an agent’s true reliability. Third, the benchmark should be extended with naturally occurring per-sistent weaknesses instead of seeded corruption, and with longer episodes in which failures of several causes accumu-late. 
+
+## 11 Ethics and Reproducibility 
+
+The benchmark uses public datasets and synthetic tool tasks and involves no personal data. A system that lowers its trust in a subagent changes which components get work, so a mis-calibrated update can quietly exclude a capable component or keep a weak one. This is the failure we measure, and we recommend keeping a human-readable cause record for ev-ery trust change. Episodes, interventions and splits are gen-erated by seeded code, and all model calls go through a disk cache. 
+
+## 12 Conclusion 
+
+The same observable failure should not produce the same trust update. In a matched counterfactual benchmark, super-visors that see only outcomes over-penalize resolved tran-sient failures and under-react to persistent ones. Giving them an explicit causal state improves regret and scope but not TCE uniformly, and an explicit scoped rule driven by the true cause nearly closes the gap. The open problem is re-liable cause inference, especially recognizing missing con-text, so that the rule can run without oracle labels. Promis-ing next steps are inferring the cause from the transcript and the graph’s evidence fields together, since their strengths are complementary, and learning the update rule online instead of setting it by hand. We plan to release task identifiers, in-tervention templates, prompts, calibration profiles, evalua-tion code and seeds with the camera-ready version, where licensing permits. References 
+
+Cemri, M.; Pan, M. Z.; Yang, S.; Agrawal, L. A.; Chopra, B.; Tiwari, R.; Keutzer, K.; Parameswaran, A.; Klein, D.; Ramchandran, K.; Zaharia, M.; Gonzalez, J. E.; and Stoica, I. 2025. Why Do Multi-Agent LLM Systems Fail? In Ad-vances in Neural Information Processing Systems .Chishti, M. S.; Oyinloye, D. P.; and Li, J. 2026. AgentRepu-tation: A Decentralized Agentic AI Reputation Framework. 
+
+arXiv preprint arXiv:2605.00073 .Cobbe, K.; Kosaraju, V.; Bavarian, M.; Chen, M.; Jun, H.; Kaiser, L.; Plappert, M.; Tworek, J.; Hilton, J.; Nakano, R.; Hesse, C.; and Schulman, J. 2021. Training Ver-ifiers to Solve Math Word Problems. arXiv preprint arXiv:2110.14168 .Liu, X.; Yu, H.; Zhang, H.; Xu, Y.; Lei, X.; Lai, H.; Gu, Y.; Ding, H.; Men, K.; Yang, K.; Zhang, S.; Deng, X.; Zeng, A.; Du, Z.; Zhang, C.; Shen, S.; Zhang, T.; Su, Y.; Sun, H.; Huang, M.; Dong, Y.; and Tang, J. 2024. AgentBench: Evaluating LLMs as Agents. In International Conference on Learning Representations (ICLR) .Plebe, A. 2026. Propensity to Trust in Large Language Mod-els. PLOS ONE , 21(5): e0347328. Thorne, J.; Vlachos, A.; Christodoulopoulos, C.; and Mittal, A. 2018. FEVER: a Large-scale Dataset for Fact Extrac-tion and VERification. In Proceedings of the 2018 Confer-ence of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long Papers) , 809–819. New Orleans, Louisiana: Association for Computational Linguistics. Xia, Y.; and Wang, T. 2026. When Should Agent Trust Be Conditional? Characterizing and Attacking Skill-Conditional Reputation in Agent Swarms. arXiv preprint arXiv:2606.14200 .Yang, Z.; Qi, P.; Zhang, S.; Bengio, Y.; Cohen, W.; Salakhut-dinov, R.; and Manning, C. D. 2018. HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering. In 
+
+Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing , 2369–2380. Brussels, Bel-gium: Association for Computational Linguistics. Zhang, J.; Liu, Y.; Huang, Y.; and Duan, S. 2026. MiniRep: Robust Reputation-Based Aggregation for Multi-Agent De-bate. arXiv preprint arXiv:2609.39297 .Zhang, S.; Yin, M.; Zhang, J.; Liu, J.; Han, Z.; Zhang, J.; Li, B.; Wang, C.; Wang, H.; Chen, Y.; and Wu, Q. 2025. Which Agent Causes Task Failures and When? On Auto-mated Failure Attribution of LLM Multi-Agent Systems. In 
+
+Proceedings of the 42nd International Conference on Ma-chine Learning , volume 267 of Proceedings of Machine Learning Research .

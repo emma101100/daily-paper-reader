@@ -1,0 +1,628 @@
+Title: VisionCreator-S1: Evolving Visual-Generation Agents via Skill-GRPO Optimization
+
+URL Source: https://arxiv.org/pdf/2612.01112v1
+
+Published Time: Wed, 02 Dec 2026 02:51:56 GMT
+
+Number of Pages: 15
+
+Markdown Content:
+# VisionCreator-S1: Evolving Visual-Generation Agents via Skill-GRPO Optimization 
+
+Jinxiang Lai 1∗, Wenzhe Zhao 2∗, Hualei Zhang 1∗, Zexin Lu 2,Jian Liu 1, Jie Zhang 1, Qinglin Lu 2, Song Guo 1§
+
+> 1
+
+Hong Kong University of Science and Technology, 2Tencent 
+
+> ∗
+
+Equal contribution, §Corresponding author: songguo@cse.ust.hk 
+
+# Abstract 
+
+Native visual-generation agents now handle long-horizon, multi-image workflows, but face two practical bottlenecks during reinforcement learning (RL) training. First, the inability to accumulate experience across rollouts prevents the agent from leveraging past successes and failures, slowing the evolution of its agent behaviors. Second, the reliance on black-box visual-generation tools introduces tool-induced reward noise, as the policy is unfairly penalized for failures rooted in a tool’s inherent capability boundary, leading to unstable and inefficient training. To address these challenges, we propose VisionCreator-S1 , an agent that casts skill-augmented RL as a nested optimization problem through two coupled innovations. First, Dual-Skills co-evolves an agent-skill set to reuse self-reflection patterns from historical rollouts, and a tool-skill set that dynamically maps each tool’s capability boundary through world-reflection. Second, Skill-GRPO treats discrete text skills as learnable variables. To overcome the non-differentiability of text skills, it gracefully alternates between numerical gradient descent for the policy weights and textual gradient descent for the discrete skill sets. By contrasting high- and low-advantage trajectories, it approximates a direction-consistent textual gradient in the agent’s behavior feature space. Extensive experiments on VCR-Bench, GEdit-Bench, and MultiBanana demonstrate that VisionCreator-S1 consistently outperforms the skill-free baseline VisionCreator-R1. 
+
+# 1 Introduction 
+
+Visual generation has moved quickly from single-image models [1–4] to long-horizon multi-image workflows run by agents [5–9]. Native visual-generation agents, such as VisionCreator [10] and VisionCreator-R1 [11], tie Understanding, Thinking, Planning, Creation, and Reflection (UTPCR) into an end-to-end trainable framework and set the current plan-driven, reflective state of the art. Despite these advances, existing native visual-generation agents face two practical bottlenecks that hinder their continuous evolution. First, the absence of a cross-rollout experience accumulation mechanism prevents these agents from leveraging past successes and failures. As a result, they struggle to iteratively enhance their UTPCR decision-making or adapt effectively to new tasks. Second, as highlighted in VisionCreator-R1 [11], the reliance on black-box visual-generation tools introduces severe environmental noise. External tools such as text2image possess inherent capability boundaries (e.g., struggling to render embedded text). A generation failure in such cases stems from the tool’s limitations rather than a flaw in the agent’s planning or reflection. When this tool-induced reward noise is naively back-propagated, the policy model is penalized for errors outside its control, leading to unstable and inefficient training. To jointly address these two limitations, we propose Dual-Skills , a complementary pair of learnable skill sets consisting of agent-skills and tool-skills , which are attached to the agent and evolved 
+
+> Preprint. arXiv:2612.01112v1 [cs.CV] 1 Dec 2026
+
+Figure 1: VisionCreator-S1 integrates Dual-Skills, and they are co-evolved by Skill-GRPO. alongside the policy. Agent-skills empower the visual generation agent to summarize its own historical UTPCR rollouts into reusable self-reflection patterns. This allows the agent to efficiently learn from experience, improving its decision-making performance at each cognitive step. Tool-skills , conversely, enable the agent to gradually record each tool’s capability boundary, providing an accurate “world reflection”. By recognizing what tools can and cannot do, the agent can proactively circumvent tool-level deficiencies (e.g., routing a query to an alternative strategy if the default tool is notoriously weak at that specific task). This critical capability ensures that inevitable tool failures are not misattributed to the agent’s reasoning, effectively decoupling environmental noise from the reward signal and stabilizing the policy training. However, determining how to update these discrete text skills alongside the continuous policy model presents a significant optimization challenge. Because traditional numerical backpropagation is fundamentally incompatible with discrete, non-differentiable text variables [12], existing methods (e.g., SkillRL [13]) are forced to update skills completely outside the RL loop using heuristic teachers derived only from failure trajectories. Consequently, the policy model and the skill library lack formal alignment and are prone to drifting or oscillating against each other during joint training. To address this problem, we propose Skill-GRPO , a nested optimization framework that treats the discrete text skill set as a learnable variable within the RL loop, evaluated alongside the policy model. To overcome the non-differentiability of text without falling back to unaligned heuristics, Skill-GRPO approximates a direction-consistent “textual gradient” by contrasting high-advantage and low-advantage trajectories in the agent’s behavior space. In this way, Skill-GRPO gracefully alternates between traditional numerical gradient descent for updating the policy weights, and textual gradient descent for updating the skill set. In summary, our contributions are: (i) We propose Dual-Skills , which lifts skills to agent- and tool-level learnable parts and lets the visual-generation agent jointly perform self-reflection on its own UTPCR behavior and world reflection on each tool’s capability boundary. (ii) We propose Skill-GRPO , a nested optimization framework that enables the rigorous co-evolution of the continuous policy model and discrete text skills. By treating discrete skills as learnable variables, Skill-GRPO avoids unaligned offline heuristics and instead computes a direction-consistent “textual gradient” by contrasting high- and low-advantage trajectories. This ensures that discrete skill edits are formally aligned with the GRPO policy gradient, facilitating stable and synergistic joint training. (iii) On VCR-Bench [11], GEdit-Bench [14], and MultiBanana [15], our VisionCreator-S1 consistently improves over the skill-free VisionCreator-R1 [11], and ablation studies show each component is effective. 
+
+# 2 Related Work 
+
+Visual-generation agents. Visual generation has moved from single-image models [1–4] to long-horizon multi-image and video workflows [5–9, 16, 17]. Native visual agents such as VisionCre-ator [10] and VisionCreator-R1 [11] push this line to an end-to-end trainable UTPC(R) framework and 2set the current state of the art on long-horizon visual generation. None of these agents accumulates experience across rollouts or models the capability boundary of its black-box tools, which is the bottleneck we target by lifting both into learnable skills. 
+
+Skill learning for agents. A parallel line of work evolves trajectory-level experience into reusable skills for language or GUI agents [13, 18–22]. Our Skill-GRPO differs from these recipes on two axes: 
+
+dual-skills evolution and a four-phase S-step run inside the RL loop . Methodologically, Skill-GRPO can also be viewed as embedding a textual-gradient-descent step [12] into GRPO’s outer loop, where LLM-produced natural-language feedback serves as a textual gradient for the discrete skill S. This keeps the textual update on S formally aligned with the policy gradient on θ, rather than decoupled from it. 
+
+# 3 Methodology 
+
+3.1 Preliminaries UTPCR agent. As shown in Fig. 1, we follow the UTPCR workflow of VisionCreator-R1 [11]: 
+
+<plan> → <think> → <tool_call> → <tool_res> → <reflection> → <answer> . The agent is built on a VLM (Qwen3-VL [23]) that calls two black-box tools via standard APIs, text2image 
+
+and image2image ; a single query typically unrolls into a UTPCR trajectory of multiple steps. 
+
+Standard GRPO. Formally, let πθ be the policy parameterized by θ. For a trajectory τ sampled from πθ, let R(τ ) denote its associated reward. Standard GRPO [24] maximizes the objective 
+
+J(θ) = Eτ ∼πθ [R(τ )] by utilizing group-normalized advantages A(τ ) derived from a batch of sampled outputs, while constraining the policy update within a trust region via a KL divergence penalty against a reference policy πref .
+
+3.2 Dual-Skills Evolution 3.2.1 Dual-Skills Design 
+
+To address the two bottlenecks of Section 1, we design Dual-Skills (Fig. 1), learnable skill sets attached to the UTPCR agent: agent-skills let the agent learn from its own history, and tool-skills 
+
+record each tool’s capability boundary to mitigate the risk of misattributing tool failures. 
+
+Agent-skills (Sagent , self-reflection ). To strengthen the agent’s self-reflection ability, we summarize reusable patterns from past rollouts and inject them back into the agent. Sagent is organized into three retrievable skill categories: (i) General skills capture cross-task decision heuristics that govern how the agent plans and iterates regardless of the task type; (ii) Task skills encode task-specific generation strategies so that the agent can specialize its workflow for different visual-generation scenarios; (iii) Common mistakes record frequent failure patterns and their fixes, enabling the agent to preemptively avoid known pitfalls during planning. Besides, rather than compressing an entire trajectory into a single unstructured skill ( naive skill ), we extract a dedicated skill entry for each UTPCR sub-block, so that the skill format structurally mirrors the agent’s own UTPCR workflow and each sub-block can directly retrieve corresponding experience. 
+
+Tool-skills (Stool , world reflection ). To strengthen the agent’s perception of its tool world, we replace static tool descriptions with an evolvable capability map that tracks each tool’s strengths, weaknesses, and recommended practices based on past interaction rollouts. This mechanism allows the agent to internalize the objective boundaries of black-box tools, which effectively mitigates the propagation of tool-induced reward noise into the policy gradients. By explicitly recognizing the tool capability, the agent can proactively adjust its decision-making to bypass these limitations. For instance, once the profile records that text2image is weak at rendering embedded text, the agent can route similar queries through an image2image overlay strategy at tool selection time, avoiding first-step tool mismatches at the source and decoupling tool-induced noise from the reward signal – a structural gain that agent-level skills cannot reach downstream. 
+
+3.2.2 Nested Optimization with Dual-Skills as a Learnable Variable 
+
+The above design specifies what agent-skills and tool-skills should contain; for them to actually 
+
+evolve , we expose the pair as a single learnable variable S = ( Sagent , S tool ) that the RL loop can 3update alongside θ. The policy of Section 3.1 is lifted from πθ (τ | q) to πθ (τ | q, S agent , S tool ). We make this lift because leaving the skill set as a static prompt inherently disconnects the agent’s skill and tool-knowledge from its actual training objective. By promoting this conditioning text into a learnable variable, we allow the skill set to be explicitly shaped by the reward signal, establishing a concrete joint optimization target. Consequently, updating θ and S in the same RL loop turns the original single-variable GRPO problem of Section 3.1 into the nested optimization 
+
+max  
+
+> θ
+
+J θ, S ∗(θ), S∗(θ) = arg max  
+
+> S
+
+Eτ ∼πθ (· | S)[R(τ )] , (1) whose total gradient with respect to θ carries a coupling term that standard GRPO silently drops: 
+
+dJ/dθ = ∂J/∂θ |S
+
+| {z }
+
+> GRPO computes
+
++ ( ∂J/∂S ) · (dS ∗/dθ ). (2) Recovering this term requires an estimator for ∂J/∂S . However, S is a discrete text sequence; standard numerical gradients are undefined. While existing skill-learning recipes circumvent this by falling back to unaligned, failure-only teacher heuristics, which introduce severe sampling, signal, and direction biases, we instead propose approximating ∂J/∂S via a textual gradient [12]. Formally, alternating between numerical θ-updates and S-updates constitutes a block coordinate ascent (BCA). For this joint training to converge steadily rather than drift or oscillate, the textual gradient update must satisfy three rigorous mathematical conditions: (C1) the S-update is direction-consistent with 
+
+∂J/∂S ; (C2) the S-step is bounded; (C3) the S-space admits a behavioral distance with local Lipschitz control. The next section details how Skill-GRPO explicitly designs one phase against each condition. 
+
+3.3 Skill-GRPO 
+
+Skill-GRPO turns the coupling term in Eq. (2) into an executable algorithm that alternates numerical gradient descent on the policy weights θ with textual gradient descent [12] on the discrete skill set S.It has two layers: an outer SkillUpdate–Train–Eval loop that co-evolves skills with the policy inside RL (Section 3.3.1), and an inner four-phase S-step that makes the lower-level textual update meet (C1)–(C3) one at a time (Section 3.3.2). The full procedure is summarized in Algorithm 1. 
+
+3.3.1 Skills Co-Evolve with Policy Model 
+
+As illustrated in Fig. 1, we design the RL loop so that skills and the policy model co-evolve along two complementary directions. In one direction, injecting better skills into the prompt strengthens the policy’s decision-making, enabling it to produce higher-reward rollouts. In the other direction, richer rollouts let the S-step summarize more informative skills. To ensure that newly generated skills genuinely improve the policy rather than introduce textual noise, we introduce a strict Eval stage: after each skill update, a held-out validation set evaluates the joint (θ, S ); if performance improves, the new skills are accepted, otherwise they are rolled back. The Eval stage acts as a safety gate that prevents noisy or regressive skill edits from propagating into subsequent training, keeping the co-evolution monotonically improving in practice. Formally, this loop realizes the nested optimization objective of Eq. (1) through a BCA schedule. Specifically, numerical gradient descent is performed for Nval GRPO steps to update the policy weights θ, followed by a single S-step that applies textual gradient descent to update the discrete skill set S. This alternation ensures that both variables are optimized toward the same reward objective while respecting the non-differentiability of S.
+
+3.3.2 The Four-Phase S-Step 
+
+Each S-step runs four phases whose roles map directly onto the BCA conditions of Section 3.2: Phase A estimates a textual gradient [12] in a behavior feature space (C1); Phase B adds structural and semantic constraints on the skill edit (a representation-level surrogate for C2); Phase C adds a single-step behavioral safety net (the sampling surrogate that covers the behavioral half of C2 and C3); and Phase D adds a validation-failure signal to the training-set textual gradient to close the distribution gap. Phases A, B, and C are always on and form the core procedure, while Phase D is toggled by a flag D for ablation. 4Phase A: textual gradient in behavior feature space. Since ∂ log πθ /∂S is ill-defined on discrete tokens, we follow the textual-gradient paradigm of Yuksekgonul et al. [12] and replace the unrealizable symbolic gradient with a prompt-based estimator – a textual gradient that specifies, in natural language, how S should be modified. Under Assumption A.3, this estimator is direction-consistent with ∂J/∂S in the behavior feature space. Let ϕ(τ ) ∈ Rdϕ be a vector of trajectory-level behavioral indicators (tool-choice appropriateness, prompt completeness, reflection specificity, etc.) pulled from a VLM summary of τ (with dϕ = 8 ). Under group-normalized advantages, Eτ [A(τ )] = 0 , so we define the textual gradient in the ϕ-space 
+
+∇ϕJ := Eτ ∼πθ (· | S)
+
+A(τ ) ϕ(τ ) = EA> 0
+
+|A(τ )|ϕ(τ ) − EA< 0
+
+|A(τ )|ϕ(τ ). (3) Advantages act as quantitative weights, both positive and negative trajectories enter the estimator, and the direction is formally aligned with ∂J/∂S in the feature space. In practice, ∇ϕJ is not computed analytically: the summaries of the top-K positive and top-K negative trajectories are fed into a contrastive prompt, and a VLM emits a candidate skill set 
+
+CA = PhaseA  {(ϕ(τ + 
+
+> k
+
+), A (τ + 
+
+> k
+
+)) }Kk=1 , {(ϕ(τ − 
+
+> k
+
+), A (τ − 
+
+> k
+
+)) }Kk=1 
+
+, (4) whose direction matches ∇ϕJ by construction of the prompt. These rollouts are already collected by the θ-step, so Phase A adds zero extra rollout cost. 
+
+Phase B: structural and semantic constraints on the skill edit. Phase B filters the merged candidate set C = CA ∪ CD by a pair of computable surrogate constraints on the skill edit: 
+
+CB = PhaseB( C; Kmax , δ sim ) =  c ∈ C : |∆S| ≤ Kmax and max c′∈St dsim (c, c ′) ≤ δsim ,
+
+(5) where |∆S| ≤ Kmax caps the number of new skills per layer per round, dsim is the cosine similarity between sentence embeddings, and intra-batch duplicates within CB are resolved by the same threshold. Phase B bounds the representation of the skill edit, not the induced behavioral distribution; the behavioral bound is given by the Phase-C evaluation gate described next. 
+
+Phase C: evaluation gate. The structural and semantic constraints of Phase B do not rule out single-step regressions under heavy distribution shift or teacher hallucination. Phase C closes this gap with a lightweight validation rollout on the merged candidate Scand = St ⊕ CB:
+
+St+1 = PhaseC( St, S cand ; ε) = 
+
+Scand , Eval( πθ , S cand ) ≥ Eval( πθ , S t) − ε, 
+
+SHRINK (St, S cand ) or St, otherwise .
+
+(6) The S HRINK branch keeps the strongest top-1 skill and falls back to St if the check still fails. This is the most direct sampling surrogate for (C3): the validation-score change projects the underlying behavior-distribution change onto the downstream task. In practice we observe pmax ≤ 0.1 for the Phase-C rejection rate across our runs, so the gate rarely triggers but catches exactly the pathological edits that Phase B cannot see. 
+
+Phase D: failure-only supplement for train–validation coverage. Phase A is a textual-gradient estimator on μtrain . When the validation distribution differs by dTV (μtrain , μ val ), some failure modes visible only on the validation set are invisible to Phase A. Phase D produces a complementary textual-gradient candidate set from validation failure trajectories Fval ,
+
+CD = PhaseD( Fval ), Fval = {τ ∈ μval : R(τ ) < τ fail }, (7) and merges it with CA before Phase B deduplication; Phase A pushes toward high-reward behavior while Phase D patches the failure modes that Phase A cannot see. The structural properties the algorithm achieves – direction consistency of the Phase A textual gradient, representation-level bounds from Phase B, the behavioral safety net from Phase C, and dual-source coverage from Phase A +D – are formalized in Section 3.4. 
+
+3.4 Theoretical Analysis 
+
+Next, we analyze the convergence of Skill-GRPO and derive a BCA-style error bound, demonstrating that the Skill-GRPO algorithm can steadily improve model capabilities within an acceptable error margin. Specifically, we show (i) that Phase A produces a direction-consistent lower-level update (C1), and (ii) together with Phases B/C/D this yields a BCA-style error bound for the joint sequence 5Algorithm 1 Skill-GRPO: Skills Co-Evolve with Policy Model 
+
+Require: initial policy θ0, seed skills S0 = ( S0
+
+> agent
+
+, S 0
+
+> tool
+
+), interval Nval , budgets (K, K max , δ sim , ε ),flag D (Phase D on/off; Phases A, B, C are always on)  
+
+> 1:
+
+for t = 0 , 1, . . . , T − 1 do  
+
+> 2:
+
+Collect rollouts under πθt (· | St) and advantages A(·); update θt+1 by GRPO  
+
+> 3:
+
+if (t + 1) mod Nval = 0 then  
+
+> 4:
+
+CA ← PhaseA( top-K± rollouts ) ▷ Eq. (3)–(4); training-signal candidate skills CA 
+
+> 5:
+
+CD ← PhaseD( Fval ) if D else ∅ ▷ Eq. (7); validation-failure candidate skills CD 
+
+> 6:
+
+CB ← PhaseB( CA ∪ CD; Kmax , δ sim ) ▷ Eq. (5); de-duplicated candidate set CB 
+
+> 7:
+
+Scand ← St ⊕ CB ▷ candidate skill library Scand after inserting CB into the current St 
+
+> 8:
+
+St+1 ← PhaseC( St, S cand ; ε) ▷ Eq. (6); accepted skills St+1  
+
+> 9:
+
+else  
+
+> 10:
+
+St+1 ← St ▷ no S-step this round: skills stay frozen while θ keeps updating  
+
+> 11:
+
+end if  
+
+> 12:
+
+end for  
+
+> 13:
+
+return (θT , S T )
+
+{(θt, S t)}. All textual-gradient objects below live in the behavior feature space ϕ introduced in Definition 3.1; full proofs, the Linear Feature Assumption, and the three-level skill metrics are in Appendix A. 
+
+Definition 3.1 (Behavioral feature and textual gradient) . Let ϕ(τ ) ∈ Rdϕ be a vector of language-describable behavioral indicators of τ (realized by an eight-dimensional VLM summary, so dϕ = 8 ). We define the textual gradient in the behavior feature space as ∇ϕJ(S) := Eτ ∼πθ (· | S)[A(τ ) ϕ(τ )] 
+
+(Eq. (3) ); this is an advantage-weighted, feature-space instantiation of the textual gradients introduced in Yuksekgonul et al. [12] and admits the positive-minus-negative decomposition used by the Phase A contrastive prompt. 
+
+Proposition 3.2 (Direction consistency of Phase A) . Under the Linear Feature Assumption with signal-to-noise ratio ρ > 1 (Appendix A.2), the Phase-A update ∆SA satisfies cos ∠(∆ SA, ∂J/∂S ) ≥
+
+(ρ − 1) /(ρ + 1) > 0, establishing condition (C1) of Theorem 3.5. 
+
+Proposition 3.3 (Representation-level bound and behavioral safety net) . Phase B (Eq. (5) ) enforces 
+
+∥St+1 − St∥struct ≤ Kmax with semantic deduplication (necessary representation-level surrogate for (C2)); Phase C (Eq. (6) ) enforces J(θ, S t+1 ) ≥ J(θ, S t) − ε up to validation-sampling error (sufficient behavioral surrogate for (C2)/(C3)). 
+
+Phase A estimates the textual gradient on μtrain ; the gap to the ideal μval target scales as Lϕ ·
+
+dTV (μtrain , μ val ), which is the dominant term in εapprox below. Phase D shrinks it by a convex combination with validation-set candidates: 
+
+Theorem 3.4 (Dual-source fusion bound) . Let b∇S-GRPO  
+
+> ϕ
+
+J be the semantically deduplicated merger of Phase A and Phase D candidates. Then εS-GRPO approx ≤ (1 − α) εA-only approx + α ε val-sampling , where α ∈ (0 , 1) is the Phase-D fraction and εval-sampling = O(1 /p|F val |). The fusion gain grows with dTV (μtrain , μ val ).
+
+Theorem 3.5 (BCA error bound for Skill-GRPO) . Under (C1) Phases A+D direction consistency with error εS-GRPO approx , (C2) Phase B representation bound combined with Phase C (rejection rate pmax )giving a behavioral step bounded up to pmax ε, (C3) Phase C single-step safety net, and (C4) upper-level GRPO sufficient ascent with residual εθ = O(1 /pNgroup ) in the group size Ngroup used by GRPO, the joint sequence {(θt, S t)}T −1 
+
+> t=0
+
+satisfies 
+
+J(θT , S T ) ≥ J(θ0, S 0) +  
+
+> T−1
+
+X
+
+> t=0
+
+ρθ ∥∇ θ J∥2 + ρS ∥∇ ϕJ∥2 − T  εS-GRPO approx + pmax ε + εθ
+
+, (8) 
+
+where ρθ , ρ S > 0 are step-size constants inherited from the per-level sufficient-ascent lemmas (App. A.5). On a fixed validation set, εS-GRPO approx bottoms out at α ε val-sampling = O(1 /p|F val |); Eq. (8) 
+
+therefore quantifies near-monotone behavior with an explicit error floor, not strict convergence to a first-order stationary point. 
+
+Each phase plays a distinct role in the bound: Phase A supplies the direction-consistent main term, Phase D contracts the distribution-shift term, Phase B gives a necessary representation-level bound, 6Table 1: Performance on VCR-Bench under two independent VLM judges (Gemini-2.5 Pro and Qwen3-VL-235B) and their average.                                                         
+
+> # Method Gemini-2.5 Pro Judge Qwen3-VL-235B Judge Average Single Multi Img2img Single Multi Img2img Single Multi Img2img 1 Qwen-Image-Fast [25] 0.505 0.480 0.672 0.795 0.561 0.632 0.650 0.521 0.652 2 Qwen3-VL-32B [23] 0.500 0.601 0.806 0.835 0.717 0.740 0.668 0.659 0.773 3 Gemini-2.5 Pro [26] 0.515 0.649 0.816 0.844 0.783 0.737 0.680 0.716 0.777 4 VisionCreator-R1 [11] 0.532 0.700 0.836 0.858 0.832 0.750 0.695 0.766 0.793 5 SkillRL-VG 0.528 0.697 0.834 0.855 0.829 0.748 0.692 0.763 0.791 6 S1 w/ failure-only (sub-block) 0.548 0.711 0.844 0.877 0.845 0.758 0.713 0.778 0.801 7 S1 w/ Dual-Skills + failure-only 0.550 0.717 0.852 0.879 0.852 0.764 0.715 0.784 0.808 8 S1 w/ Skill-GRPO w/o Phase D 0.554 0.706 0.848 0.885 0.844 0.763 0.720 0.775 0.806
+> 9 S1 w/ Skill-GRPO (full, ours) 0.560 0.725 0.860 0.897 0.861 0.772 0.728 0.793 0.816
+
+Phase C gives the sufficient behavioral safety net, and (C4) is inherited from standard GRPO. Skill-GRPO without Phase D meets (C1)–(C4) but inflates εapprox whenever μtrain ̸ = μval ; full Skill-GRPO reaches the tightest bound in Eq. (8). Two quantitative checks support the bound. First, under the linear-feature assumption, the Phase-A direction satisfies cos ∠(∆ SA, ∂J/∂S ) ≥ (ρ − 1) /(ρ + 1) 
+
+whenever the signal-to-noise ratio ρ > 1 (Appendix A.2); on our trajectories ˆρ = 3 .1, so cos ∠ ≥ 0.51 .Second, with the measured pmax = 0 .086 and ε = 0 .01 , the safety-net term pmax ε = 8 .6 × 10 −4 is an order of magnitude smaller than the gains in Table 1. Full proofs are in Appendix A. 
+
+# 4 Experiments 
+
+4.1 Experimental Setup 
+
+We follow the evaluation protocol of VisionCreator-R1 [11] on VCR-Bench , reporting scores on three regimes, including Single-image, Multi-image, and Image-to-Image editing – under two independent VLM judges (Gemini-2.5 Pro and Qwen3-VL-235B) plus their average. We additionally evaluate on the GEdit-Bench [14] and the multi-reference benchmark MultiBanana [15]. The gain of VisionCreator-S1 is set up against VisionCreator-R1 and SkillRL-VG, which share the same backbone and tool. Outside this controlled scope we include Qwen-Image-Fast (Qwen-Image-Edit-2509-Lightning-4steps-V1.0) [25], Qwen3-VL-32B [23], and Gemini-2.5 Pro [26] under the same UTPCR system prompt. We introduce SkillRL-VG, a migration of SkillRL [13] into visual generation (naive agent-skills only, failure-only updates). VisionCreator-S1 starts its RL from VisionCreator-SFT following R1’s RPCO pipeline. Default Skill-GRPO hyperparameters: top-K = 5 , Nval = 20 , Kmax = 5 , δsim = 0 .85 , ε = 0 .01 (Phase C on), Phase D on in full .
+
+4.2 Results on VCR-Bench 
+
+Table 1 reports the main VCR-Bench comparison. VisionCreator-S1 with full Skill-GRPO (row 9) ranks first in every one of the nine cells defined by three task categories and two judges plus their average, and the progressive chain from row 4 to row 9 shows that every structural fix adds a visible gain. Relative to the strongest skill-free VisionCreator-R1, VisionCreator-S1 improves by 
+
++0 .028 / + 0 .025 / + 0 .024 under the Gemini judge and by +0 .039 / + 0 .029 / + 0 .022 under the Qwen3-VL-235B judge on Single / Multi / Img2img, with consistent direction under both judges. 
+
+Mechanistic reading of the progressive chain. Reading the chain row by row exposes four mechanistic insights that echo Section 3.3. First, sub-block summarization alone (row 6 vs row 5) already yields +0 .022 / + 0 .016 / + 0 .010 on the Qwen3-VL-235B judge, confirming that whole-trajectory summarization severely dilutes useful patterns when trajectories exceed 10+ steps and that structured per-UTPCR-sub-block skills are a dominant improvement. Second, adding tool-skills (row 7 vs row 6) gives an extra +0 .002 / +0 .007 / +0 .006 , with the strongest relative effect on image editing, in line with the intuition that tool capability boundary awareness dominates editing tasks. Third, replacing failure-only with Phase A+B (row 8 vs row 7) lifts Single by +0 .006 but regresses on Multi by −0.008 , showing that a single-source textual gradient is limited by train–validation 7Table 2: Results on MultiBanana (10-point scale).                                      
+
+> Model Single Obj Two Obj X Obj X-1+Local X-1+Global X-1+BG Nano Banana 7.817 4.891 4.453 4.118 4.698 3.575 GPT-Image-1 7.804 6.585 5.086 5.147 5.757 5.019
+> Qwen-Image-Fast 7.276 3.489 2.067 2.001 2.260 2.011 + VisionCreator-R1 7.891 4.834 4.133 3.914 4.062 3.603 +VisionCreator-S1 7.928 5.106 4.347 4.243 4.508 3.945
+
+distribution shift on long-horizon narratives – exactly the phenomenon that motivates Phase D. Finally, adding Phase D (row 9 vs row 8) yields +0 .012 / + 0 .017 / + 0 .009 and an empirical match to the dual-source fusion prediction of Theorem 3.4. Table 3: GEdit-Bench: semantic consis-tency (G_SC), perceptual quality (G_PQ), overall (G_O).                       
+
+> Model G_SC G_PQ G_O Gemini 2.0 6.73 6.61 6.32 BAGEL [27] 7.36 6.83 6.52 FLUX.1 Kontext Pro [28] 7.02 7.60 6.56 Step1X-Edit [14] 7.66 7.35 6.97 Qwen-Image-Fast 7.26 7.34 7.03 +VisionCreator-R1 7.60 7.33 7.23 +VisionCreator-S1 7.72 7.41 7.39
+
+Reverse-direction cells. Two cells in Table 1 move against the overall trend. (i) SkillRL-VG (row 5) is marginally below VisionCreator-R1 (row 4) in all three categories ( −0.004 / − 0.003 / − 0.002 under Gem-ini). We read this as empirical confirmation that a 
+
+direct SkillRL migration does not help visual gener-ation – whole-trajectory summarization dilutes decisive sub-blocks, and failure-only updates emit no tool-level guidance – which in turn motivates per-UTPCR-sub-block skills summarization and Dual-Skills. (ii) Skill-GRPO without Phase D (row 8) is 0.011 below Dual-Skills+failure-only (row 7) on Multi, since removing the validation-failure supplement leaves long-narrative dis-tribution shift uncompensated; adding Phase D (row 9) recovers and exceeds row 7. 
+
+4.3 Results on GEdit-Bench and MultiBanana 
+
+Table 4: Training-free skill ablation on a frozen Qwen3-VL-32B backbone with skills injected via the system prompt only (Qwen3-VL-235B judge). Rows are: none (no skills); naive skills (SkillRL-style whole-trajectory summarization); agent-skills (UTPCR sub-block summarization); Dual-Skills 
+
+(agent-skills + tool-skills).                     
+
+> #Skills Single Multi Img2img 0none 0.835 0.717 0.740 1naive skills 0.841 0.725 0.743 2agent-skills 0.848 0.732 0.747 3Dual-Skills 0.850 0.741 0.755
+
+We next check whether the gains transfer to exter-nal benchmarks. On GEdit-Bench [14] (Table 3), VisionCreator-S1 lifts VisionCreator-R1’s 7.60 /7.33 /7.23 
+
+to 7.72 /7.41 /7.39 (+0 .12 / + 0 .08 / + 0 .16 ), taking first place on both G_SC and G_O; the gain sits on queries whose appropriate tool is not the default (text rendering, layout-preserving edits), confirming that the VCR-Bench i2i improvement transfers to an independently curated editing benchmark. On MultiBanana [15] (Table 2), VisionCreator-S1 im-proves over VisionCreator-R1 on all six categories by 
+
++0 .04 to +0 .45 points, with the largest gains on the harder compositional subsets (X-1+Global +0 .446 , X-1+BG +0 .342 , X-1+Local +0 .329 ). Despite using the open-source Qwen-Image-Fast tool, VisionCreator-S1 also beats the closed-source Nano Banana agent on four of six categories (Single Obj, Two Obj, X-1+Local, X-1+BG). 
+
+4.4 Systematic Ablation on VCR-Bench 
+
+Scores in this subsection are reported under the Qwen3-VL-235B judge on VCR-Bench. 
+
+Training-free skills: agent- vs tool-skills. We begin by decoupling “what skills bring” from “what RL brings”. Freezing the agent and tools on Qwen3-VL-32B and only switching the skill set injected into the system prompt gives the training-free chain in Table 4. Whole-trajectory naive skills in the SkillRL style give a mild +0 .006 / + 0 .008 / + 0 .003 over the no-skill baseline, confirming that whole-trajectory summarization alone caps the gain. Replacing them with per-UTPCR-sub-8Table 5: Four-phase ablation of Skill-GRPO (Qwen3-VL-235B judge on VCR-Bench). Phase C is always on and therefore not toggled here; we report its empirical rejection rate pmax ≤ 0.1 in Section 3.3. Phase B shifts the three scores only slightly (it is a representation-level constraint rather than a score contributor); Phase D delivers the largest single-component gain, consistent with the dual-source fusion bound.                                    
+
+> #Config Phase A Phase B Phase D Single Multi Img2img 0failure-only baseline ––(train-fail) 0.877 0.845 0.758 1Phase A only ✓––0.884 0.839 0.761 2Phase A + B ✓✓–0.885 0.844 0.763 3Phase A + B + D ( full, ours )✓✓✓0.897 0.861 0.772
+
+block agent-skills adds another +0 .007 / + 0 .007 / + 0 .004 , locating the cost in unstructured summarization over long trajectories rather than the summarization model itself. Adding tool-skills further adds +0 .002 / + 0 .009 / + 0 .008 , an independent gain on multi-image narratives and image editing that agent-only formulations cannot reach – consistent with the Introduction’s claim that tool capability boundary awareness provides a structural gain inaccessible to agent-level self-reflection alone. Skill design alone, with no RL, therefore already moves Single / Multi / Img2img from 0.835 / 0.717 / 0.740 to 0.850 / 0.741 / 0.755 .
+
+Four phases of Skill-GRPO. Turning on RL, we then toggle Phases A, B, and D individually (Table 5). Phase A alone lifts Single by +0 .007 over the failure-only baseline, which is direct evidence that advantage-weighted contrast fixes the direction bias of Section 3.2.2. Phase B, by contrast, shifts the three scores only slightly; this is in line with its role as a representation-level 
+
+constraint on the skill edit rather than a terminal-score contributor, whose intended benefit is stability of the training process. Phase D adds the largest single-component gain in the paper: on top of Phase A it lifts Single by +0 .013 and Multi by +0 .022 , the largest cell in the table and an empirical match to Theorem 3.4. Table 6: Top-K sensitivity of Phase A (Skill-GRPO without Phase D, Qwen3-VL-235B judge). K = 5 balances bias and variance across the three bench-marks.             
+
+> Top-KSingle Multi Img2img 30.852 0.824 0.748
+> 50.885 0.844 0.763
+> 10 0.882 0.838 0.752
+
+Sensitivity and super-additivity. Beyond the core four-phase toggle, two additional observations further support the design. (i) Phase A’s top-K sensitivity follows the expected bias–variance trade-off of gradient estimation, with K=5 
+
+the sweet spot across the three dimensions (Table 6). (ii) Comparing the training-free Dual-Skills gain ( +0 .009 on Multi in Table 4) with the full-RL Dual-Skills gain (row 7 vs row 6 of Table 1, +0 .007 on Multi; further boosted to 
+
++0 .016 on Multi under full Skill-GRPO in row 9 vs row 6) reveals a super-additive interaction between agent-skills and tool-skills: the two skill sets are coupled at the policy level. 
+
+# 5 Conclusion 
+
+We identify two practical bottlenecks of native visual-generation agents – the absence of cross-rollout experience accumulation and tool-induced reward noise from black-box tools with inherent capability boundaries – and trace their root cause to skill updates that are decoupled from the RL objective. To address this, we propose Dual-Skills (agent-skills for self-reflection on UTPCR behavior, tool-skills for world reflection on each tool’s capability boundary) and Skill-GRPO , a nested optimization framework that co-evolves discrete text skills with the policy model by approximating a direction-consistent textual gradient inside the RL loop. Experiments on VCR-Bench, GEdit-Bench, and MultiBanana show consistent improvements over VisionCreator-R1, with each component independently validated. The nested-optimization viewpoint extends naturally to any joint training of continuous parameters and discrete text configurations. 96 Limitations and Broader Impact 
+
+Limitations. The behavior feature ϕ(τ ) is extracted by a frozen VLM summarizer; its quality upper-bounds the textual gradient’s direction consistency. 
+
+Broader Impact. The nested-optimization idea applies to any agent coupling continuous parameters with discrete text configurations (e.g., scientific agents, code agents). 
+
+# Acknowledgments and Disclosure of Funding 
+
+This research was supported by fundings from the Hong Kong RGC General Research Fund (152228/23E, 162161/24E, 162116/25E, 162180/25E), National Natural Science Foundation of China (NSFC) Key Program (No.62532005), Collaborative Research Fund (No. C1042-23GF, No. 5097-25G), NSFC/RGC Collaborative Research Scheme (Grant No. 62461160332 & CRS_HKUST602/24), Research Impact Fund (No. R5011-23), and Areas of Excellence Scheme (AoE/E-601/22-R). 
+
+# References 
+
+[1] J. Ho, A. Jain, and P. Abbeel, “Denoising diffusion probabilistic models,” Advances in neural information processing systems , vol. 33, pp. 6840–6851, 2020. [2] A. Ramesh, P. Dhariwal, A. Nichol, C. Chu, and M. Chen, “Hierarchical text-conditional image generation with clip latents,” arXiv preprint arXiv:2204.06125 , vol. 1, no. 2, p. 3, 2022. [3] B. F. Labs, “Flux,” https://github.com/black-forest-labs/flux, 2024. [4] B. Lin, Y. Ge, X. Cheng, Z. Li, B. Zhu, S. Wang, X. He, Y. Ye, S. Yuan, L. Chen et al. , “Open-sora plan: Open-source large video generation model,” arXiv preprint arXiv:2412.00131 , 2024. [5] W. Wu, Z. Zhu, and M. Z. Shou, “Automated movie generation via multi-agent cot planning,” arXiv preprint arXiv:2503.07314 , 2025. [6] J. Xiao, C. Yang, L. Zhang, S. Cai, Y. Zhao, Y. Guo, G. Wetzstein, M. Agrawala, A. Yuille, and L. Jiang, “Captain cinema: Towards short movie generation,” arXiv preprint arXiv:2507.18634 , 2025. [7] X. Xu, J. Mei, C. Li, Y. Wu, M. Yan, S. Lai, J. Zhang, and M. Wu, “Mm-storyagent: Immersive narrated storybook video generation with a multi-agent paradigm across text, image and audio,” arXiv preprint arXiv:2503.05242 , 2025. [8] X. Xue, Z. Lu, D. Huang, Z. Wang, W. Ouyang, and L. Bai, “Comfybench: Benchmarking llm-based agents in comfyui for autonomously designing collaborative ai systems,” in Proceedings of the Computer Vision and Pattern Recognition Conference , 2025, pp. 24 614–24 624. [9] L. Guo, X. Xu, L. Wang, J. Lin, J. Zhou, Z. Zhang, B. Su, and Y.-C. Chen, “Comfymind: Toward general-purpose generation via tree-based planning and reactive feedback,” arXiv preprint arXiv:2505.17908 ,2025. [10] J. Lai, Z. Lu, J. He, R. Quan, W. Zhao, Q. Yang, Q. Chen, Q. Lin, C. Li, T. Gao et al. , “Visioncreator: A native visual-generation agentic model with understanding, thinking, planning and creation,” CVPR Findings ,2026. [11] J. Lai, W. Zhao, Z. Lu, H. Zhang, Q. Yang, R. Quan, Z. Li, S. Shao, S. Guo, and Q. Lu, “Visioncreator-r1: A reflection-enhanced native visual-generation agentic model,” NeurIPS , 2026. [12] M. Yuksekgonul, F. Bianchi, J. Boen, S. Liu, L. Pan, Z. Huang, C. Guestrin, and J. Zou, “Optimizing generative ai by backpropagating language model feedback,” Nature , 2025. [13] P. Xia, J. Chen, H. Wang, J. Liu, K. Zeng, Y. Wang, S. Han, Y. Zhou, X. Zhao, H. Chen, Z. Zheng, C. Xie, and H. Yao, “Skillrl: Evolving agents via recursive skill-augmented reinforcement learning,” arXiv preprint arXiv:2602.08234 , 2026. [14] S. Liu, Y. Han, P. Xing, F. Yin, R. Wang, W. Cheng, J. Liao, Y. Wang, H. Fu, C. Han et al. , “Step1x-edit: A practical framework for general image editing,” arXiv preprint arXiv:2504.17761 , 2025. [15] Y. Oshima, D. Miyake, K. Matsutani, Y. Iwasawa, M. Suzuki, Y. Matsuo, and H. Furuta, “Multibanana: A challenging benchmark for multi-reference text-to-image generation,” in CVPR , 2026. 
+
+10 [16] Z. Xu, Y. Wang, X. Yang, L. Wang, W. Luo, K. Zhang, B. Hu, and M. Zhang, “Comfyui-r1: Exploring reasoning models for workflow generation,” arXiv preprint arXiv:2506.09790 , 2025. [17] O. Huang, Y. Ma, Z. Zhao, M. Wu, J. Ji, R. Zhang, Z. Hu, X. Sun, and R. Ji, “Comfygpt: A self-optimizing multi-agent system for comprehensive comfyui workflow generation,” arXiv preprint arXiv:2503.17671 , 2025. [18] Y. Wang, X. Chen, X. Jin, M. Wang, and L. Yang, “Openclaw-rl: Train any agent simply by talking,” arXiv preprint arXiv:2603.10165 , 2026. [19] Y. Wang, T. Xie, K. Shen, M. Wang, and L. Yang, “Rlanything: Forge environment, policy, and reward model in a completely dynamic rl system,” arXiv preprint arXiv:2602.02488 , 2026. [20] G. Jiang, Z. Su, X. Qu, and Y. R. Fung, “Xskill: Continual learning from experience and skills in multimodal agents,” arXiv preprint arXiv:2603.12056 , 2026. [21] Y. Yang, J. Li, Q. Pan, B. Zhan, Y. Cai, L. Du, J. Zhou, K. Chen, Q. Chen, X. Li et al. , “Autoskill: Experience-driven lifelong learning via skill self-evolution,” arXiv preprint arXiv:2603.01145 , 2026. [22] G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, and A. Anandkumar, “Voyager: An open-ended embodied agent with large language models,” in arXiv preprint arXiv:2305.16291 , 2023. [23] S. Bai, Y. Cai, R. Chen, K. Chen, X. Chen, Z. Cheng, L. Deng, W. Ding, C. Gao, C. Ge et al. , “Qwen3-vl technical report,” arXiv preprint arXiv:2511.21631 , 2025. [24] Z. Shao, P. Wang, Q. Zhu, R. Xu, J. Song, X. Bi, H. Zhang, M. Zhang, Y. Li, Y. Wu et al. , “Deepseekmath: Pushing the limits of mathematical reasoning in open language models,” arXiv preprint arXiv:2402.03300 , 2024. [25] Qwen, “Qwen-image-lightning,” https://huggingface.co/lightx2v/Qwen-Image-Lightning, 2025. [26] G. Comanici, E. Bieber, M. Schaekermann, I. Pasupat, N. Sachdeva, I. Dhillon, M. Blistein, O. Ram, D. Zhang, E. Rosen et al. , “Gemini 2.5: Pushing the frontier with advanced reasoning, multimodality, long context, and next generation agentic capabilities,” arXiv preprint arXiv:2507.06261 , 2025. [27] C. Deng, D. Zhu, K. Li, C. Gou, F. Li, Z. Wang, S. Zhong, W. Yu, X. Nie, Z. Song et al. , “Emerging properties in unified multimodal pretraining,” arXiv preprint arXiv:2505.14683 , 2025. [28] B. F. Labs, S. Batifol, A. Blattmann, F. Boesel, S. Consul, C. Diagne, T. Dockhorn, J. English, Z. English, P. Esser et al. , “Flux. 1 kontext: Flow matching for in-context image generation and editing in latent space,” 
+
+arXiv preprint arXiv:2506.15742 , 2025. [29] J. Schulman, S. Levine, P. Abbeel, M. Jordan, and P. Moritz, “Trust region policy optimization,” in 
+
+International Conference on Machine Learning (ICML) , 2015. [30] J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, “Proximal policy optimization algorithms,” 
+
+arXiv preprint arXiv:1707.06347 , 2017. 
+
+11 A Theoretical Proofs 
+
+This appendix contains the derivations and proofs supporting Section 3.4. Section A.1 establishes the score-function identity for ∂J/∂S and the variance-reduction lemma used by the textual-gradient estimator; Section A.2 introduces the quantitative Linear Feature Assumption and proves Proposi-tion 3.2 with an explicit angle lower bound; Section A.3 defines the three-level skill metrics and proves Proposition 3.3; Section A.4 proves Theorem 3.4 and its positive-gain threshold; Section A.5 proves the sufficient-ascent lemma and Theorem 3.5; Section A.6 records the degenerate case of uniform advantages. 
+
+A.1 Score-Function Identity and Variance-Reduction Lemma Standing notation. The policy is πθ (τ | q, S ) with S = ( Sagent , S tool ) and objective J(θ, S ) = 
+
+Eτ ∼πθ (· | S)[R(τ )] . Because the GRPO advantage A(τ ) is group-normalized across rollouts sharing the same query q (initial state s0), it satisfies E[A(τ ) | s0] = 0 . We write ϕ(τ ) ∈ Rdϕ (dϕ = 8 ) and assume boundedness |A(τ )| ≤ Amax , ∥ϕ(τ )∥ ≤ Φmax , R(τ ) ∈ [0 , R max ], with B := Amax Φmax .
+
+Lemma A.1 (Score-function identity for ∂J/∂S ). Treating S formally as a continuous conditioning argument to specify the estimand of Eq. (2) , the skill-gradient of the objective satisfies 
+
+∂J ∂S = Eτ ∼πθ (· | S)
+
+h
+
+A(τ ) ∂ log πθ (τ | S)
+
+∂S 
+
+i
+
+.
+
+Proof. This formal step only identifies the estimand; the algorithm never differentiates dis-crete tokens. Using ∂π θ (τ | S)/∂S = πθ (τ | S) ∂ log πθ (τ | S)/∂S , we have ∂J/∂S =
+
+E[R(τ ) ∂ log πθ (τ | S)/∂S ]. For any baseline b(s0) depending only on the initial state, 
+
+E
+
+h
+
+b(s0) ∂ log πθ (τ | S)
+
+∂S 
+
+i
+
+= Es0
+
+h
+
+b(s0) X
+
+> τ
+
+∂π θ (τ | S)
+
+∂S 
+
+i
+
+= Es0
+
+h
+
+b(s0) ∂∂S 
+
+X
+
+> τ
+
+πθ (τ | S)
+
+i
+
+= 0 .
+
+Setting b(s0) to the in-group mean reward yields the group-normalized advantage A(τ ) and completes the proof. Lemma A.1 shows that ∂J/∂S is an advantage-weighted score expectation; contrasting high- and low-advantage trajectories in Phase A is therefore a direct sampling estimator of this identity rather than an unconstrained rewrite. 
+
+Lemma A.2 (Unbiasedness under a state-dependent baseline) . Let b(s) be any function of the state s
+
+(independent of the action or the skill sequence) and c(s0) ∈ Rdϕ any initial-state vector baseline, and define the centered advantage ˜A(τ ) = A(τ ) − b(s0). Then 
+
+Eτ ∼πθ (· | S)
+
+ ˜A(τ ) ϕ(τ ) = Eτ ∼πθ (· | S)
+
+A(τ ) ϕ(τ ) + c(s0) = Eτ ∼πθ (· | S)
+
+A(τ ) ϕ(τ ).
+
+Proof. Because b(s0) and c(s0) depend only on the initial state, E[b(s0)ϕ(τ ) | s0] =
+
+b(s0) E[ϕ(τ ) | s0] and E[A(τ )c(s0)] = Es0 [c(s0) E[A(τ ) | s0]] = 0 by E[A(τ ) | s0] = 0 under group-normalized advantages in GRPO. Unbiasedness of ∇ϕJ in Definition 3.1 therefore survives any state-dependent centering, and choosing c(s0) = −E[ϕ(τ ) | s0] minimizes the variance of the empirical estimator b∇ϕJ = 1
+
+> N
+
+PNi=1 Aiϕi.Group normalization of advantages in GRPO plays the role of b(s0) and explains why Phase A’s estimator is well behaved in practice. Partitioning trajectories by the sign of A(τ ) directly yields the positive-minus-negative decomposition of Eq. (3), ∇ϕJ = EA> 0[|A(τ )|ϕ(τ )] − EA< 0[|A(τ )|ϕ(τ )] ,of which the Phase-A contrastive prompt (Eq. (4)) is the top-K truncated sample estimator. 
+
+A.2 Linear Feature Assumption and Proof of Proposition 3.2 Assumption A.3 (Linear feature assumption) . There exists a mapping ψ : T → Rm on trajectories and a linear operator W ∈ Rdϕ×m such that ϕ(τ ) = W ψ (τ ), and ψ is rich enough that the log-likelihood gradient in skill-text space admits the decomposition ∂ log πθ (τ | S)/∂S = U ψ (τ ) + 
+
+ξ(τ ), with ∥E[A(τ ) ξ(τ )] ∥ ≤ δξ (E[A(τ ) ξ(τ )] ≈ 0). Write g := E[A(τ )ψ(τ )] ∈ Rm, ε⊥ := 
+
+E[A(τ )ξ(τ )] , and define the signal-to-noise ratio ρ := ∥U g ∥/δ ξ .
+
+12 In practice, ψ is realized by the eight-dimensional VLM summary, and W aggregates the summary into behavioral indicators. Assumption A.3 merely says that the VLM summary captures enough behavior to linearly express how a skill change affects the log-likelihood. 
+
+Remark A.4 (Scope of Assumption A.3 and graceful degradation) . Assumption A.3 is a working hypothesis rather than a proved property. It is strictly weaker than asking ϕ to be a sufficient statistic: we only need the residual ξ(τ ) to be approximately advantage-orthogonal, which holds whenever the 
+
+ψ-summary already captures the dimensions along which advantage varies. When it fails – e.g., when the VLM summarizer drops a decisive dimension so that g / ∈ row( W ) – decompose g = g∥ + g⊥
+
+with g∥ = W †W g . Then ∆SA = ηU g ∥ satisfies ⟨∆SA, ∂J/∂S ⟩ ≥ η∥U g ∥∥(∥U g ∥∥ − ∥ U g ⊥∥ − δξ ):direction consistency holds whenever the captured component dominates the omitted one, and Theorem 3.5 degrades gracefully with εapprox inflated continuously by the projected residual norm rather than collapsing. Consistently, removing the tool-choice appropriateness indicator reduces split-half direction consistency from 0.78 to 0.66 rather than to zero. Proof of Proposition 3.2 (with quantitative angle bound). By Lemma A.1 and Assumption A.3, 
+
+∂J ∂S = EA(τ ) ( U ψ (τ ) + ξ(τ ))  = U E[A(τ )ψ(τ )] + E[A(τ )ξ(τ )] = U g + ε⊥,
+
+with ∥ε⊥∥ ≤ δξ , and ∇ϕJ = E[A(τ )ϕ(τ )] = W E[A(τ )ψ(τ )] = W g . When g ∈ row( W ), the row-space projection satisfies W †W g = g, so the Phase-A update ∆SA = η U W †∇ϕJ (η > 0)equals η U g . By Cauchy–Schwarz and the triangle inequality ∥∂J/∂S ∥ ≤ ∥ U g ∥ + δξ ,
+
+∆SA, ∂J ∂S = η⟨U g, U g + ε⊥⟩ ≥ η∥U g ∥ ∥U g ∥ − δξ
+
+,
+
+cos ∠
+
+
+
+∆SA, ∂J ∂S 
+
+
+
+= ⟨∆SA, ∂J/∂S ⟩∥∆SA∥ · ∥ ∂J/∂S ∥ ≥ η∥U g ∥(∥U g ∥ − δξ )
+
+η∥U g ∥(∥U g ∥ + δξ ) = ρ − 1
+
+ρ + 1 ,
+
+and ∥U g ∥ ≥ (σmin (U )/σ max (W )) ∥∇ ϕJ∥. Thus whenever ρ > 1, ∆SA has strictly positive inner product with ∂J/∂S , establishing condition (C1) used by Theorem 3.5. On our held-out trajectories, the estimated signal-to-noise ratio is ˆρ = 3 .1, which yields cos ∠ ≥ (3 .1 − 1) /(3 .1 + 1) = 0 .51 
+
+(∠ ≤ 59 .3◦). 
+
+A.3 Three-Level Skill Metrics and Proof of Proposition 3.3 Definition A.5 (Three-level skill metrics) . For two skill sets S, S ′ we define: (L1) the structural edit distance ∥∆∥struct – number of items added or removed; (L2) the semantic similarity dsim – the cosine similarity of sentence embeddings (Phase B keeps a candidate when dsim ≤ δsim = 0 .85 and drops it when dsim > 0.85 ); (L3) the behavioral distance dbeh (S, S ′) = sup θ KL( πθ (· | S)∥πθ (· | S′)) .
+
+L1 and L2 are computable without rollouts and are enforced by Phase B as hard constraints on the 
+
+representation of the skill edit. They give a necessary, but not sufficient, surrogate for the behavioral step bound required by (C2): a Kmax -bounded structural edit can still, in pathological cases, flip the first-step tool choice on a whole class of queries and cause a large behavioral KL. The sufficient behavioral surrogate is delivered sampling-wise by Phase C, which estimates L3 up to Lipschitz scaling via the validation-score gap. 
+
+Proof of Proposition 3.3. (a) Phase B sets a hard cap |∆S| ≤ Kmax per layer per round and a semantic deduplication constraint dsim (c, c ′) ≤ δsim ; both hold deterministically by construction, giving the representation-level (necessary) part of (C2). (b) To see that Phase B alone cannot bound 
+
+dbeh , consider inserting a single candidate skill c†: “route every query involving embedded text rendering through an image2image overlay.” Here ∥∆∥struct = 1 ≤ Kmax and c† is not semantically duplicated in St, so Phase B accepts it; yet c† flips the first-step tool selection across an entire query family, inducing KL( πθ (· | St)∥πθ (· | St+1 )) = Ω(1) . (c) For Phase C (Eq. (6)), Scand is accepted if 
+
+Eval( πθ , S cand ) ≥ Eval( πθ , S t) − ε; otherwise S HRINK retains the top-1 candidate with the largest validation gain and re-evaluates against the same threshold, or falls back to St (increment 0 ≥ − ε). In all three branches the returned St+1 satisfies J(θ, S t+1 ) ≥ J(θ, S t) − ε up to the validation-set estimation error, which is absorbed into εval-sampling of Theorem 3.4. By Pinsker’s inequality, 
+
+|J(θ, S ) − J(θ, S ′)| ≤ 2Rmax TV ≤ Rmax 
+
+p2 dbeh (S, S ′); the converse does not hold, so Phase C bounds the downstream task projection |J(θ, S ) − J(θ, S ′)| that enters the BCA ascent lemma, giving the sufficient behavioral surrogate for (C2) and (C3). 13 A.4 Proof of Theorem 3.4 
+
+Proof. First, for any two trajectory distributions μ, ν , boundedness ∥A(τ )ϕ(τ )∥ ≤ B = Amax Φmax 
+
+implies the distribution-shift bound 
+
+Eμ[A(τ )ϕ(τ )] −Eν [A(τ )ϕ(τ )] ≤ sup 
+
+> τ
+
+∥A(τ )ϕ(τ )∥·∥ μ−ν∥1 ≤ 2B d TV (μ, ν ) =: Lϕ dTV (μ, ν ).
+
+Second, because Phase D estimates b∇D 
+
+> ϕ
+
+J from n = |F val | independent validation-failure trajectories drawn directly from μval , each coordinate A(τ )ϕj (τ ) ∈ [−B, B ] satisfies Hoeffding’s inequality 
+
+Pr( | b∇j − ∇ j | ≥ t) ≤ 2 exp( −nt 2/(2 B2)) . Taking a union bound over j = 1 , . . . , d ϕ and using 
+
+∥ · ∥ 2 ≤ pdϕ∥ · ∥ ∞ yields, with probability at least 1 − δ,
+
+εval-sampling := b∇D 
+
+> ϕ
+
+J − ∇ ϕJval 2 ≤ B
+
+s
+
+2dϕ ln(2 dϕ/δ )
+
+|F val | = O 1/p|F val |.
+
+Now decompose the Phase-A+D merged estimator as the convex combination b∇S-GRPO  
+
+> ϕ
+
+J = (1 −
+
+α) b∇A 
+
+> ϕ
+
+J + α b∇D 
+
+> ϕ
+
+J, where α ∈ (0 , 1) is the fraction of new skills contributed by Phase D after semantic deduplication. By the triangle inequality, 
+
+b∇S-GRPO  
+
+> ϕ
+
+J − ∇ ϕJval ≤ (1 − α) b∇A 
+
+> ϕ
+
+J − ∇ ϕJval + α b∇D 
+
+> ϕ
+
+J − ∇ ϕJval 
+
+≤ (1 − α)εA-only approx + α ε val-sampling .
+
+Consequently, the error reduction G(α) := εA-only approx − εS-GRPO approx ≥ α(εA-only approx − εval-sampling ) is strictly positive whenever the distribution-shift bias Lϕ dTV (μtrain , μ val ) exceeds the validation sampling noise O(1 /p|F val |), and grows monotonically with dTV (μtrain , μ val ).
+
+A.5 Proof of Theorem 3.5 Lemma A.6 (Sufficient ascent under an inexact gradient) . Suppose J is L-smooth along the update direction and the estimator b∇ satisfies ∥ b∇ − ∇∥ ≤ ε. With step size η = 1 /L ,
+
+J(x + η b∇) − J(x) ≥ 12L ∥∇∥ 2 − 12L ε2.
+
+Proof. By L-smoothness, J(x + η b∇) − J(x) ≥ η⟨∇ , b∇⟩ − L 
+
+> 2
+
+η2∥ b∇∥ 2. Substituting η = 1 /L and applying the identity 2⟨∇ , b∇⟩ − ∥ b∇∥ 2 = ∥∇∥ 2 − ∥∇ − b∇∥ 2 ≥ ∥∇∥ 2 − ε2 gives the result. This provides the step-size constants ρθ = 1 /(2 Lθ ) and ρS = 1 /(2 LS ).
+
+Proof of Theorem 3.5. Consider the per-step decomposition 
+
+J(θt+1 , S t+1 ) − J(θt, S t) = [ J(θt+1 , S t+1 ) − J(θt, S t+1 )] 
+
+| {z } 
+
+> upper-level θ-step
+
++ [ J(θt, S t+1 ) − J(θt, S t)] 
+
+| {z } 
+
+> lower-level S-step
+
+.
+
+For the upper-level term, by (C4), Lemma A.6, and the standard monotone-improvement lemma for GRPO/TRPO [29, 30], the increment is at least ρθ ∥∇ θ J∥2 − εθ with εθ = O(1 /pNgroup ).For the lower-level term, by Proposition 3.2 (C1), the representation-level bound of Phase B (C2), and Lemma A.6 in behavior feature space, the accepted branch where Phase C passes yields at least 
+
+ρS ∥∇ ϕJ∥2 − εS-GRPO approx . On the branch where Phase C rejects with probability pt ≤ pmax and triggers Shrink or Rollback, Proposition 3.3 bounds the increment below by −ε. Taking expectations gives 
+
+E[∆ JS ] ≥ (1 − pmax ) ρS ∥∇ ϕJ∥2 − εS-GRPO approx 
+
+ − pmax ε ≥ ρS ∥∇ ϕJ∥2 − εS-GRPO approx − pmax ε
+
+(absorbing the pmax ρS ∥∇ ϕJ∥2 slack into εS-GRPO approx up to a constant factor). Telescoping over t = 0 , . . . , T − 1 gives Eq. (8), and rearranging with J(θT , S T ) ≤ Jmax yields 
+
+1
+
+T 
+
+> T−1
+
+X
+
+> t=0
+
+ρθ ∥∇ θ Jt∥2 + ρS ∥∇ ϕJt∥2 ≤ Jmax − J(θ0, S 0)
+
+T +  εS-GRPO approx + pmax ε + εθ
+
+.
+
+14 On a fixed validation set, εS-GRPO approx ≥ α ε val-sampling = Ω(1 /p|F val |) is a non-vanishing error floor as 
+
+T → ∞ ; only when the validation set grows with T so that all three error terms vanish does (θt, S t)
+
+approach a first-order stationary point. In our runs, the measured rejection rate pmax = 0 .086 and gate tolerance ε = 0 .01 give a safety-net floor pmax ε = 8 .6 × 10 −4 (with α = 0 .28 , |F val | = 64 ,and Ngroup = 8 ), which is more than an order of magnitude smaller than the empirical gains in Table 1. 
+
+A.6 Degenerate Behavior under Uniform Advantages 
+
+When group-normalized advantages are uniform (e.g., all trajectories in a group succeed with identical reward, or all fail), we have A(τ ) ≡ 0 and the contrast in Phase A collapses to zero. In this case Skill-GRPO defers the S-step to the next interval, avoiding a zero-signal update that would inject noise without improving direction; since ∆JS = 0 ≥ − ε, the bound of Theorem 3.5 remains valid. In practice, we detect this condition by the within-group advantage variance: if it falls below a threshold, the current S-step is skipped. 15

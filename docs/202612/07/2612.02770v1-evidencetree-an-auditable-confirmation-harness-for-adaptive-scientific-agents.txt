@@ -1,0 +1,374 @@
+Title: EvidenceTree: An Auditable Confirmation Harness for Adaptive Scientific Agents
+
+URL Source: https://arxiv.org/pdf/2612.02770v1
+
+Published Time: Thu, 03 Dec 2026 01:23:28 GMT
+
+Number of Pages: 16
+
+Markdown Content:
+# EvidenceTree: An Auditable Confirmation Harness for Adaptive Scientific Agents 
+
+Pierre-Luc Bacon 1,2,3∗ Vincent Taboga 1 Jean-Maxime Larouche 11CarbonForge 2Université de Montréal 3Mila 
+
+## Abstract 
+
+Agentic discovery systems choose experiments and revise hypotheses, making it difficult to tell whether a claim was tested on evidence that influenced its formula-tion. While e-processes allow sequential testing, optional stopping, replication, and online claims, their guarantees require each test and error level to be fixed before its outcome is revealed, an order not enforced in agent workflows. We introduce EvidenceTree, an auditable confirmation harness based on e-values that supplies this control through typed Model Context Protocol (MCP) tools: the LLM may ex-plore freely, but credentials and held-out outcomes stay behind a host-side provider interface until a claim is registered. Its compiler, a deterministic schema-checked routine, lowers typed claim, provider, and host-policy records into versioned inter-mediate representations and rejects incompatible plans. The ledger service then binds the plan to a resource and error level, retains every result, and replays its history exactly. In an all-null adaptive-search audit, retaining every result keeps false support below the declared level as retries grow, whereas an ablation that resets the e-value after inconclusive evidence does not. In a live hyperparameter search where every observation is a fresh training run, claims confirmed through EvidenceTree produced no false support in 150 matched episodes. 
+
+## 1 Introduction 
+
+Agentic discovery systems such as AIDE, the AI Scientist, AlphaEvolve, and the Model Discovery Agent now propose hypotheses, write code, choose experiments, inspect results, and revise what to try next [16, 30, 19, 18]. As agents take on this loop, establishing that a final claim was tested on data that remained unseen during search becomes harder. The same held-out result may influence the claim, an inconclusive run may disappear, or many claims may be tried before one succeeds. Without a durable record, the final report does not reveal which occurred. Because later hypotheses and experiments depend on earlier results, a confirmatory test must remain valid after an adaptive search. E-processes suit this setting because they allow data-dependent stopping, multiply across replications, and support online error control across claims [11, 27, 29]. These guarantees, however, require the test and error level to be fixed before its outcome is seen. We introduce EvidenceTree, a harness that enforces this ordering at the tool boundary: typed MCP tools let the agent submit a claim for confirmatory testing, and a compiler fixes the executable test from provider-owned declarations before held-out data are opened. The statistical ingredients are not new individually; the systems contribution is to make their precon-ditions executable. An e-process cannot establish outcome provenance, registration order, or evidence retention. EvidenceTree assigns these duties across an investigator-facing MCP, a host-side provider interface, a deterministic compiler, and an append-only ledger. EvidenceTree contributes (1) a stateful MCP confirmation harness whose typed compiler combines the investigator’s claim with provider declarations, rejects incompatible plans, and binds a versioned                       
+
+> ∗Corresponding author: pierreluc@carbonforge.ai
+> 40th Conference on Neural Information Processing Systems (NeurIPS 2026). Workshop: E-Values: From Statistics to ML. arXiv:2612.02770v1 [cs.AI] 1 Dec 2026 LLM INVESTIGATOR italic text condenses the LLM trace; held-out outcomes stay hidden
+> EXPLORE
+> engineered-v1 leads by +8.2 MPa.
+> 12 models, 721 rows
+> submit >3 MPa.
+> SUBMIT CLAIM
+> engineered-v1 improves error by >3 MPa.
+> one-sided; batches of 25
+> REPLICATE
+> log E=1.670 inconclusive
+> same claim, shard 2
+> SUPPORTED
+> 2.814 ≥ 2.800
+> 1.670 + 1.144
+> skip >5 MPa claim
+> submit claim ↓↑log E+ status replicate ↓↑log E+ status
+> EVIDENCETREE LEDGER COMPILER VerificationIR +EProcessIR fixed
+> No confirmatory outcome exists yet, so adapting here costs nothing: the filtration starts at activation.
+> First claim: α1= 0.1 ⋅ 6/ π2= 0.0608 ,so the bar is log(1/ α1) = 2.800 .
+
+SUPPORTED                              
+
+> log E= 2.814 ≥ 2.800
+> if shard 1 were discarded: only 1.144, not supported
+> confirmatory observations nadaptive exploration host-side provider API
+> PROVIDER ADAPTER host-side interface; not exposed to the LLM
+> four sealed held-out shards; assumes
+> [Xn|n− 1 ] ≤ munder the null heldout-v1: 78 of 78 released heldout-v2: 44 of 77
+> XnXnstay sealed
+> heldout-v3 heldout-v4
+> EVIDENCETREE MCP LLM-facing no held-out Xnto LLM
+> 078 122 0123
+> claim log  E
+> log(1/ α1) = 2.800
+> activated: i= 1 ,α1= 0.0608
+> cap at n= 78 :log E= 1.670
+> inconclusive baseline 1.670 retained
+> restart?
+
+Figure 1: Released evidence carries into replication. After the LLM freezes a > 3 MPa UCI Concrete improvement claim [31], the compiler fixes both IRs before the provider opens held-out rows. The first batch ends inconclusive at log E = 1 .670 ; replication resumes there and reaches 
+
+2.814 ≥ 2.800 , whereas discarding the first would leave 1.144 . A stronger claim never activates, so its resources stay sealed. e-process intermediate representation (IR) to a resource and error level before release (Section 2); (2) composition of established e-value guarantees across optional stopping, replications, and online claims, with every result retained (Section 3); and (3) audits of false support, release ordering, retention, and replay (Section 4). 
+
+## 2 System design 
+
+EvidenceTree is implemented through separate typed interfaces for the LLM and the provider. The full architecture is shown in Figure 2. Through MCP, the LLM explores with existing tools and submits a 
+
+Claim naming the population, endpoint, estimand, and a one-sided or equivalence hypothesis. It can request lifecycle, state, and replay operations, but no provider credentials or outcome methods enter its tool list. EvidenceTree reaches the provider through a host-side interface that may be in-process or remote. The provider supplies a MeasurementContract and VerificationProtocol defining the observation, bounds, experimental unit, allocation, information boundary, and cap; the deployer creates each online-testing family. Before release, the confirmation compiler checks the typed records of the investigator, provider, and host policy and deterministically lowers them into two versioned intermediate representations (IRs). 
+
+VerificationIR fixes the design, endpoint, estimand, observation model, and cap; EProcessIR 
+
+fixes the normalized null, backend, version, and replay constants. The compiler rejects mismatched endpoints or contracts, incompatible observations, unsafe bounds, and unsupported types. Separate digests bind the submitted records and the complete provider plan, but cannot verify their truth. Three lifecycle operations enforce the release sequence. Prepare compiles an outcome-free provider plan and reserves its resource. Activate assigns the claim index and error level; a replication reuses them and the accumulated log e-value. Only Collect opens the resource: the provider sends outcomes to EvidenceTree, while the investigator receives log E and status. Inconclusive evidence remains in the total, the append-only log records what was fixed and retained, and strict replay recompiles the stored declarations (Appendix B). In Figure 1, the LLM screens twelve regressors and then commits to a > 3 MPa improvement claim. The first held-out batch closes inconclusive but remains in the product; replication supports the claim even though the second batch would not alone. The LLM controls exploration and claim selection, the provider controls the hidden resource, and EvidenceTree controls release and retention; the harness neither makes the claim interesting nor verifies provider assumptions. 23 Statistical guarantees 
+
+Release order and evidence retention are necessary but not sufficient for valid support: provider outcomes must satisfy the registered null, and error must be allocated across adaptively chosen claims. Within one compiled verification, validity depends on a conditional-mean constraint on each normal-ized provider outcome. For verification r of claim i on a held-out dataset, simulator run, or laboratory batch, let Gi,r,n −1 contain the exploration history and every outcome released before observation 
+
+n. For a greater-than claim, the compiler maps the bounded observation to Xi,r,n ∈ [0 , 1] with null boundary mi,r , and the provider must satisfy 
+
+E[Xi,r,n | G i,r,n −1] ≤ mi,r under the directional null. (1) The provider is responsible for Equation (1): it makes the inequality hold by controlling how confirmatory outcomes are generated and released, and EvidenceTree does not verify it. Given Equation (1), any stake λi,r,n ∈ [0 , 1/m i,r ] chosen from the past makes Q
+
+> n
+
+{1 + λi,r,n (Xi,r,n −
+
+mi,r )} a test supermartingale, so its value at any stopping time is an e-value [23, 28, 20]. Less-than claims mirror the outcome; equivalence claims take the smaller of two one-sided e-values [22, 2]. Across replications, every completed e-value must remain in the product. Let eEi,r be replication r’s final value. When a new replication begins, earlier e-values are fixed, and Equation (1) must hold for its outcomes conditional on them. Repeated conditioning gives E[Q 
+
+> s≤r
+
+eEi,s | G i, 0] ≤ 1 under the null, even when an earlier result prompted replication [27]. Discarding an unfavorable replication and retrying from E = 1 overstates the evidence, so EvidenceTree keeps every completed log eEi,r in the claim’s running sum. After combining a claim’s replications into one e-value, EvidenceTree must allocate error across adaptively launched claims. For an unbounded sequence, we use the inverse-square allocation 
+
+γi = 6 /(π2i2), as do Tian and Ramdas [25]; 6/π 2 normalizes the weights to sum to one, though any fixed nonnegative weights totaling at most one work. Alpha spending sets αi = αγ i, while asynchronous e-LOND sets 
+
+αi = αγ i(Ki + 1) , (2) where Ki counts claims already supported when claim i first activates, never claims merely pending [25, 32, 29]. A claim is supported when eEi ≥ 1/α i, which rejects its registered null. 
+
+Proposition 1 (Composition) . Suppose Equation (1) (mirrored when needed) holds under every true null conditional on everything known before an outcome, including the choice to replicate. Stakes are chosen before outcomes, and each capped verification closes before the next replication. Then the product over completed replications is a valid claim e-value given the preactivation history. Alpha spending with fixed nonnegative weights summing to at most one controls FWER at level α. Under the asynchronous model of Zrnic et al. [32], Equation (2) controls FDR after each fixed number of launched claims, for launched and completed claims under arbitrary dependence [29, Theorem 5]. 
+
+Proposition 1 applies these guarantees to EvidenceTree, including distinct claims run concurrently by subagents within one family: only completed supports enter Ki, while each claim e-value remains valid given the full scheduling history (Appendix C). 
+
+## 4 Evaluation 
+
+Three audits each isolate one obligation of the harness; the appendices carry the remaining results. 1
+
+4.1 All-null search: a discarded inconclusive result inflates false support 
+
+A scripted investigator searches an eight-way tree over 5,000 seeds; every confirmation draw is a fair 
+
+±1, so every claim is null, and a chance support opens new candidates, so later claims depend on earlier outcomes (Appendix D). Table 1 varies only what happens when a verification reaches its cap without support, with claim index, level, fresh stream, and budget matched. Discarding the terminal  
+
+> 1The code and the frozen records are at https://github.com/carbonforgeAI/EvidenceTree .
+
+3e-value and restarting from E = 1 raises false support from 1.70% with no retry to 53.98% when retried to the budget; keeping every terminal factor in the product leaves it at 2.28%. Without an across-claim rule, a valid per-claim e-process still fails in 15% of runs, and a fixed-sample test at every look [1] in 43% (Table 3). Table 1: Retaining evidence stays below 5% ; resets reach 53 .98% when retried to the budget. 
+
+False-support runs among 5,000 all-null seeds, adaptive e-LOND, by maximum retries.                   
+
+> Rule / maximum retries 0123budget Discard evidence; restart from E= 1 (ablation) 1.70 3.46 5.02 6.60 53 .98
+> Retain evidence; continue product (EvidenceTree) 1.70 2.80 3.30 3.48 2.28
+
+4.2 Live integrations: exact replay and descriptive filtering 
+
+In a preregistered campaign of 18 scenario–trial pairs under two agent conditions [4], an LLM explores a drone-fleet intervention in each of 36 sessions and submits a design and survival claim; only then does the host-side provider run the pinned simulator on 1,000 held-out drones (Appendix F.2). All 36 claims were fixed before their simulation, every provider receipt matched the outcome prefix in the ledger, strict per-claim replay passed for 36/36, and both family ledgers replayed exactly over 20,322 events, retaining 20 supported and 16 inconclusive claims; it is a systems trace, not a benchmark score. On LLMServingSim [5, 6], a simulator of LLM inference servers, four matched pairs of episodes followed a precommitted two-turn protocol. EvidenceTree withheld all 4 selected claims; fresh evaluation later found that 2/4 met their criteria and 2/4 landed on the null side. The ungated control would publish 4/4, of which 3/4 met. Only EvidenceTree used protected simulations and lifecycle actions, so compute was unequal and the comparison is descriptive (Appendix F.3). 
+
+4.3 Live hyperparameter search: no promotion on a false claim 
+
+On Iris, a best-first search over an 840-point MLP grid tests > 1-point accuracy gains using fresh pairs of training runs. Across 150 matched 4,800-run episodes, an unseen 500-seed oracle found false promotion in 98.7% of pilot-mean runs and 27.3% of repeatedly peeked z-test runs, versus none through EvidenceTree (Table 2). The certified search ends 3.4 points below the z-test variant because it forgoes weak gains (power 0.12; full design and other arms in Appendix E). 
+
+## 5 Related work and limitations 
+
+HEP and TRACE record structured histories but do not control held-out release [24, 3]. EvidenceOS adds sandboxed program execution and repeated-query disclosure accounting [26]. EvidenceTree instead binds provider declarations before release but omits both. Reusable holdouts limit disclosures to make one sample reusable [9, 8]; EvidenceTree assumes conditional validity and does not protect unrestricted reuse. Before confirmation, LLMs may select hypothesis-favoring tests [15] or learn to game their evaluations [7], while POPPER sequentially combines e-values from falsification tests of one hypothesis [12]. E-valuator controls false alarms along one trajectory [21]; EvidenceTree instead combines replications and allocates error across claims. EvidenceTree cannot detect motives, choose tests, judge scientific fit, verify providers, or block other leakage. The hyperparameter audit uses small networks, a myopic explorer, and an estimated oracle (Appendix E). EvidenceTree handles bounded scalar or Bernoulli outcomes and one-sided or equivalence claims; online FDR holds after each fixed number of launched claims. Table 2: Confirming promotions through EvidenceTree made no false support in live training; promoting on the pilot mean did in 99% of runs and a z-test at every look in 27%. Local search on Iris, 150 matched seeds (all arms: Table 4).                
+
+> Decision rule False-support runs (%) ↓Obs. per support Final true acc. (%) Pilot mean only (no confirmation) 98 .7092 .9
+> z-test at every look 27 .3893 .3
+> EvidenceTree, adaptive, αspending 0.050 89 .9
+
+4References 
+
+[1] Peter Armitage, C. K. McPherson, and B. C. Rowe. Repeated significance tests on accumulating data. Journal of the Royal Statistical Society. Series A (General) , 132(2):235–244, 1969. doi: 10.2307/2343787. [2] Roger L. Berger. Multiparameter hypothesis testing and acceptance sampling. Technometrics ,24(4):295–300, 1982. doi: 10.1080/00401706.1982.10487790. [3] Edward Y. Chang and Emily J. Chang. TRACE: An operational reasoning schema for auditable agentic commitments. arXiv preprint arXiv:2607.12480, 2026. [4] Zhenhao Chen, Yongqiang Chen, Chenxi Liu, Junchi Yu, Xiangchen Song, Zijian Li, Jialin Li, Philip Torr, Bo Han, and Kun Zhang. CausalGame: Benchmarking causal thinking of LLM agents in games. arXiv preprint arXiv:2607.04293, 2026. [5] Jaehong Cho, Minsu Kim, Hyunmin Choi, Guseul Heo, and Jongse Park. LLMServingSim: A HW/SW co-simulation infrastructure for LLM inference serving at scale. In 2024 IEEE International Symposium on Workload Characterization (IISWC) , pages 15–29, 2024. doi: 10.1109/IISWC63097.2024.00012. [6] Jaehong Cho, Hyunmin Choi, and Jongse Park. LLMServingSim2.0: A unified simulator for heterogeneous hardware and serving techniques in LLM infrastructure. IEEE Computer Architecture Letters , 24(2):361–364, 2025. doi: 10.1109/LCA.2025.3628325. [7] Carson Denison, Monte MacDiarmid, Fazl Barez, David Duvenaud, Shauna Kravec, Samuel Marks, Nicholas Schiefer, Ryan Soklaski, Alex Tamkin, Jared Kaplan, Buck Shlegeris, Samuel R. Bowman, Ethan Perez, and Evan Hubinger. Sycophancy to subterfuge: Inves-tigating reward-tampering in large language models. arXiv preprint arXiv:2406.10162, 2024. [8] Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold, and Aaron Roth. Generalization in adaptive data analysis and holdout reuse. In Advances in Neural Information Processing Systems , volume 28, 2015. URL https://proceedings.neurips. cc/paper/2015/hash/bad5f33780c42f2588878a9d07405083-Abstract.html .[9] Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold, and Aaron Roth. The reusable holdout: Preserving validity in adaptive data analysis. Science , 349(6248): 636–638, 2015. doi: 10.1126/science.aaa9375. [10] R. A. Fisher. The use of multiple measurements in taxonomic problems. Annals of Eugenics , 7 (2):179–188, 1936. doi: 10.1111/j.1469-1809.1936.tb02137.x. [11] Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, and Jasjeet Sekhon. Time-uniform, nonparametric, nonasymptotic confidence sequences. The Annals of Statistics , 49(2):1055– 1080, 2021. doi: 10.1214/20-AOS1991. [12] Kexin Huang, Ying Jin, Ryan Li, Michael Y. Li, Emmanuel Candès, and Jure Leskovec. Automated hypothesis validation with agentic sequential falsifications. In Proceedings of the 42nd International Conference on Machine Learning , volume 267 of Proceedings of Machine Learning Research , pages 25372–25437. PMLR, 2025. URL https://proceedings.mlr. press/v267/huang25n.html .[13] Kevin Jamieson and Ameet Talwalkar. Non-stochastic best arm identification and hyperparame-ter optimization. In Proceedings of the 19th International Conference on Artificial Intelligence and Statistics , volume 51 of Proceedings of Machine Learning Research , pages 240–248. PMLR, 2016. URL https://proceedings.mlr.press/v51/jamieson16.html .[14] David D. Jensen and Paul R. Cohen. Multiple comparisons in induction algorithms. Machine Learning , 38(3):309–338, 2000. doi: 10.1023/A:1007631014630. [15] Ayush Rajesh Jhaveri, Anthony GX-Chen, Ilia Sucholutsky, and Eunsol Choi. Failing to falsify: Evaluating and mitigating confirmation bias in language models. arXiv preprint arXiv:2604.02485, 2026. 5[16] Zhengyao Jiang, Dominik Schmidt, Dhruv Srikanth, Dixing Xu, Ian Kaplan, Deniss Ja-cenko, and Yuxiang Wu. AIDE: AI-driven exploration in the space of code. arXiv preprint arXiv:2502.13138, 2025. [17] Lisha Li, Kevin Jamieson, Giulia DeSalvo, Afshin Rostamizadeh, and Ameet Talwalkar. Hy-perband: A novel bandit-based approach to hyperparameter optimization. Journal of Machine Learning Research , 18(185):1–52, 2018. [18] Kevin Murphy. Model Discovery Agent: LLM-assisted Bayesian experiment design for data-efficient discovery of mechanistic world models. arXiv preprint arXiv:2608.09696, 2026. [19] Alexander Novikov, Ngân V˜ u, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wagner, Sergey Shirobokov, Borislav Kozlovskii, Francisco J. R. Ruiz, Abbas Mehrabian, M. Pawan Kumar, Abigail See, Swarat Chaudhuri, George Holland, Alex Davies, Sebastian Nowozin, Pushmeet Kohli, and Matej Balog. AlphaEvolve: A coding agent for scientific and algorithmic discovery. arXiv preprint arXiv:2506.13131, 2025. [20] Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer. Game-theoretic statistics and safe anytime-valid inference. Statistical Science , 38(4):576–601, 2023. doi: 10.1214/23-S TS894. [21] Shuvom Sadhuka, Drew Prinster, Clara Fannjiang, Gabriele Scalia, Bonnie Berger, Aviv Regev, and Hanchen Wang. E-valuator: Reliable agent verifiers with sequential hypothesis testing. arXiv preprint arXiv:2512.03109, 2025. Version 2, revised 28 May 2026. [22] Donald J. Schuirmann. A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics , 15(6):657–680, 1987. doi: 10.1007/BF01068419. [23] Glenn Shafer. Testing by betting: A strategy for statistical and scientific communication. 
+
+Journal of the Royal Statistical Society Series A: Statistics in Society , 184(2):407–431, 2021. doi: 10.1111/rssa.12647. [24] Izumi Takahara and Teruyasu Mizoguchi. Toward auditable AI scientists: A Hypothesis Evolution Protocol for LLM agents. arXiv preprint arXiv:2607.09195, 2026. [25] Jinjin Tian and Aaditya Ramdas. Online control of the familywise error rate. Statistical Methods in Medical Research , 30(4):976–993, 2021. doi: 10.1177/0962280220983381. [26] Joseph Verdicchio. The conservation of epistemic integrity: A kernel–userland protocol for leak-bounded verification. Zenodo preprint, v1.0, 2026. URL https://doi.org/10.5281/ zenodo.18676016 .[27] Vladimir Vovk and Ruodu Wang. E-values: Calibration, combination and applications. The Annals of Statistics , 49(3):1736–1754, 2021. doi: 10.1214/20-AOS2020. [28] Ian Waudby-Smith and Aaditya Ramdas. Estimating means of bounded random variables by betting. Journal of the Royal Statistical Society Series B: Statistical Methodology , 86(1):1–27, 2024. doi: 10.1093/jrsssb/qkad009. [29] Ziyu Xu and Aaditya Ramdas. Online multiple testing with e-values. In Proceedings of the 27th International Conference on Artificial Intelligence and Statistics , volume 238 of 
+
+Proceedings of Machine Learning Research , pages 3997–4005. PMLR, 2024. URL https: //proceedings.mlr.press/v238/xu24a.html .[30] Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune, and David Ha. The AI Scientist-v2: Workshop-level automated scientific discovery via agentic tree search. arXiv preprint arXiv:2504.08066, 2025. [31] I-Cheng Yeh. Concrete compressive strength. UCI Machine Learning Repository, 1998. URL 
+
+https://archive.ics.uci.edu/dataset/165 . doi:10.24432/C5PK67. [32] Tijana Zrnic, Aaditya Ramdas, and Michael I. Jordan. Asynchronous online testing of multiple hypotheses. Journal of Machine Learning Research , 22(33):1–39, 2021. URL https://jmlr .org/papers/v22/19-910.html .6LLM investigator 
+
+> explores with its own tools and picks a Claim; sees no credentials and no outcomes
+
+EvidenceTree service 
+
+> compiles the test, enforces the release order, keeps the ledger
+
+Provider adapter (ConfirmationProvider) 
+
+> trusted, host-side, owns the resource
+
+Resource (sealed) 
+
+1 compile     
+
+> Claim +ConfirmationPlan →VerificationIR, EProcessIR
+
+2 activate       
+
+> claim index i,level ®i
+> threshold ¡log ®i
+
+3 collect         
+
+> accumulate log E
+> supported if log E¸ ¡ log ®i
+
+ledger                           
+
+> events.jsonl append-only
+> order enforced: 1 → 2 → 3. Inconclusive evidence stays in log E; a replication reuses i,®i, and log E.
+> no provider call: ledger only
+> declares before any outcome: observation model · bounds · experimental unit · allocation · information boundary · cap assumes [Xnj G n¡1]∙munder the null; the compiler records this assumption but cannot check it
+> opened only inside stream()
+> held-out rows simulator / lab batch fresh training runs
+> no path from the LLM to the provider or the resource
+> MCP tool boundary: typed tools are all the LLM can call solid arrow: call dashed arrow: return
+> host-side provider interface: not in the LLM tool list
+> request_verification (Claim) verification_id, diagnostics activate_verification (id) status collect_verification (id)
+> log Eand status, nothing else verify_ledger() replay report prepare(Claim) reserve(binding)
+> ConfirmationPlan: MeasurementContract, VerificationProtocol
+> stream(binding)
+> ConfirmationObservation (position, id, value)
+
+Figure 2: The LLM reaches the service only through typed MCP tools; the service reaches the resource only through the host-side provider. Each column is one lifecycle step, and each label sits on the arrow it describes: solid arrows are calls, dashed arrows are returns. Compile lowers the claim and the provider’s plan into VerificationIR and EProcessIR ; activate assigns the claim index i and level αi and reads no outcome; only collect opens the provider stream, and the LLM receives log E and a status. Every step appends to the ledger, which verify_ledger() replays. The provider declares its measurement before any outcome and carries the conditional-null assumption that the compiler records but cannot check. No path runs from the LLM to the provider or the sealed resource. The appendix answers three questions left by the four-page manuscript: what the compiler fixes before release, why the resulting e-values compose, and how each reported audit was constructed, including the live hyperparameter search. It follows that order and ends with societal impact. The code, the frozen records of every audit, and the commands that regenerate each figure and table are at 
+
+https://github.com/carbonforgeAI/EvidenceTree .
+
+## A EvidenceTree Architecture 
+
+Figure 2 shows the three actors and the two boundaries between them: the LLM calls typed MCP tools, the service calls the host-side provider, and no path joins the LLM to the provider or the resource. Appendix B specifies the records each actor fixes before release. 
+
+## B System contract and compiler 
+
+Before any outcome is released, EvidenceTree fixes three records: the scientific claim of the inves-tigator, and the measurement contract and verification protocol of the provider. A compiler policy owned by the host also fixes the permitted statistical backend and its constants. The investigator may 7be a human, script, or agent, while the provider may be a dataset custodian, simulator, benchmark server, or laboratory. These responsibilities are recorded separately:      
+
+> Record Information fixed before outcome release
+> Claim Population, endpoint, estimand, and one-sided or equivalence hypothesis supplied by the investigator.
+> MeasurementContract Experimental unit, observation model, measurement definition, finite support, and conditional-null assumption supplied by the provider.
+> VerificationProtocol Design, comparison, allocation, information boundary, and positive sample cap supplied by the provider.
+> CompilerPolicy Permitted betting backend and numerical constants supplied by the host.
+
+The compiler interprets only the fields that it needs to select and parameterize an executable test. It checks, for example, that endpoints agree, that probability estimands use Bernoulli observations, that bounds and null boundaries are compatible, and that the protocol names the submitted contract. The compiler rejects missing, unknown, or unsupported fields. Scientific descriptions, justifications of the declared support, and attestations of data access remain attached for audit because they may explain the plan, but the compiler cannot establish that they are true. 
+
+B.1 Deterministic lowering 
+
+Once the three records pass the compatibility checks, compilation combines them with the host policy and deterministically lowers the result: 
+
+Claim + MeasurementContract + VerificationProtocol + CompilerPolicy 
+
+−→ VerificationIR + EProcessIR 
+
+−→ CompiledVerification .
+
+VerificationIR fixes the checked identifiers, endpoint, estimand, observation model, and cap. 
+
+EProcessIR fixes the normalization, raw support, null direction and boundary, backend version, and numerical constants needed for replay. Source digests bind the three submitted records, and the run manifest records the compiler policy. Because the backend is selected by the policy of the host rather than by free-form claim text, free-form text cannot change it. The current compiler supports bounded scalar and Bernoulli observations; a Bernoulli probability claim becomes a bounded mean on [0 , 1] . For a raw endpoint Y with declared support [a, b ] and null boundary c, where a < c < b , the compiled normalization is X = ( Y − a)/(b − a) with boundary 
+
+m = ( c − a)/(b − a), and the runtime rejects any value outside [a, b ]. Unsupported observation types fail compilation. In particular, the compiler does not clip an unbounded endpoint, turn a scalar into an indicator, or change the estimand to fit an available backend. The host policy selects one of two betting backends, and Waudby-Smith and Ramdas [28] describe both stake rules. The grid backend averages the wealth of several fixed stakes. The adaptive backend bets a truncated plug-in estimate of the Kelly stake, which it computes from past outcomes only. Both backends persist their full numerical configuration. 
+
+B.2 Preparation, activation, and collection 
+
+Compilation reads no outcome and changes no e-value. Prepare obtains an outcome-free provider plan, compiles it, reserves a specific resource, and appends the raw plan and compiled artifact to the ledger. If compilation fails, no verification is created. 
+
+Activate then registers a new claim in its online-testing family, assigns its index and local level, and still reads no outcome. Activating the same claim on a fresh resource after a verification closes without support creates a replication: it keeps the index, level, threshold, and accumulated log e-value. A run may hold several active claims, but each claim has at most one active verification. The trusted host must keep related claims in one family, because a fresh run resets the error accounting. Only 
+
+Collect may open the provider stream. Outcomes therefore come from the bound provider rather than from the investigator, and an inconclusive terminal result still enters the product of e-values for the claim. 8Strict replay later recompiles the stored preparation event and checks the plan, claim, source, and compilation digests. The ledger also rejects gaps and conflicting retries, and it accepts an exact duplicate without recording it twice. Together, these checks make interruption and replay auditable. These operations record obligations but do not make them true. The provider and the deployer remain responsible for keeping the data secret, executing the protocol faithfully, respecting the declared support and experimental units, and isolating credentials. The MCP adapter is the investigator-facing transport; the host-side provider interface is the separate channel that supplies outcomes. Consequently, the client may request lifecycle, state, cancellation, and replay operations, but it cannot create providers, submit observations, or supply e-values. 
+
+## C Proof of Proposition 1 
+
+The proof moves through the same three levels as the implementation: one verification, repeated resources for one claim, and the online sequence of claims. Each step applies a published result, which we cite where it is used. Fix a claim, replication, and directional component, and condition on the history before that replica-tion. On the component null, predictability of the stake and Equation (1) give 
+
+E[1 + λi,r,n (Xi,r,n − mi,r ) | G i,r,n −1] ≤ 1.
+
+The stake lies in [0 , 1/m i,r ], so each factor is nonnegative, and the product of the factors is a nonnegative test supermartingale that starts at one [28, 20]. By optional stopping, its value eEi,r at the compiled cap, or at an earlier stopping time adapted to the verification history, has conditional expectation at most one. A less-than claim mirrors the normalized outcome and the boundary, so the same argument applies, and a convex mixture of such processes satisfies the same inequality. An equivalence claim runs one greater-than and one less-than test at its lower and upper bounds and uses the minimum of the two values [22]. Under either part of the union null, the minimum is no larger than the value of the test whose null holds [2]. A claim whose verification closes without support may continue on a fresh provider resource. When replication r activates, all earlier terminal values are fixed, and the provider must satisfy Equation (1) conditional on the enlarged history. Conditioning in turn before every fresh replication and applying the tower property gives, for the qi completed replications of claim i,
+
+eEi =
+
+> qi
+
+Y
+
+> r=1
+
+eEi,r , E[ eEi | G i, 0] ≤ 1 under any true registered null , (3) where Gi, 0 contains the history before the first activation of the claim. This is the product rule for sequential e-values [27]. A decision to replicate may depend on outcomes, because the inequality is conditional on that history. The inequality fails if the product is reset after an unfavorable verification. Let H0 index the true registered nulls and Ii = 1{ eEi ≥ 1/α i}. Conditional Markov’s inequality and Equation (3) give, for every i ∈ H 0,
+
+E[Ii | G i, 0] ≤ αγ iE[ eEi | G i, 0] ≤ αγ i
+
+under alpha spending. Taking expectations and applying the countable union bound over H0 gives FWER at most α P 
+
+> i∈H 0
+
+γi ≤ α, as in online alpha spending [25]. Equation (3) supplies valid claim-level e-values to the asynchronous e-LOND procedure. Its FDR guarantee after each fixed number of launched claims follows from the asynchronous arbitrary-dependence result of Xu and Ramdas [29, Theorem 5], because Ki contains completed supports only. The runtime computes Ki from completed supports, but it does not verify that a deployment satisfies the asynchronous model of Zrnic et al. [32]. The cited result does not provide a supremum-over-time guarantee: EvidenceTree does not claim E[sup t Vt/(Rt ∨ 1)] ≤ α.
+
+## D Synthetic false-support audit 
+
+Table 1 tests whether the statistical bookkeeping in the implementation remains valid when earlier results determine which claims are tested next. To make this adaptivity part of the audit, each run uses 9an eight-way tree in which support controls which claims become available. At every reached node, the investigator receives eight candidates, draws eight pilot observations for each, ranks them by their pilot means, and tests them in that order. A claim that crosses its threshold opens eight candidates at the next depth; otherwise that branch closes. Consequently, a chance support changes the subsequent search rather than merely adding one error to a fixed list. Every pilot and confirmation observation is a fair Rademacher draw in {− 1, +1 }. Pilot and confirma-tion streams are disjoint, and each draw is a deterministic SHA-256 function of the seed, tree edge, stream name, and draw index. Every confirmatory null is therefore true, and two procedures that reach the same seed, claim, attempt, and index see the same draw. A verification can use at most 128 confirmation observations, a tree has depth five, and a run can use at most 8,192 confirmation observations. The reported false-support rate is the fraction of seeds for which at least one claim is supported among seeds 0 through 4,999. The first two rows of Table 3 isolate two familiar failures. Reapplying a fixed-sample Hoeffding test at every look ignores optional stopping, while assigning a valid adaptive e-process level 0.05 to every claim ignores the growing number of claims. The remaining rows combine a grid or adaptive bounded-mean e-process with alpha spending or e-LOND. Table 3: Each part of the protocol is needed. Runs with false support among 5,000 all-null seeds by procedure; “no correction” is αi = .05 per claim, bold the complete protocol.                
+
+> Procedure Across-claim rule False-support runs (%) ↓
+> Fixed-sample Hoeffding test at every look No correction 43 .22
+> Per-claim adaptive e-process No correction 15 .42
+> EvidenceTree: grid e-process αspending 1.98
+> EvidenceTree: adaptive e-process αspending 1.70
+> EvidenceTree: adaptive e-process e-LOND 1.70
+
+D.1 Discarding or retaining an inconclusive result 
+
+The conditions in Table 1 differ only in what happens after a verification reaches its 128-observation cap without crossing its threshold. Under the reset ablation, the investigator opens a fresh independent confirmation stream for the same claim, keeps the original claim index and allocated level, discards the terminal e-value, and starts again from E = 1 . The matched EvidenceTree condition opens the same stream but adds its log e-value to the terminal log e-value from every earlier attempt. At each continuation, the two conditions therefore use the same claim, index, level, fresh stream, and total episode budget; only evidence retention differs. Their later search paths can diverge because support determines which nodes expand. The finite-retry conditions permit one, two, or three continuations. The budget-limited condition continues until the run exhausts its 8,192-observation budget. Resetting then gives the first incon-clusive claim as many as 64 attempts to cross the same threshold, and false support rises to 53 .98% .Retaining every factor instead produces one sequentially composed claim e-value and gives 2.28% 
+
+false support. This budget-limited rate need not exceed the three-continuation rate because a long first claim leaves fewer distinct claims to test in the branching search. 
+
+## E Live hyperparameter search audit 
+
+The search space is an 840-point grid of configurations for a network with one tanh hidden layer, trained by full-batch gradient descent on UCI Iris [10]. Two configurations are neighbors when they differ by one step along one axis. One observation trains the incumbent and the candidate on a fresh stratified 2:1 split with fresh initializations. Each observation is seeded by a SHA-256 hash of the episode, stream, and position. The observation is the difference in validation accuracy, clipped to [−0.10 , 0.10] ; between neighbors, the unclipped difference has a standard deviation of up to 34 points. A claim states that the expected clipped difference of the candidate exceeds δ = 0 .01 . The provider declares the bounds, a cap of 256 observations, and the conditional-null assumption, and the compiler emits the same EProcessIR for every claim. Two explorers share one confirmation path and a budget of 4,800 training runs per episode. Best-first local search screens each neighbor of the incumbent with eight paired pilot draws, which are disjoint 10 from every confirmation stream. It proposes up to three of the best neighbors whose pilot mean exceeds δ, and a supported claim becomes the incumbent. Successive halving (SHA) [13, 17] draws brackets of 64 random configurations and halves them six times on shared fresh seeds. The eight arms (Table 4) differ in the explorer and the promotion rule. Certified arms confirm each claim through EvidenceTree on a fresh live-training stream with the adaptive or grid e-process under alpha spending or e-LOND at α = 0 .05 ; certified SHA explores with half the budget and then claims its winners and finalists in rank order. Two naive arms recompute a one-sided z-test after every observation; one of them also counts the eight pilot draws that selected the claim. Two uncertified ablations promote on exploration evidence alone: the local search promotes on its pilot mean, and SHA reports its bracket winner with its observed mean. For each certified arm, three seeds run through the MCP service. They pass strict replay and match the in-process implementation, which runs the remaining seeds. After the sweep, each claim is scored on exactly the declared estimand against an oracle of 500 seeds per configuration (standard error about 0.2 points). The oracle seeds are disjoint from every pilot and confirmation stream, and no policy reads the oracle. A supported claim is a false support when its oracle gap does not exceed δ, and it is harmful when the gap is at most zero. Six pass/fail checks were written down before the sweep ran. One of them requires every certified arm to keep the 99% Wilson upper bound on the rate of any false support (on FDR, for e-LOND) at or below 6.5% . A pilot run before the sweep used seeds 1 to 10, which the confirmatory range includes. Scored on seeds 11 to 150 alone, every check still passes, with 0 false supports in 140 episodes per certified arm. 
+
+E.1 Results 
+
+Table 4: Every certified arm made no false support; every uncertified rule did. 150 seeds per arm: false-support runs with 99% Wilson upper bound, false and supported claims pooled over seeds, power among truly improving claims, median observations per supported claim, final true accuracy (optimum 96.6%), harmful supports, and training runs per episode.                                                                                
+
+> Arm False runs (%) Upper False/supp. Power Obs. Acc. (%) Harmful (%) Runs adaptive, αspending 0.0 4.2 0/692 0.79 50 89.9 0.0 4,664 grid, αspending 0.0 4.2 0/720 0.81 38 90.5 0.0 4,671 adaptive, e-LOND 0.0 4.2 †0/738 0.82 41 90.1 0.0 4,665
+> z-test at every look 27.3 37.5 52/1,221 0.96 893.3 0.7 4,750
+> z-test pooled with pilot 58.0 67.8 157/1,469 0.97 193.4 3.1 4,704 pilot mean only 98.7 99.7 1,093/2,851 1.00 092.9 13.5 3,649 SHA, reports winner 7.3 ‡14.8 11/150 n/a 096.5 0.0 4,608 SHA, adaptive, αspending 0.0 4.2 0/126 0.71 12 96.3 0.0 4,721
+> †Also the FDR bound. ‡The implicit claim that the winner beats the random start by a point, null when the start is already within a point of the winner.
+
+All 11 per-arm predicates passed, and all 12 traced ledgers replayed and matched their in-process episodes. The four certified arms made no false support in 150 episodes each while supporting 692 to 738 claims (certified SHA 126); under alpha spending 566 null claims were attempted and none supported, and no supported certified claim lies within two oracle standard errors of δ; with per-claim levels 0.05 · 6/(π2i2) the expected number of false supports under these near-nulls is far below one, so the zero is not a sharp test of α. The pilot-mean rule made a false promotion in 98.7% of episodes, 1,093 in all, and 13.5% of its 2,851 promotions lowered true accuracy; the z-test at every look failed in 27.3%, mostly through multiplicity over about five null claims per episode, and reusing the pilot draws that selected the claim doubled this to 58.0%. SHA’s reported winner exceeded its true accuracy by 0.17 points (99% lower bound 0.13), because the maximum of many noisy scores is biased upward [14]; certified SHA reports no score and ended 0.2 points below it. Certification cost the local explorer 3.4 points against the z-test variant (paired 99% interval 0.5 to 6.3; Figure 4). The z-test arm promotes nearly twice as often (8.1 against 4.6 claims per episode), at a median of 8 observations, and accepts one-to-two-point gains with power 0.71, whereas the certified arm needs a median of 214 observations for such a gain (power 0.12) and stalls at one-step optima. The grid e-process supported claims with 38 median observations against 50 for the adaptive one, and e-LOND supported 4.9 claims per episode against 4.6. 11 0.0 0.5 1.0 
+
+episodes with 
+
+¸ 1 false support   
+
+> SHA, certified SHA, reports winner pilot mean only
+> z-test pooled with pilot
+> z-test at every look adaptive, e-LOND grid, ®-spending adaptive, ®-spending
+
+®(a) Error control 70 80 90 100 
+
+final true val. accuracy (%)  
+
+> grid optimum mean start (b) Search performance
+
+Figure 3: Certified arms hold the level; uncertified rules climb higher. (a) Episodes with a false support (marker) and 99% Wilson upper bound (bar); grey band: predeclared 6.5% ceiling; dashed: 
+
+α. (b) Final true accuracy per episode, interquartile range, and median; dashed: grid optimum; dotted: mean random start. 
+
+Scope. Starting points are uniform over the grid, so half of the supported claims have gaps of five points or more, and only the last few claims of an episode discriminate between arms. Every configuration is one small network on one small table, and the local explorer is deliberately simple. 
+
+## F Provider integration audits 
+
+The synthetic audit exercises the live e-process and the online-allocation code, but it bypasses the MCP interface, the compiler, and the provider boundary. The integration audits therefore address three properties of the successful path: whether the schema-v5 service fixes a claim before the provider releases outcomes, whether it retains every released result, and whether it reconstructs the same state from its event log. They do not test malformed MCP requests, rejection by the compiler, process isolation, the quality of claims, or the conditional-null declaration of the provider. The README of the repository gives the commands that check each audit against the frozen records. 
+
+F.1 UCI Concrete evidence-retention trace 
+
+The UCI trace in Figure 1 isolates evidence retention across replication. It is a worked execution trace rather than a model comparison. An LLM screened twelve predictors on 721 discovery rows and then registered one claim: engineered-v1 improves clipped absolute error over a training-mean baseline by more than 3 MPa. Before collection began, Prepare compiled that claim with its bounded paired-error endpoint and reserved the first held-out resource, and Activate fixed the e-LOND level 
+
+α1 = 0 .06079 . The support threshold was therefore log(1 /α 1) = 2 .80029 throughout the trace. The first held-out resource reached its cap after 78 observations with log E = 1 .66971 , so the verification closed as inconclusive. Replication kept the same claim index and level and began from that value. The second resource then supplied 44 observations and contributed log E = 1 .14413 ,which gives the cumulative value 2.81384 > 2.80029 . The claim was therefore supported by the two resources together, although neither resource crossed the threshold by itself. Strict replay reconstructed all 127 events and 122 released observations. The submission rule of the investigator required a readiness score of at least 0.80 ; the proposed 5 MPa follow-up scored 0.003 , so the remaining two resources stayed sealed. 12 10 0 10 1 10 2
+
+confirmation observations (log) 
+
+−0.4 −0.2 0.0 0.2 0.4 0.6 0.8 1.0 1.2  
+
+> log e-value / log threshold
+> support threshold cap
+
+(a) E-value paths of one episode 0 10 20 30 
+
+claims attempted 
+
+75 80 85 90 95  
+
+> true acc. of incumbent (%)
+> grid optimum
+
+(b) Incumbent accuracy over claims adaptive, ®-spending grid, ®-spending adaptive, e-LOND 
+
+> z-test at every look
+> z-test pooled with pilot pilot mean only SHA, reports winner SHA, certified
+
+Figure 4: Certified arms move only on proof, so they climb more slowly and stall earlier. (a) Log e-value over its support threshold for the 15 claims of one traced episode; blue paths reach 1 and are supported, orange ran to the cap. (b) True accuracy of the incumbent after k claims, mean over 150 episodes per arm. The investigator was Codex CLI 0.148.0 using the gpt-5.6-sol alias at low reasoning effort. The exact claim and trajectory depend on this choice; only the recorded checks of release order and replay are independent of the model. The provider interface ran on the same machine as the investigator. The trace therefore establishes the recorded release order and the replay result, but not process isolation at the operating-system level, the absence of leakage through unrecorded channels, or the statistical assumption of the provider. 
+
+F.2 CausalGame release and replay audit 
+
+The CausalGame audit applies the same release and replay checks in a live LLM campaign. We preregistered 18 scenario–trial pairs and assigned each pair to both agent conditions, for 36 completed sessions. The campaign therefore tests the harness across repeated agent interactions; it neither covers the full benchmark nor estimates a difference between the two conditions. In each session, an LLM explored an intervention on a drone fleet before it submitted its final design and survival claim. Only then could the host-side provider invoke the pinned Stage-2 simulator, run the held-out survival evaluation on 1,000 drones, and send the outcomes to EvidenceTree. The frozen evidence bundle allows a verifier to recompute the audit from the public MCP calls, the frozen submissions, the provider receipts, and the final EvidenceTree histories. All 36 claims were fixed before release, their receipts matched the outcome prefixes in the ledger, and strict per-claim replay passed. Together, the two family ledgers contain 20 supported and 16 inconclusive claims. A supported claim stops receiving outcomes when it crosses its threshold, so EvidenceTree received 20,246 of the 36,000 provider outcomes (56.2%); the receipts retain each complete native simulation. Each agent condition used a separate online-testing family. After all sessions completed, both family records were marked finished, and their final histories replayed exactly. 13 Table 5: Every CausalGame claim was prospectively gated and replayed. Counts describe the complete preregistered 18-pair campaign. Support and inconclusive are ledger states, not truth labels.         
+
+> Audit check Observed Claim fixed before provider release 36/36 Receipt outcome prefix matches ledger 36/36 Strict per-claim replay 36/36 Final online-family replay 2/2 Supported / inconclusive states 20 / 16 Provider outcomes released 20,246 / 36,000 Recorded events replayed 20,322
+
+The bundle verifier recomputes these predicates and counts before the renderer writes the LaTeX macros. The sessions used the gpt-5.6-terra alias at high reasoning effort with unseeded model sampling, so a new campaign would be a replication rather than a bitwise rerun. The bundle omits the model transcripts but retains the public tool traces and the evidence needed to recheck prospective ordering, the equality of receipts and ledgers, and replay. Its internal audit treats provider receipts as authoritative. Separately, a re-execution against the pinned simulator reproduced all 36 frozen submissions, all 1,000-outcome sequences, and all native metrics; the repository retains the checked report. This re-execution verifies the contents of the receipts, not the conditional-null assumption of the provider or the absence of leakage through unrecorded channels. The campaign is not an experiment with a known null ground truth, so it does not estimate task performance, an effect of the investigator condition, the calibration of e-values, or a false-support rate. 
+
+F.3 LLMServingSim comparison with and without EvidenceTree Problem domain. LLMServingSim v1.1.0 [5, 6] models an inference server that processes streams of language-model requests. Each request first processes its prompt and then generates output tokens. When several prompts share an initial token sequence, prefix caching can reuse the corresponding computation; when they do not, the same policy has no reuse to exploit. Batching changes how concurrent requests share service. The effects of either intervention on latency and energy can therefore depend on the composition of the workload and on load, not only on the policy. Each experimental workload contains 64 requests and crosses three observable binary factors: prefix reuse (none or high), arrivals (sparse or bursty), and request mix (prefill-heavy or decode-heavy). Four fixed policies cross prefix caching (off or on) with batching (conservative or aggressive). The scientific task is to recover conditional structure in this response surface: which workload factor changes the latency and energy benefit of caching or batching, and whether a policy that depends on the context improves on the conservative baseline without caching. LLMServingSim supplies one reproducible domain for this demonstration. 
+
+Instrument. The investigator explores by calling the MCP tool run_experiment . Each call selects the three factor levels, a public realization from 0 to 3, and a pair of policies with caching off and on. It runs both policies on the same request stream and writes the native files of the simulator: the workload, the request records of each policy, and the energy record. The investigator analyzes these files with its own code. Both conditions register typed claims through the same tools, but only the EvidenceTree condition can advance a claim against protected draws; it then sees only the observation count, the cumulative log E, the threshold, and the status. The investigator cannot inspect the simulator source, the provider state, the hidden schedules, or the confirmatory artifacts. This arrangement limits the tools that the investigator can call; it does not establish process isolation at the operating-system level. 
+
+Typed serving claims. Both claim templates are built from a fixed paired “robust win.” On one fresh workload, a candidate policy earns endpoint 1 only if both policies complete every request, the candidate reduces energy per completed request by at least 5%, and its p95 latency is no more than 5% above that of the baseline; otherwise the endpoint is 0. The provider computes these endpoints and keeps them sealed: EvidenceTree consumes them internally and releases only the cumulative 
+
+log E, the status, and the observation count. A factor-interaction claim states that the robust-win advantage of the candidate over a baseline is larger at one level of prefix reuse, arrival pattern, or request mix than at the other. Its observation subtracts the indicator of the reference stratum from 14 the indicator of the favored stratum and therefore lies in {− 1, 0, 1}. A conditional-policy-rule claim assigns one of the four policies to each of the eight factor contexts and tests its robust-win probability against the conservative baseline without caching. Registration fixes the claim, its endpoint, a cap of protected observations (eight for a factor interaction, sixteen for a policy rule), and a disjoint provider resource before any protected outcome is collected. 
+
+Protocol. The comparison uses four matched pairs of episodes, each pairing an investigator with EvidenceTree and a control investigator without it. Every episode used GPT-5.6 Terra at medium reasoning effort, with model settings matched within each pair, and required executable analysis of the native artifacts. Each investigator received exactly two authenticated calls in one resumed thread and a budget of exactly eight public experiments and sixteen policy evaluations. Both conditions had to spend the whole budget in the first turn, and neither could request a public experiment in the second. In the EvidenceTree condition, the first turn had to close a claim A, use its protected state to choose at least one later experiment, and leave a distinct claim B active. The server held the eighth public experiment in reserve until claim A was terminal. The second turn could only complete claim B, update the analysis of the raw artifacts, and freeze the final selection. In the control condition, the first turn froze two distinct candidate claims without any protected feedback, and the second turn performed the final analysis and selection. Before the second call began, a strict checkpoint authenticated the first transcript, the thread identifier, the simulator counters, the claims, the provenance of the analysis, and the campaign label. Before any episode of the reported launch existed, a precommit fixed the prompts, the budgets, and the digests of the campaign, launcher, provider, and claim source files. No episode could be replaced, and the evaluator could start only after all eight episodes passed a dedicated audit. All eight episodes completed the two-turn lifecycle and passed the audit. The harness and the prompts were developed over earlier launches, which included a one-turn variant of the protocol. None of those launches passed the audit on all eight episodes, so none was evaluated, and no observation from them enters the comparison. The reported campaign is the first launch that passed. 
+
+Fresh evaluator. The host committed the evaluator design before any episode output was published or inspected. After all eight episodes finished, the evaluator scored every selected claim of both conditions on one shared bank of 128 fresh simulated workloads, sixteen per factor context, disjoint from the public realizations and from every confirmation resource. It scores a factor-interaction claim by its mean robust-win contrast on this bank, over 64 balanced contrasts between favored and reference contexts, and a conditional-policy-rule claim by its robust-win probability over all 128 workloads. For a factor interaction, the criterion is met when the observed mean contrast is positive; it has no indifference band and no requirement on a confidence interval. We therefore report the continuous contrast and do not call the category statistical support or truth. Policy-rule categories use the prespecified regions bq ≥ 0.70 , 0.50 < bq < 0.70 , and bq ≤ 0.50 . Results remain separated by claim type, and values enter the manuscript only after four checks pass: the episode artifacts, the audits for each condition, the EvidenceTree replay, and the fresh evaluation. 
+
+Result. No EvidenceTree confirmation reached support, so the gate made 0 of the four selected claims publishable (Table 6). The fresh evaluator later found that 2 of these four claims met their prespecified criterion and that the other two fell on the null side. The control would have published all four of its selections, and 3 of them met the criterion. Table 6: Fresh evaluation of four setting-matched two-turn pairs. Publishable denotes the workflow gate; M/N/I means criterion met, null side, or indeterminate. The last column gives each fresh mean contrast b∆ or policy robust-win probability bq.                                   
+
+> Condition Claim type Selected Publishable M/N/I Fresh estimate by pair EvidenceTree Factor interaction 202/0/0 b∆p1: 0 .266 , p 3: 0 .266
+> EvidenceTree Policy rule 200/2/0 bq p 0: 0 .133 , p 2: 0 .133
+> No EvidenceTree Factor interaction 333/0/0 b∆p0: 0 .266 , p 2: 0 .266 , p 3: 0 .266
+> No EvidenceTree Policy rule 110/1/0 bq p 1: 0 .133
+
+15 Only the EvidenceTree condition consumed protected simulations and executed the extra lifecycle actions; the control received neither that feedback nor matching compute. The shared bank measures whether a selected claim meets a prespecified criterion in this simulator. It is not ground truth, a hardware deployment, or an independent evaluator draw for each episode. These restrictions, the sample of four pairs, and the unequal compute limit the comparison to descriptive evidence: it is not an equal-compute, randomized, or powered estimate of the causal effect of EvidenceTree. 
+
+## G Societal impact 
+
+Retaining released evidence and allocating error can reduce false support from automated search. However, a support label can lend unwarranted credibility when provider assumptions, outcome secrecy, or interpretation fail. EvidenceTree records but cannot establish those conditions; support therefore addresses only the registered statistical claim, not safety, fairness, causal validity, or social value. 16

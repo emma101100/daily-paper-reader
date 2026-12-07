@@ -1,0 +1,990 @@
+Title: Copy of Making Mappings FAIR: A Community Framework for Documenting, Sharing, and Reusing Mapping Specifications (2026)
+
+URL Source: https://arxiv.org/pdf/2612.01680v1
+
+Published Time: Wed, 02 Dec 2026 03:48:55 GMT
+
+Number of Pages: 37
+
+Markdown Content:
+A community framework for documenting, sharing, and reusing FAIR mapping specifications 
+
+Joonas Kesäniemi¹ ✉, Damien Goutte-Gattat², Charles Tapley Hoyt³, Tristan K. Kuehn ⁴, Philip Strömert ⁵, Lars Vogt ⁶, Sophie Aubin ⁷, Roman Baum ⁸˒⁹, Anita R. Caron¹ ⁰, Alexander Davydov¹¹˒¹², John Graybeal¹³, Sveinung Gundersen¹ ⁴, Melissa A. Haendel¹ ⁵, Henriette Harmse¹ ⁶, Emily Hartley¹ ⁷, Sven Hertling¹ ⁸, Clair Kronk¹ ⁹, Yann Le Franc² ⁰, Liise Lehtsalu²¹, Huanyu Li²², Thomas Liener, Shlomi Linoy²³, Barbara Magagna² ⁴, Julie A. McMurry¹ ⁵, Gwen Moncoiffé² ⁵, Sierra Moxon² ⁶, Ulrik Stervbo² ⁷, Simon Stier² ⁸, Jakob Voß² ⁹, Lesley Wyborn³ ⁰, Asiyah Yu Lin³¹ & Nicolas Matentzoglu³² 
+
+¹CSC – IT Center for Science Ltd, Finland. ²German BioImaging GMB e.V., c/o University of Konstanz, Konstanz, Germany. ³RWTH Aachen University, Germany. ⁴Digital Research Alliance of Canada, Canada. ⁵TIB – Leibniz Information Centre for Science and Technology and University Library, Germany. ⁶Leibniz Institute for the Analysis of Biodiversity Change (LIB), Germany. ⁷INRAE, DipSO, Beaucouzé, France. ⁸ZB MED – Information Centre for Life Sciences, Germany. ⁹University of Bonn, Germany. ¹ ⁰ARC Semantics, São Paulo, Brazil. ¹¹Thesaurus Health. ¹²Observational Health Data Sciences and Informatics. ¹³San Diego Supercomputing Center, USA. ¹ ⁴ELIXIR Norway, University of Oslo, Norway. ¹ ⁵University of North Carolina at Chapel Hill, USA. ¹ ⁶EMBL-EBI, UK. ¹ ⁷Critical Path Institute, USA. ¹ ⁸University of Mannheim, Germany. ¹ ⁹Department of Artificial Intelligence and Human Health, Icahn School of Medicine at Mount Sinai, New York, NY, USA. ² ⁰e-Science Data Factory, France. ²¹Eurac Research, Italy. ²²Linköping University, Sweden. ²³McMaster University, Canada. ² ⁴GO FAIR Foundation, the Netherlands. ² ⁵National Oceanography Centre, Liverpool, UK. ² ⁶Lawrence Berkeley National Laboratory, USA. ² ⁷Institute for Clinical Immunology, Marien Hospital Herne, University Hospital of the Ruhr-University Bochum, Herne, Germany. ² ⁸Fraunhofer ISC, Würzburg, Germany. ² ⁹Verbundzentrale des GBV (VZG), Germany. ³ ⁰Australian National University, Australia. ³¹OntoData Research and Solutions, LLC. ³²semanticly.ai, Athens, Greece. 
+
+✉e-mail: joonas.kesaniemi@csc.fi 
+
+1/37 Abstract 
+
+Every data practitioner who has integrated datasets across repositories, mapped local schemas to community standards, or reconciled conflicting vocabularies knows that mappings are the invisible glue holding a fragmented data landscape together. As data integration is increasingly automated, transparent and auditable mappings become more important, not less. Yet the intellectual effort behind these mappings, often months of expert curation, negotiation, and validation, goes largely unrecognised: mapping specifications, the outcomes of these processes, are rarely documented as standalone outputs, seldom shared in reusable form, and almost never cited. This paper reports on the work of an international working group convened under the Research Data Alliance. From an analysis of 28 case studies, we derive a conceptual model that distinguishes between entity mappings and proposition mappings, and propose a metadata model for describing mappings, aligned with the FAIR Guiding Principles. We argue that mappings should be curated, published, and cited as first-class research outputs, turning today's largely hidden curation work into citable contributions. 
+
+# 1 Introduction 
+
+Mappings are among the most pervasive yet least credited artefacts in the scientific data 
+
+landscape. 1 Whenever data moves between information systems, from business software 
+
+migrations to the integration of heterogeneous research databases, a mapping specification is involved. From ontology alignments that reconcile disease terminologies across biomedical 
+
+databases to metadata crosswalks that translate between public standards, such as DataCite 2
+
+and Schema.org 3, mappings constitute the connective tissue of interoperable science. 
+
+Despite their centrality, mappings often do not receive the same attention in terms of discoverability, accessibility, or curation as the artefacts that they bridge. Other research outputs have been the subject of sustained, organised efforts to make them first-class citizens. The FAIR Guiding Principles set out guidelines for data to be Findable, Accessible, Interoperable, 
+
+and Reusable  4, and these guidelines were later extended to research software through the 
+
+FAIR for Research Software (FAIR4RS) principles  5. The FAIR Principles have contributed to 
+
+the building of infrastructure that allows persistent identifiers to be assigned to datasets and supports their formal citation and version control; software is increasingly published with DOIs and archived in repositories; and workflows are now recognised as citable research outputs. Mappings, by contrast, are rarely described by structured metadata or published in repositories, despite the fact that formal standards for identifier provisioning and management have been 
+
+published and fairly well adopted  6. Mappings between identifiers or schema elements are 
+
+typically shared as undocumented code or spreadsheets, distributed informally, or retained only 
+
+as the tacit knowledge of the domain experts who created them  1.
+
+The consequences of neglecting FAIRness, provenance, and executability of mappings are considerable: when mappings are created ad hoc and are not described and shared in a way that makes them discoverable and reusable, the communities risk duplicating effort by 
+
+2/37 independently recreating the same (or worse, conflicting) correspondences and mapping rules. When mappings are poorly documented, downstream users cannot assess their quality, scope, or limitations, eroding trust in integrated data. When mappings between source and target systems are not versioned and do not explicitly reference these systems and the versions they were built against, changes in source or target systems can silently break transformations that rely on them. This in turn can introduce data quality problems that are difficult to diagnose. This pattern of neglected labour and duplicated effort is the daily reality for the communities behind many research-related assets. Whether it is the risk of independent groups unknowingly 
+
+recreating the same disease correspondences in the Mondo Disease Ontology  7, the manual, 
+
+unpublished spreadsheet work connecting identifiers across research infrastructures and datasets, the sustained but under-tooled curation of thesauri, or the need for specialised predicates beyond standard Simple Knowledge Organization System (SKOS) relations for 
+
+cross-species anatomy in the Uberon Ontology 8,9 , the outcome is the same: valuable expert 
+
+work remains invisible, uncredited, and fragile (e.g. the mappings become less accessible over time because they are not archived appropriately). In the realm of metadata, this fragility is compounded when transformation logic is buried inside unexamined application programming interfaces (APIs) and data transformation scripts. 
+
+The challenge is particularly acute for metadata schemas that use hierarchically organised fields to describe research objects. These schemas are crucial for the discovery, assessment, reuse, and machine actionability of research outputs. Digital Object Identifier (DOI) registration 
+
+agencies like DataCite 2 and Crossref 10  maintain huge indices of metadata records describing 
+
+the research outputs identified by DOIs, each with their own metadata standards. To register a DOI, publishers of research outputs must translate or enter metadata from their local systems into the DOI registration agencies’ required metadata schemas. Discovery systems such as Google Dataset Search, OpenAlex, and Lunaris operate across the public and private sectors, aggregate metadata from heterogeneous sources and normalise it into structures used by their 
+
+own indices. For example,  Google Dataset Search  consumes dataset descriptions expressed 
+
+using Schema.org, Data Catalog Vocabulary (DCAT), and related  structured-data formats , while 
+
+OpenAlex  aggregates and standardises metadata from Crossref, DataCite, PubMed, 
+
+repositories, and numerous other sources [ openalex.org ]. Such integrations require 
+
+transformations or crosswalks between heterogeneous metadata representations. These mappings may be implemented locally - for example, in transformation scripts or other data-processing workflows - and differences in crosswalk design can affect the completeness and accuracy of resulting metadata. A recent analysis of disciplinary repositories, for example, 
+
+found that the quality of mappings to DataCite can materially affect deposited metadata 11 . In one 
+
+social science repository, for instance, DataCite records carried only the minimal elements needed for DOI registration, although the repository’s own Data Documentation Initiative (DDI) metadata included subjects, descriptions, contributors, and place information that improved crosswalks could have transferred in full. 
+
+In recent years, standards for creating mappings between semantic entities have matured considerably: building on foundational vocabularies such as SKOS and the Web Ontology Language (OWL), the Simple Standard for Sharing Ontological Mappings (SSSOM) introduced a fit-for-purpose data model with rich, structured metadata for capturing provenance, evidence, 
+
+3/37 and curator attribution 1. Parallel efforts in the schema mapping space, including concrete 
+
+specifications such as LinkML-Map (the schema mapping language for the LinkML (Linked Data 
+
+Modeling Language) ecosystem 12 ), X3ML (an XML-based language which describes schema 
+
+mappings in such a way that they can be collaboratively authored  13 ), and more conceptual 
+
+efforts like the SEMAF proposal (Flexible Semantic Mapping Framework  14 ), have advanced the 
+
+expressivity with which structural transformations between schemas can be specified and executed. However, these schema-level frameworks have not been designed with the FAIR Principles as a primary concern, and more broadly, no unified framework exists for treating mappings as first-class, citable research (and engineering) outputs. 
+
+This paper proposes a fundamental reframing: mappings should be recognised not as ad hoc, single-use artefacts produced without standardisation or any expectation of reuse, but as collaborative community commitments, i.e. negotiated agreements about how entities in one information system relate to those in another. This perspective implies that mappings deserve the same curation as datasets, that they encode expert knowledge worthy of preservation, and that they must be made Findable, Accessible, Interoperable, and Reusable (FAIR). Making mappings FAIR this way does not only increase the value of the mappings themselves, but also significantly increases the FAIRness, in particular Interoperability, of the datasets they relate to. 
+
+The work presented in this paper is based on the efforts of the Research Data Alliance (RDA) FAIR Mappings Working Group. Basic information about the group, its premise, and earlier related work on conceptualising, representing, and managing mappings within scientific and research-supporting communities is covered in the following two subsections. The next three sections of the paper are organised around the main deliverables of the Working Group: Section 2 makes the case for FAIRer mappings by establishing common patterns based on the analysis of the collection of real-world mapping cases curated by the Working Group, Section 3 describes a robust way for contextualising mappings and mapping related activities by presenting the conceptual framework for FAIR Mappings, and Section 4 provides a concrete example on how to get started with FAIR mappings by introducing a vocabulary for describing mappings that are meant to be shared. Finally, Section 5 discusses the issues related to creation, governance and reuse of FAIR mappings. 
+
+# 1.1 The RDA FAIR Mappings Working Group 
+
+The Research Data Alliance (RDA) FAIR Mappings Working Group was established in February 2025 with an initial 18-month mandate running until August 2026. It is now expected to operate through 2027. The Working Group brings together researchers, data stewards, ontologists, and infrastructure developers from across the globe to develop common guidelines for making mappings FAIR. It builds upon and extends the work of two European Open Science Cloud (EOSC) relevant projects: (1) FAIR-IMPACT, which developed recommendations for creating, 
+
+documenting, and sharing semantic artefact crosswalks and mappings 15 ; and (2) 
+
+FAIRCORE4EOSC, which developed the Metadata Schema and Crosswalk Registry (MSCR) 
+
+for registering mappings  16 . The RDA context enables these European efforts to be validated 
+
+and adopted internationally, with input from communities in North America, Asia, and Oceania. 
+
+4/37 The Working Group's expected outputs include: (i) technical recommendations for the creation of FAIR-by-design mappings; (ii) a conceptual model providing a common vocabulary for classifying different types of mappings; (iii) a collection of harmonised case study descriptions illustrating mapping practices across domains; and (iv) a knowledge base integrating all outputs with documented mapping scenarios, data models, and tools. The Working Group also actively collaborates with the 'Ontology Harmonization and Mapping' Working Group of the National Research Data Infrastructure (NFDI) Section (Meta)data, Terminologies, Provenance in Germany, as well as with the developers of key mapping standards including SSSOM and LinkML-Map. 
+
+# 1.2 Related efforts towards making mappings tractable 
+
+Efforts to make mappings more tractable, i.e., easier to manage and use, fall into four categories: 1) representation standards and languages, 2) broader data-integration models and framework proposals, 3) interoperability strategies and context frameworks, and 4) infrastructure and large mapping corpora. The FAIR Mappings Working Group’s contribution is distinguished less by any single category than by treating the mapping itself as a FAIR, first-class artefact spanning the whole spectrum of mapping use cases. 
+
+Representation standards and languages define what a mapping is and how to serialise it. 
+
+SSSOM  1 defines a format for facilitating the exchange and integration of semantic entity 
+
+mappings with rich metadata and is the foundation we build on; its flat row model, however, 
+
+does not generalise to structural, conditional, or n:m correspondences. The Alignment API 17 
+
+introduces a basic alignment format based on RDF/XML for representing simple one-to-one mappings (i.e., relation and confidence between two entities) and is commonly used in the OAEI 
+
+(Ontology Alignment Evaluation Initiative) community 18 . EDOAL (Expressive and Declarative 
+
+Ontology Alignment Language) 17 , as a language to represent mappings between OWL 
+
+ontologies, is further implemented in the latest Alignment API. However, both the basic RDF/XML-based and EDOAL-based mapping representation focus on the description of the 
+
+mapping itself and carries little FAIR-publishing metadata. X3ML  13  is a collaboratively editable 
+
+schema-mapping language, but is XML-centric and cultural-heritage-oriented. LinkML-Map  12 
+
+contributes declarative, executable schema transformations; JSKOS (JSON for Knowledge Organization Systems), a JSON format with a JSON-LD context, records mappings and mapping sets between knowledge organisation systems, including who created them, and also 
+
+supports complex n:m mappings and compound entities 19 . SKOS and OWL define properties 
+
+that are used to represent mappings. Each covers one representational slice; none by itself offers a model that is simultaneously serialisation-agnostic and FAIR-by-design across both entity and proposition/schema mappings. 
+
+Broader data-integration models and framework proposals overlap most directly with our 
+
+aims. DDI-CDI (Cross-Domain Integration)  20  is a comprehensive, serialisation-agnostic model 
+
+for describing data and their transformation processes across the research lifecycle; it is far broader and heavier than mapping languages mentioned above, and we treat it as 
+
+complementary. While the SEMAF  14  proposed a flexible framework and requirements for 
+
+creating, documenting, and publishing FAIR semantic mappings, it remained a study. The RADx 
+
+5/37 (Rapid Acceleration of Diagnostics) Harmonization Framework  21  and comparable pipelines 
+
+apply mapping templates operationally within a domain, rather than standardising the shareable artefact. 
+
+Interoperability strategies and context frameworks approach the problem from the opposite 
+
+direction.  The Cross-Domain Interoperability Framework  (CDIF) and the EOSC Interoperability 
+
+Framework  22  advocate converging on domain-agnostic standards to reduce the number of 
+
+mappings required; this is orthogonal and compatible: where convergence is impossible, mappings remain, and must be made FAIR. 
+
+Infrastructure and large mapping corpora supply the service layer and the evidence of need. 
+
+The Metadata Schema and Crosswalk Registry (MSCR, FAIRCORE4EOSC)  16  and the  Data 
+
+Ecosystem Schema Mapping  (DESM) crosswalk tool provide registry and authoring services; 
+
+OntoPortal  deployments such as  BioPortal , EarthPortal , and  AgroPortal  host large alignment 
+
+corpora; OxO2 23  indexes and makes SSSOM mappings sets discoverable; mapping and 
+
+production resources, such as the  Unified Medical Language System  (UMLS), the 
+
+Observational Health Data Sciences and Informatics  (OHDSI)  Observational Medical Outcomes 
+
+Partnership  (OMOP) common data model and  standardised vocabularies , and Monarch/Mondo 
+
+> 7
+
+, demonstrate mappings at scale but as domain-specific outputs rather than as generically 
+
+FAIR, documented specifications. Libraries also have a history of creating and maintaining large 
+
+mapping corpora as concordances between vocabularies, for example via the  coli-conc service 
+
+platform , with the Cocoda mapping tool and a mapping API, maintained by the Verbundzentrale 
+
+des GBV (VZG), the head office of the German Common Library Network (GBV) 24 . Related 
+
+community efforts (e.g. the 'Ontology Harmonization and Mapping' Working Group of the NFDI) are actively converging on shared terminology, a convergence this model aims to serve. 
+
+# 2 The current mapping landscape: a collection of case studies 
+
+To ground our work in practice, the Working Group solicited case studies of mapping efforts from its members and from the wider research-data community. Contributors described their mappings using a structured template that captured the domain, purpose, intended users, source and target resources, tools, relation types, and representative examples. These submissions were filed as GitHub issues and, following a light review, published on the Working Group's website as a living, openly browsable collection (see Data Availability). The template deliberately imposed a common vocabulary on heterogeneous submissions, which itself became a source of insight as contributors had difficulty classifying their own work. 
+
+The collection currently contains 28 case studies spanning multiple disciplines. It makes no claim to statistical representativeness (contributions were self-selected and skewed toward communities already invested in semantic infrastructure), but it is, to our knowledge, the broadest openly documented cross-domain survey of mapping practices to date, and it is wide enough to expose recurring structural patterns that no single domain would reveal on its own. For a breakdown of all the current case studies, see Table 1. The submissions fall into two broad families. Mappings between identifiers (ontology classes or vocabulary entries) account for the majority of the collection (16 of the 28). They span biomedicine, environmental and earth 
+
+6/37 sciences, agriculture and food, archaeology, circular economy and materials science, general scientific domain, and social sciences. These are mainly created for semantic interoperability purposes. The other family of mappings deals with data transformation. These mappings between data schemas account for the remaining twelve, and cover cross-domain metadata interoperability, data-integration platforms, and schema-transformation tooling. 
+
+Within the semantic interoperability family, we distinguish two main types of cases: 1) harmonising general concepts, i.e., ontology classes and properties, and 2) reconciling specific literals or individual records. The Mondo case exemplifies the first type, aligning disease concepts across OMIM (Online Mendelian Inheritance in Man), Orphanet, and ICD-10 (International Classification of Diseases, 10th Revision) to create a unified disease terminology. The WOD–NVS case illustrates the second, with specific ship names from the World Ocean Database (WOD) manually linked to the corresponding ICES platform codes on the Natural Environment Research Council (NERC) Vocabulary Server (NVS). Cases in the data transformation family include declarative approaches, such as subschema generation in the LinkML-Map (subsetting) case and XSLT-based metadata transformations in the Fresh Catalog case, as well as an imperative, Python-based implementation in the Lunaris case study. 
+
+Cutting across both families is a third set of cases with mapping implementations that solve a real problem but use existing models for representing mappings contrary to their intended use. The DataCite → Schema.org case defines the purpose of its mapping as translating DataCite metadata into Schema.org in a standard way and using SSSOM to express its mappings. SSSOM is designed for simple semantic entity mappings and, although using it to express complex structural transformations is possible, doing so produces SSSOM files with content that 
+
+goes beyond the format’s original semantics. For example, some subject_id values are  XML 
+
+Path Language  expressions (datacite:Contributor/datacite:contributorType) and comments 
+
+include conditional expressions or processing instructions ('"https://datacite-metadata-schema.readthedocs.io/en/4.6/appendices/appendix-1/contributorTy pe/#" + {contributorType} with all lowercase'). Such mismatches between available mapping solutions and actual mapping needs are precisely what the framework presented in this paper aims to address.               
+
+> ID Case Study Mapping Type Tags
+> ariadne ARIADNE European Archaeology Infrastructure Project Case Study
+> Entity Mapping Discovery
+> bfoprov BFO-PROV Case Study Entity Mapping Semantic interoperability, Discovery, Data integration
+> biomappings Biomappings Case Study Entity Mapping Data integration, Semantic interoperability
+> bodc BODC Case Study Entity Mapping FAIR, Data Integration, Semantic interoperability
+
+7/37 ceon  CEON Case Study  Entity Mapping  FAIR, Data Integration, Semantic interoperability 
+
+comp-loinc  Ontology Mappings COMP-LOINC Case Study  Entity Mapping  Data integration 
+
+datacite-schema org 
+
+DataCite to Schema.org Case Study  Proposition Mapping  Discovery, Integration, Transformation 
+
+dcat-ap-datacite  DCAT-AP to DataCite Case Study  Proposition Mapping  Semantic interoperability, Integration, Analysis, Discovery, Transformation 
+
+dcat-ap-schemao rg 
+
+DCAT-AP to Schema.org Case Study  Proposition Mapping  Semantic interoperability, Integration, Discovery, Transformation 
+
+dlite-transform  DLITE Transformation Case Study  Proposition Mapping  Semantic interoperability 
+
+dlite  DLITE Mapping Case Study  Entity Mapping  Semantic interoperability 
+
+food  Food Case Study  Entity Mapping  Semantic interoperability 
+
+fresh  Fresh Catalog Case Study  Proposition Mapping  Discovery 
+
+i-adopt  I-ADOPT Case Study  Proposition Mapping  Variable Mapping, Data Integration 
+
+icos  ICOS Case Study  Entity Mapping  FAIR, Data Integration 
+
+inrae  INRAE Case Study  Entity Mapping  FAIR, Semantic interoperability 
+
+lgbtq  LGBTQ+ Case Study  Entity Mapping  Semantic interoperability 
+
+linkml-map-norm alization 
+
+Schema normalization with LinkML-Map Case Study 
+
+Proposition Mapping  Data integration 
+
+linkml-map-subs et 
+
+Schema subsetting with LinkML-Map Case Study 
+
+Proposition Mapping  Data integration 
+
+linkml-map  Schema element mapping with LinkML-Map Case Study 
+
+Proposition Mapping  Data integration 
+
+8/37 lunaris  Lunaris Case Study  Proposition Mapping  FAIR, Data Integration                   
+
+> mondo Mondo Case Study Entity Mapping Ontology Mapping, Data Integration
+> nii NII Case Study Proposition Mapping Semantic interoperability
+> ontogpt-ie Information Extraction from Biomedical Literature Case Study
+> Entity Mapping Data integration
+> plugin-rosetta PLUGIN-Rosetta Case Study Proposition Mapping Data integration, Healthcare
+> uberon Uberon Case Study Entity Mapping Ontology mapping, Data Integration
+> wheatontology Wheat Trait and Phenotype Ontology and the Wheat Ontology Case Study
+> Entity Mapping Discovery
+> wod-ices World Ocean Database (WOD) terms (unpublished) mappings to NVS Case Study
+> Entity Mapping Semantic interoperability
+
+Table 1: List of case studies collected as part of the FAIR Mappings Working Group. The collected 28 community case studies cover a wide range of domains, resource types, and mapping approaches. The table lists only the essential characteristics of each; full descriptions, examples, and figures are available online at 
+
+https://mapping-commons.github.io/rda-fair-mappings/ .
+
+The case studies revealed four recurring patterns. 
+
+(P1) The terminology used to describe the practices and artefacts related to mapping is ambiguous. Contributors used "mapping" to mean entity correspondences, structural crosswalks, transformation scripts, and the act of running them, often within a single submission. This ambiguity blocked even the basic task of classifying the collection; the effort to resolve it yielded the “conceptual model” of Section 3. 
+
+(P2) Documentation is costly, and human judgement remains the arbiter. Automated and semi-automated matching is common as a first pass. Lexical matching, semantic similarity models, and ontology matching tools were all used to develop mappings in one or more cases, and the use of large language models (LLMs) is emerging as a technique planned for use in other cases. However, in most cases human curators review automatically generated correspondences and decide which are accepted, and several studies are curated entirely by hand. Each well-documented case therefore represented a substantial expert investment, which helps to explain why so many real mappings remain undocumented. Section 4 proposes ways 
+
+9/37 to lower the per-mapping documentation cost and makes the investment repay through reuse and citation. 
+
+(P3) The complexity of mappings varies considerably, and complex mappings are underserved by the existing ecosystem. Simple, one-to-one entity mappings are well served by existing standards; SSSOM and SKOS were by far the most common formats, and SSSOM's support for custom predicates already covers cases such as Uberon's cross-species mappings (semapv:crossSpeciesExactMatch). But the demanding cases exceed flat predicate triples: the Basic Formal Ontology; Provenance Ontology (BFO-PROV) case requires OWL axiomatisations 
+
+> 25
+
+, the InteroperAble Descriptions of Observable Property Terminologies (I-ADOPT)  26  case 
+
+requires decomposing composite variables into atomic components, and its generic design 
+
+patterns 27  must be mapped to simpler community patterns to align variable representations, and 
+
+the wheat ontology case needs conditional mappings not expressible in current formats. Some contributors resorted to ad-hoc format extensions. 
+
+(P4) Mappings are rarely shared, and so they are rebuilt. Most mappings in the collection were created for one project and live inside the system that uses them: in transformation scripts, in API behaviour (as in the DataCite → Schema.org case), or in unpublished spreadsheets (as in the WOD–NVS case). Because they cannot be found, the same correspondences are likely to be recreated independently. Where sharing does work, it rests on quite different technology: alignment to a shared reference vocabulary (ARIADNE and the Getty AAT); open review on GitHub with SSSOM metadata (Mondo, Biomappings); or, outside our collection, the coli-conc infrastructure for library classifications. coli-conc has collected over a million mappings since 2014 using its own JSON-based format (JSKOS), API and editor (Cocoda), without GitHub or SSSOM. What these have in common is not a tool but a set of properties: a persistent, public place where mappings live; a record of who created or confirmed each one; and a way for others to review and correct them. Sections 3–5 aim to make these properties routine, independent of any particular format or platform. 
+
+# 3 A conceptual framework for (FAIR) mappings 
+
+The process of collecting case studies and discussing the study's inclusion criteria (Section 2) revealed that the word "mapping" is used to refer to a wide variety of related concepts. It can denote an artefact that is used to represent the mappings (such as a SSSOM document), a set of term correspondences (independent of a particular format), a data transformation script 
+
+(converting e.g. DataCite to  Schema.org  compatible metadata  28 ), the act of executing a 
+
+transformation, or the broader activity of creating and maintaining correspondences. This overloading is one of the most persistent barriers to progress in the mapping community: it hinders communication between communities, creates confusion in tooling, and complicates standards adoption. 
+
+The conceptual framework presented here answers the terminological requirement surfaced in Section 2. It aims to clearly untangle these related concepts and to provide a unique term for each, constituting a unified model for all the activities and entities involved in "mapping." The framework provides a shared vocabulary for discussing mappings across domains and use 
+
+10/37 cases. It is deliberately minimal: it names the entities and the relations between them, and defers the detailed metadata that describes them to the schema in Section 4. 
+
+The framework is built around the idea of a semantic model. A semantic model is a symbolic representation of properties of a referent system that are relevant for a purpose. As a symbolic representation, a semantic model is a semantic artefact, such as a vocabulary, database, ontology, or schema, that specifies identifiers for entities belonging to the referent system, together with an intrinsically coherent (though not always explicit) understanding of which 
+
+real-world entities those identifiers denote. For example, the  Dublin Core Metadata Initiative 
+
+Metadata Terms  defines the property dcterms:title for the name given to a resource, and the 
+
+Uberon anatomy ontology defines UBERON:0000955 for "brain". The notion is closely related to that of an "identifier space", but emphasises the representation of shared meaning and relationships between the entities rather than only representing their existence. Because each semantic model defines its own representation of a referent system, two semantic models will typically model the same real-world entity differently. Mapping is, at its heart, the activity of making the relationships between semantic models explicit to support their semantic interoperability. 
+
+Just as a single term and a sentence composed of several terms are different units of meaning, semantic models can be distinguished by the type of meaning they represent. A semantic entity model defines entities that each carry meaning on their own, like the terms of a dictionary: a specific concept, a single term, a type of physical object, or a past event, each represented without regard to its relationships to other entities. The meaning of each entity is conveyed through the definition of its corresponding concept. Entity mappings support 
+
+terminological interoperability  29 .
+
+A semantic proposition model , comparable to a sentence, represents compositions of entities and the relationships between them, such as of complex physical systems, propositions, mereological compounds, or networks. Within such a model, each component entity occupies a specific slot that takes a particular semantic role or function, which some models make explicit as slot constraints. Meaning is then conveyed through the definitions of the concepts of all of its entities together with the semantic role or function of each slot within the model. Proposition 
+
+mappings support propositional interoperability  29 .
+
+# 3.1 The core elements of the framework 
+
+The many things people refer to as "mapping" are, in fact, three different kinds of things: (i) a 
+
+mapping specification is a semantic artefact that specifies correspondences between two semantic models of the same or comparable referent systems; (ii) the mapping activity of creating, documenting, and maintaining such specifications; and (iii) the mapping execution as the process of applying such a specification to transform data conforming to one semantic model into data conforming to another. Naming these three separately, and identifying the one concept that connects them, is what allows a set of ontology-term correspondences, a schema crosswalk, a transformation script, and a one-off data conversion to sit inside the same framework. 
+
+11/37 The hinge concept is the mapping specification . A mapping specification is a semantic artefact that explicitly specifies one or more mapping relationships between entities and their relationships across different semantic models. It is the central concept of the framework, and everything else is defined in relation to it. A mapping specification is a concrete artefact that connects a single source model to a target model using one or more mapping relationships. A specification with no declared source or target model, or with no mapping relationship, is not well-formed. Our case study collection contains a variety of different representations of mapping specifications including simple spreadsheets, Python scripts and XSLT stylesheets covering both semantic entity and proposition models. 
+
+A mapping relationship is the structurally atomic unit of a mapping specification: an information entity asserting that elements of one semantic model correspond to elements of another, under a defined mapping predicate or transformation rule. The simplest mapping relationship is an unqualified correspondence such as <A, B>, indicating that A “is mapped to” B. More expressive relationships add a predicate that describes how the two correspond, a negation indicator, or a transformation rule defining how source values are converted to target values (concatenation, splitting, unit conversion, conditional logic), together with any constraints that must hold for the correspondence to apply. 
+
+Two basic categories of mapping relationships can be distinguished based on the types of source and target semantic models they relate: entity relationships and position relationships. An entity relationship maps an entity of one semantic entity model to an entity of another, i.e., a type/class to a type/class or an individual/instance to an individual/instance (for example skos:exactMatch between two ontology terms, or owl:sameAs between two identifiers for the same individual). This corresponds to the mapping of individual terms to achieve terminological interoperability. 
+
+Entity relationships can also be involved in the mapping of semantic proposition models, by mapping slot-constraints or specific concepts across the models, but they alone are not sufficient. Mapping proposition models additionally requires position relationships. A position relationship maps a slot of a source proposition model to the corresponding slot of the target model, for example a node across two graphs, a column across two tables, or a field across two records or input forms. Each position is defined by its role relative to the other positions in its model rather than by an identity of its own. A mapping specification between proposition models therefore contains more than one position relationship and may also include entity relationships (e.g., for mapping slot constraints across proposition models). Together, they achieve propositional interoperability. 
+
+In the context of mapping relationships, atomic here means structurally indivisible, which is not the same as independent. Entity relationships are independent: a set of them is a conjunction of self-standing correspondences, each carrying its full meaning alone, which is why they serialise as flat, order-independent rows, as in SSSOM. Position relationships are not independent. Because a position is defined by its role among the other positions in its model, the position relationships within a mapping specification are mutually constrained. They interlock further wherever a source or target element appears in more than one of them, as when several source 
+
+12/37 fields map into one target field. This interdependence is structural and cannot be flattened into independent rows, which is why mappings between proposition models require structure-aware serialisations rather than flat tables. More complex correspondences, including the merging, splitting, or restructuring of fields typical of proposition mappings, are therefore not larger atoms but compositions of several mapping relationships together with the entity relationships their slot-constraints require. A mapping specification has as parts one or more mapping relationships, and its complexity is a matter of how its relationships are composed, not of the arity of any single one. 
+
+A mapping execution is the process of applying a mapping specification to actual data. It takes a mapping specification and source data conforming to the source model as inputs and produces target data conforming to the target model as output. The source and target models, like datasets themselves, are semantic artefacts that can be catalogued and versioned. 
+
+This three-way separation of mapping specification, mapping activity, and mapping execution is what unifies the case studies of Section 2. A published set of ontology-term correspondences and a schema crosswalk with executable transformation logic are not different kinds of things. Both are mapping specifications, differing only in the type of their mapping relationships and in how widely they are meant to generalise. "Running a mapping" is not a specification at all but an execution, and "doing the mapping work" is neither, but an activity in the mapping life cycle. Once the word is split this way, the ambiguity that was a cause of confusion in the case-study discussion goes away. For a graphical representation of this conceptual model see Figure 1. 
+
+A mapping specification is both a dcat:Dataset, so it can be published, versioned, catalogued, and cited, and a prov:Entity so it can be tracked through provenance. These two features make the mapping specification a well-behaved unit of the wider FAIR ecosystem. Because mapping 
+
+executions are correspondingly prov:Activity instances, the model integrates directly with  W3C 
+
+PROV  and answers a question that arises whenever a user examines a transformed record: 
+
+which specification, applied to which source dataset, produced it? The model establishes a provenance chain: target data → prov:wasGeneratedBy → mapping execution → prov:used → mapping specification. Tracing the provenance of the target data and examining the mapping specification therefore provides sufficient traceability for most use cases, without requiring provenance pointers for every individual mapping relationship. A mapping specification and its metadata are enough to identify all required artefacts at the dataset level. Provenance across the life cycle is documented using the Semantic Mapping Vocabulary (SEMAPV), which 
+
+provides controlled terms for mapping justifications and methods  30 .
+
+13/37 Figure 1: The FAIR Mappings conceptual model. The model separates the mapping specification, the artefact that records correspondences between a source and a target semantic model, from the mapping execution that applies it to data. A mapping specification (centre, yellow) is both a prov:Entity and a dcat:Dataset, so it can be tracked through provenance and published, versioned and cited. It has as parts one or more mapping relationships; complex mappings, such as those that need transformation logic, arise from how these relationships are composed rather than from any single relationship. Four types of mapping specification (blue) specialise it. Entity mappings are composed of independent entity relationships and divided into entity-type mappings, between classes or terms, and entity-instance mappings, between individuals. Proposition mappings are composed of interdependent position relationships, together with the entity relationships their slots require. They divide into proposition-type mappings, between schemas, and proposition-instance mappings, between particular datasets. Example serialisation formats for each type, drawn from the case studies, are shown on the left (grey). A mapping execution (right, green; prov:Activity) uses a mapping specification and a source instance and generates a target instance (purple; dcat:Dataset). Solid arrows denote composition and data flow (has part, has input, generated); dashed arrows denote specialisation (is-a) and serialisation (serialised-as). 
+
+# 3.2 Types of mapping specifications 
+
+The framework distinguishes four types of mapping specifications that share the structure defined in Section 3.1: each declares a source and a target semantic model and specifies one or more mapping relationships between them. These types give the terms entity mapping and proposition mapping additional descriptive rigour. They differ in the nature of semantic models being related and the structure of the relationships this requires, from correspondences between individual terms of two vocabularies or between two particular individuals, to correspondences between the structural elements of two schemas or between two particular datasets. The two 
+
+14/37 categories and their subtypes also track how widely a specification is meant to generalise and, at the instance level, whether the correspondence is authored directly or obtained by applying a type-level mapping specification (see Figure 1). The categories are described in detail in the following paragraphs. A running example related to the WOD–NVS case study is used to give concrete examples of each type of mapping specification. In the running example, an aggregator brings World Ocean Database (WOD) temperature casts into SeaDataNet’s format and identifies casts already held there. The original WOD–NVS case study only includes an entity-instance mapping specification, so the running example extends it with suitable mapping snippets. 
+
+Entity mapping specifications relate identified entities across two semantic entity models, and are composed of entity relationships. They divide by the generality of the entities related. 
+
+Entity-type mapping specifications relate classes or general terms, one concept in a source vocabulary to a concept in a target vocabulary, and account for the majority of published mappings today. Because entity relationships are independent (Section 3.1), entity-type mapping specifications serialise naturally as flat, order-independent sets. SSSOM is the most common serialisation, providing a tabular format with rich metadata. An entity mapping specification serialised in SSSOM is called a mapping set. Simple one-to-one or many-to-one correspondences expressible with predicates such as skos:exactMatch or skos:broadMatch are well served by this form. The Mondo disease ontology maintains tens of thousands of such relationships across OMIM, Orphanet, Human Disease Ontology , National Cancer Institute 
+
+Thesaurus, and ICD-10 7; the British Oceanographic Data Centre maintains mapping 
+
+relationships between oceanographic vocabularies; and French National Research Institute for Agriculture, Food and Environment (INRAE) maintains mapping relationships between agricultural thesauri, all representable in SSSOM. See Table 2 for an example. 
+
+subject_id  subject_label  predicate_id  object_id  object_label  mapping_justification 
+
+wod:unit/degC  degrees Celsius  skos:exactMatch  P06:UPAA  Degrees Celsius  semapv:ManualMapping Curation 
+
+Table 2: Running example of entity-type mapping specification. Mapping specification of WOD’s unit term to the NVS vocabulary term (SSSOM) 
+
+Entity-instance mapping specifications relate individuals/instances rather than classes, two identifiers that denote the same particular thing, typically with a predicate such as owl:sameAs. Record linkage between individually identified entities is a common entity-instance mapping task. The WOD–NVS case study falls under the entity-instance mapping category as it links 
+
+specific ship names to International Council for the Exploration of the Sea (ICES)  Platform 
+
+Codes . See Table 3 for an example. 
+
+subject_label  predicate_id  object_id  mapping_justification 
+
+AEGAEO (R/V;call sign SXYY;built 12.1985;ex.AEGAIO 
+
+owl:sameAs  C17:36AE  semapv:ManualMappingCuration 
+
+15/37 10.1994;IMO8412429) 
+
+Table 3: Running example of entity-instance mapping relating a WOD ship name to the ICES platform code for the same ship (SSSOM). 
+
+Proposition mapping specifications relate propositional structures (i.e., semantic proposition models) rather than isolated entities. They are composed of position relationships, complemented by the entity relationships that their slot constraints require. These may relate entity types or entity instances. For example, a Patient class in one model may correspond to a Person class in another, and a code “F” for sex in one vocabulary to the term female in another. 
+
+Proposition-type mapping specifications relate semantic proposition models at the type level, for example a length-measurement schema in a source database and the corresponding schema in the target database. They are what most communities call schema mappings or crosswalks. They operate at the level of classes, properties, and fields, and frequently require transformation logic beyond simple equivalence: combining multiple source fields into one target field, splitting fields, applying functions or lookups, or performing unit conversions. Such correspondences often exceed the expressiveness of predicate-based triples. Proposition-type mapping specifications are therefore usually serialised using language-specific mapping solutions such as XSLT stylesheets (see the Fresh case study), SPARQL CONSTRUCT queries, or executable scripts written in general-purpose programming languages. They may include entity relationships, for example where a source and target schema populate a semantically equivalent field using different vocabularies. The following two case studies illustrate the category: 
+
+- The DCAT Application Profile (DCAT-AP) to Schema.org case , implemented as SPARQL 
+
+CONSTRUCT queries by the  Joint Research Centre of the European Commission ,
+
+involves translation of  Friend of a Friend  (FOAF)  agents  to Schema.org persons and 
+
+organisations, conditional transformations depending on data types, and numerous structural reorganisations. 
+
+- The DLite transformation case study (Table 1) from materials science demonstrates semantic transformations where data-model properties are mapped to EMMO 
+
+(Elementary Multiperspective Material Ontology) 31  ontological concepts, enabling 
+
+automatic routing of data through transformation chains without the data consumer needing to know the structure of available datasets. 
+
+In the running example, the proposition-type mapping is a crosswalk from the WOD cast format to the SeaDataNet cast format; Figure 2 shows how four of its position relationships are composed by a single transformation rule. 
+
+<!-- Transformation rule: combine four source fields into one ISO 8601 value --> 
+
+<xsl:template name="iso-datetime"> 
+
+<xsl:param name="year"/> 
+
+<xsl:param name="month"/> 
+
+<xsl:param name="day"/> 
+
+<xsl:param name="time"/> 
+
+16/37 <xsl:value-of select="concat(format-number($year, '0000'), '-', 
+
+format-number($month, '00'), '-', 
+
+format-number($day, '00'))"/> 
+
+<xsl:if test="$time != ''"> 
+
+<!-- decimal hours -> minutes, rounded, capped at 23:59 --> 
+
+<xsl:variable name="m"> 
+
+<xsl:choose> 
+
+<xsl:when test="round($time * 60) &gt; 1439">1439</xsl:when> 
+
+<xsl:otherwise><xsl:value-of select="round($time * 60)"/></xsl:otherwise> 
+
+</xsl:choose> 
+
+</xsl:variable> 
+
+<xsl:value-of select="concat('T', format-number(floor($m div 60), '00'), ':', 
+
+format-number($m mod 60, '00'), 'Z')"/> 
+
+</xsl:if> 
+
+</xsl:template> 
+
+Figure 2: Excerpt of an XSLT proposition-type mapping. A single transformation rule composes four position relationships, from the WOD source fields year, month, day and time (in decimal hours), into one ISO 8601 date-time in the SeaDataNet target field. Because these relationships constrain each other, the many-to-one correspondence cannot be expressed as independent, flat SSSOM rows. 
+
+Proposition-instance mapping specifications relate two particular datasets rather than two schemas, asserting how the records of one correspond to the records of another. No submitted case study consisted of published proposition-instance mapping specifications, possibly because such specifications are tied to two particular datasets and are rarely published for reuse. However, the I-ADOPT case requires a specification to map between variables decomposed according to the I-ADOPT ontology but using different variable design patterns. Mappings between variables would constitute proposition-instance mappings, mappings between variable design-patterns would be proposition-type mappings. A simpler case of similar mapping specification is shown in the running example, where some WOD casts already exist in SeaDataNet as separate records; Figure 3 links one such pair. 
+
+source_record: wod:cast/12345678 
+
+target_record: sdn:record/SDN-9876 
+
+predicate: sameObservationEvent 
+
+slots: 
+
+platform: {source: AEGAEO, target: "C17:36AE"} 
+
+datetime: {source: "1994-10-03T06:12Z", target: "1994-10-03T06:10Z"} 
+
+justification: 
+
+based_on: [wod-to-sdn-crosswalk-v1.2, wod-platforms-to-c17] 
+
+Figure 3: Illustrative proposition-instance mapping in a custom format, linking a WOD cast record to the SeaDataNet record of the same observation event. The slots give the position relationships between the two records. The justification cites the type-level mapping specifications the link is based on. 
+
+17/37 Instance-level mapping specifications of either category can arise in two ways. They can be authored directly between pre-existing individuals or datasets. In that case, an entity-instance mapping typically cites the entity-type mapping as justification, while a proposition-instance mapping typically cites the proposition-type mapping and the entity mappings used for its slots. Alternatively, they can be obtained by applying a type-level mapping specification to source data, in which case the instance-level correspondences are a product of that mapping execution (Section 3.1) rather than an independently authored specification. 
+
+The choice of serialisation for any of these types depends on the features of the mapping logic required (e.g. functions and combination of position and entity relationships), the source and target data formats, tooling availability and community adoption, the balance between human readability and machine executability, and requirements for reusability and composability. As a general pattern, and for reasons given in Section 3.1, entity mapping specifications serialise well in flat formats such as SSSOM and compose freely, whereas proposition mapping specifications require structure-aware serialisations and compose less readily as their transformation logic grows. 
+
+# 3.3 Mappings as collaborative community commitments 
+
+Framing the specification as the “hinge” of the framework changes the potential role of a mapping. Rather than an ad hoc, unstandardised, single-use artefact, a mapping specification can serve as a collaborative community commitment: a documented, and often negotiated, agreement about how concepts in one semantic model are to be related to those in another. A well-curated mapping specification makes explicit expert decisions about semantic correspondences that might otherwise exist only implicitly in transformation code. In the draft DataCite–Schema.org mapping specification developed by the ESIP Science-on-Schema.org group, for example, the DataCite contributor type "DataManager" maps to Schema.org maintainer, while contributor types without a Schema.org counterpart, such as "DataCollector", fall back to the generic contributor. Neither choice is semantically correct in any general sense. What matters is that the choice is explicit and documented, and that DataCite can review it before implementing it: it is a commitment about how the two semantic models are to be reconciled. 
+
+The framework also recognises the broader mapping activity that produces such commitments: the process of creating, reviewing, maintaining, or applying mappings, of which a mapping execution is one specific type. The FAIR-IMPACT project developed a practical mapping 
+
+framework consisting of five phases, which the Working Group has adopted and is refining  15 : (i) 
+
+pre-mapping, defining the use case, stakeholders, methodology, and licensing to produce a mapping protocol; (ii) mapping, the practical creation of correspondences through manual, automated, or semi-automated methods; (iii) review, assessing quality and applicability with possible feedback loops; (iv) hosting, depositing accepted mapping files in a repository with metadata and persistent identifiers; and (v) maintenance, ensuring long-term availability and responsiveness to changes in source or target systems. The FAIR-IMPACT framework has been adopted by the British Oceanographic Data Centre and is being tested by the research software 
+
+community for CodeMeta mappings  32 .
+
+18/37 Treating mapping specifications as commitments rather than ad-hoc, single-purpose scripts is the premise that motivates the rest of the paper: a commitment is something that must be identified, documented, attributed, and maintained, which is what the metadata vocabulary of Section 4 makes possible. 
+
+# 4 A metadata schema for mapping specifications 
+
+The mapping framework in Section 3 defines what a mapping is, but does not make a mapping specification findable, citable, or reusable by a third party. Following the FAIR-IMPACT 
+
+recommendations on mapping metadata 15  33 , we developed the FAIR Mappings Schema, a 
+
+deliberately minimal model written in LinkML 12 . LinkML is a metamodelling language that allows 
+
+capturing a schema independent of any target formats (e.g. SQL, JSON Schema or Pydantic data classes). The generators that produce these representations are themselves mappings, one level up: each relates the LinkML metamodel to the metamodel of a target formalism, such as JSON Schema or SQL, and applying one to a schema is a mapping execution in the sense of Section 3. Like many of the transformations in our case studies, they are implemented in code rather than published as mapping specifications. The FAIR Mappings Schema captures the metadata a third party needs to find a mapping specification, judge whether it applies to their sources, and credit and cite the people who made it, without prescribing how the mapping relationships themselves are expressed. The schema is published, versioned, and browsable 
+
+online at  https://mapping-commons.github.io/fair-mappings-schema/ , with a 
+
+machine-interpretable definition under a permanent identifier 
+
+(https://w3id.org/fair-map/schema ). 
+
+The FAIR-IMPACT recommendations span four areas: 1) model and format, 2) metadata of mapping specifications, 3) persistent identifiers (PIDs), and 4) services and APIs. On model and format, they call for representing mapping specifications with explicit links between the mapped entities and with serialisable metadata, building on SSSOM, offering Linked Data serialisations, 
+
+and aligning metadata with FAIR vocabularies such as  Dublin Core  and  DCAT . On metadata of 
+
+mapping specifications, they require author and creator identifiers; a description of the mapping context; publication dates; a licence; identifiers, names, and versions for the source and target semantic models; a mapping justification; and information on the software tools used. They also recommend the inclusion of confidence scores, curation rules, and rationale for the mapping relationships. On persistent identifiers, they require Globally Unique, Persistent and Resolvable Identifiers (GUPRIs) for mapping specifications, their mapping relationships, and versions of both, preferably web-based identifiers that support content negotiation, such as Persistent Uniform Resource Locator (PURL) or w3id, under a published PID policy. On services and APIs, they call for publication through specialised repositories offering search, authentication, tombstone pages for deprecated mappings, and machine-readable OpenAPI descriptions. The 
+
+FAIR Mappings Schema concentrates on the first two areas, while the  Mapping Commons 
+
+registry  (see below) and MSCR begin to address the fourth. 
+
+The third area, persistent identifiers, exposes a scalability problem that directly shaped the design of our schema. A single mapping specification carrying just one mapping relationship 
+
+19/37 already requires at least seven GUPRIs 15 : one each for the mapping specification and its 
+
+metadata record, one each for the mapping relationship and its metadata record, and one each for the source element, the target element and the mapping predicate. The CodeMeta crosswalks (39 crosswalks with an estimated 762 mapping relationships) would need 2,448 GUPRIs before versioning is even considered: two per crosswalk, two per mapping relationship, one per source element, and one for each of the 74 CodeMeta target fields and 10 distinct predicates. Source elements, target elements and predicates can often reuse identifiers from the semantic models they belong to. The specifications, the mapping relationships and their metadata records cannot, and in this example they account for 1,602 identifiers that would have to be newly minted. Because every mapping relationship needs its own resolvable identifier, that number grows with the size of the corpus and multiplies with each new version, which often makes minting identifiers per relationship impractical. This may call for a pragmatic adaptation of the FAIR Principles to the mapping domain. The FAIR Mappings Schema provides FAIR metadata for the mapping specification rather than for each of its mapping relationships, which makes the specification the unit that must be identified. For the CodeMeta crosswalks, this reduces the identifiers to be minted from 1,602 to 78. 
+
+The FAIR Mappings Schema addresses three of the recurring challenges described in Section 2. The first is documentation cost : authoring rich provenance for every individual mapping relationship is expensive and therefore skipped. This motivates the decision to keep the schema small and to focus on fields that contribute most to FAIRness. The second is repeated, unshared work : mappings are rebuilt independently because existing ones cannot be found. This underlies the choice to describe a mapping specification as a citable object with agents, sources, licence, and version, rather than as a bag of mapping relationships, so that a specification can be indexed and discovered independently of the relationships it contains. The third is the simple - complex spectrum : "a mapping" can range from a two-column equivalence table to an executable transformation program. This drives the single most consequential design decision: the schema describes the specification, not the mapping relationships inside it, and is therefore agnostic to the underlying mapping formalism. 
+
+# 4.1 Structure of the FAIR Mappings Schema 
+
+The schema has three main classes (see Figure 4). 
+
+1.  MappingSpecification is the root class. It carries an identifier, name, description, publication_date, license, version, content_url, and a type drawn from a controlled enumeration of mapping formalisms. These mapping formalisms include, for example, 
+
+SSSOM,  RDB to RDF Mapping Language  (R2RML), RDF Mapping Language (RML) 34 ,
+
+SPARQL-Generate 35 , XSLT, and LinkML-Map. 
+
+2.  Agent models provenance. It is an abstract class specialised into Person (with orcid and affiliation), Organization (with ror_id, an identifier from the Research Organization Registry (ROR)), and Software (with version and repository_url). Agents are attached through distinct author, creator, and reviewer roles, so that credit and responsibility are explicit rather than folded into a single free-text field. This distinction is inherited from 
+
+20/37 SSSOM's provenance model, in which authors assert the mapping relationships, creators put them into published form, and reviewers confirm them. 
+
+3.  Source records each of the two systems (the subject and the object source) a specification relates together, through subject_source and object_source. Each Source has an id, a version, a type (ontology, database, vocabulary, schema, api, or other), and pointers to its content and metadata. 
+
+Together, these classes describe a specification from the outside. A record for an ICD-10-CM to Mondo mapping set, for example, names the two systems as its subject_source and object_source, states its license and the agents who authored, created, and reviewed it, and points to the specification itself through content_url; the mapping relationships stay in the native formalism the authors chose. 
+
+21/37 Figure 4: Class diagram of the FAIR Mappings Schema. A MappingSpecification (centre) points to the two systems it relates through subject_source and object_source, each an instance of the Source class (left), and to the agents responsible for it through the author, creator, and reviewer roles (right). Agent is an abstract class specialised into Person, Organization, and Software (bottom), which share its id, name, and type fields and add their own identifiers, such as orcid and ror_id. Individual mapping relationships are not modelled; they are reached through content_url. 
+
+# 4.2 Using the FAIR Mappings Schema 
+
+The FAIR Mappings Schema is intentionally a metadata layer that sits above, not in competition with, the ecosystem of mapping formalisms, and its value lies in how it bridges them. For example, the FAIR Mappings Schema treats a SSSOM mapping set as an entity mapping specification: its set-level metadata largely maps onto the FAIR Mappings Schema, while the individual mapping relationships remain in SSSOM where they belong. Because of this overlap, a separate mapping specification can be used to extract FAIR Mappings metadata from a SSSOM file. 
+
+For proposition mapping specifications we take LinkML-Map  12  as our working example, 
+
+although LinkML-Map is not a standard or formal recommendation endorsed by the FAIR Mappings Working Group. In LinkML-Map, a mapping specification describes how one proposition model is transformed into another. The transformation is executed by an engine that runs the specification. One of the goals of the FAIR Mappings Working Group is to collaborate with communities working on mapping specifications. LinkML-Map is an example where the FAIR Mappings Schema was able to shape a LinkML-Map language rather than merely reference it. Earlier versions of LinkML-Map lacked a provenance layer that could record who authored a transformation, under what licence, or against which source versions. Working with the LinkML maintainers, we contributed that layer upstream: LinkML-Map now carries publication_date, license, version, mapping_method, documentation, and, mirroring our schema almost field-for-field, the full creator/author/reviewer roles and the Agent → Person/Organization/Software hierarchy. This alignment makes the mapping from LinkML-Map to the FAIR Mappings Schema a straightforward set of one-to-one mapping relationships. 
+
+Because these bridges are built as mapping specifications rather than code, they are themselves inspectable artefacts; and, being mappings between metadata models, they can also serve as a gap analysis of how well those standards align. Mapping Commons ships the two mapping specifications not only as executable LinkML-Map transformations but also as 
+
+SSSOM mapping sets (sssom-to-fair 36  and linkmlmap-to-fair 37 ), in which each field of SSSOM or 
+
+LinkML-Map is related to a field of the FAIR Mappings Schema with an explicit SKOS predicate and a curation justification. The predicates themselves constitute the gap analysis. The LinkML-Map-to-FAIR mapping set is almost entirely skos:exactMatch, with 12 fields out of 14 
+
+aligning one-to-one 37 , which quantifies how congruent the two metadata models have become 
+
+after our upstream contribution. The SSSOM-to-FAIR mapping set exposes a real gap in the same way: SSSOM's flat subject_source/object_source map only as skos:narrowMatch onto the structured Source class of the FAIR Mappings Schema. 
+
+22/37 The  Mapping Commons registry  is a prototype registry that operationalises the FAIR Mappings 
+
+Schema. It aggregates mapping metadata from a growing set of independent, domain-specific 
+
+registries, such as the Monarch Mapping Commons  38  and the registries of the Critical Path 
+
+Institute and Biopragmatics, as well as registries of mapping sets for diseases, Medical Subject Headings, and text mining. Using the LinkML-Map transformations described above, the registry converts each incoming SSSOM or LinkML-Map record into the FAIR Mappings Schema and serves the results through a single searchable, browsable interface. 
+
+# 4.3 Embedded mapping relationships 
+
+Not all mappings are published as standalone specifications: mapping relationships are also 
+
+frequently embedded directly in schemas. The Biolink Model  39 , for example, attaches exact, 
+
+narrow, broad, and related mappings to its classes and slots, and these are operationally 
+
+load-bearing. The  NodeNormalization  and  NameResolver  services of the  Renaissance 
+
+Computing Institute  (RENCI) depend on them, so a change, such as a redefinition of an 
+
+equivalence clique, propagates into live infrastructure. The same pattern appears wherever a data contract governs an exchange, that is, wherever provider and consumer agree in advance on the structure and meaning of the data that will pass between them. 
+
+Embedding the mapping relationships in a semantic artefact is worth distinguishing from both alternatives considered so far. It is not the invisible transformation buried in an API (see Section 2), because the mapping relationships are declared rather than executed and can be read without running anything. Nor is it a separate mapping specification, because it is not published, identified, or retrieved independently of the thing it describes. It instead inherits the identifier, version, and provenance of its carrier (the semantic artefact), which speaks directly to the identifier-scaling problem raised earlier in this section: no new GUPRI need be minted, because the carrier is already identified. The corresponding cost is that such mappings are invisible to registries unless the carrier itself is indexed. 
+
+Embedded and standalone mappings compose rather than compete. Where embedded mappings meet the Section 3 definition of a mapping relationship, they can be extracted into a standalone specification and registered; conversely, a published specification can be compiled 
+
+into the artefact the data travel with. Object-Oriented Linked Data (OO-LD)  40  is one realisation: 
+
+a single document is at once a JSON Schema and a referenceable JSON-LD context, and carries SSSOM rows alongside each term, so a mapping set can be lifted out of the schema or a curated set folded back in. 
+
+# 5 Discussion 
+
+Because independently developed resources describe the same entities using different vocabularies, integrating them without reliable mappings leaves identical concepts split across multiple identifiers. This fragmentation propagates into downstream applications, breaking connections in assembled knowledge graphs and degrading the quality of analyses and the machine learning models built upon them. The preceding sections argued that the remedy is not 
+
+23/37 merely more mappings but a change in status : the mapping specification, reframed as a collaborative community (or organisational) commitment (Section 3.3), becomes a findable, citable, reusable artefact rather than behaviour buried in a script or an API. In this discussion we take that reframing as settled and ask what follows from it; why such commitments matter more, not less, as data integration is increasingly automated; what the case studies and a community survey tell us about why they are so rarely produced today; how openness, governance, and credit might change the calculus; and which questions we cannot yet answer. 
+
+# 5.1 Why we need computable, provenanced mappings in the age of AI more than ever 
+
+It is tempting to assume that increasingly capable AI removes the need for explicit mappings: if a language model can translate a DataCite record into Schema.org on the fly, or guess that an OMIM term corresponds to a Mondo class, why curate and publish the correspondence at all? The case-study collection and the conceptual model suggest the opposite (automation raises the value of shared mappings) for several reasons. 
+
+A mapping is a commitment, not a fact to be inferred. Mapping DataCite's "DataManager" to Schema.org maintainer (Section 3.3) is a choice that a community makes and reviews; no model can recover it from first principles. Much of real-world integration depends on these judgement calls, where more than one answer is defensible and curating an explicit mapping specification allows a community to agree on one. An AI can propose a correspondence; it cannot commit a community to it. 
+
+Shared mappings are what give consistent interpretation across silos . If every system and, increasingly, every autonomous agent re-derives correspondences on demand, the same two terms may be related one way here and another way there, silently and irreproducibly. A published mapping specification is a declared, inspectable interpretation that every consumer resolves to identically; it need not be the only defensible interpretation, but it makes integration deterministic and auditable. This matters most when AI is in the loop: without a published specification, correspondences are generated again and again without review. 
+
+Mappings are the place where machine-proposed correspondences become accountable. The DataCite case study is instructive: the Schema.org metadata served by DataCite's API 
+
+contained incorrect contributor-type mappings and did not validate against Schema.org 28 . The 
+
+transformation lived in conversion code, not in a mapping specification that domain experts could review, so the effort to fix it starts by writing the mapping down as an SSSOM file for DataCite to review. Generative AI makes this failure mode worse, not better, if its judgements live only inside model weights or opaque pipelines. A FAIR mapping specification with mapping_justification distinguishing a human-reviewed match from an LLM guess, and with attributed authorship, is the ledger in which automated proposals can be reviewed, versioned, credited, and, when wrong, fixed. 
+
+Mapping specifications are themselves knowledge artefacts with a use beyond data transformation : they constitute documentation of how two information systems relate. Published, 
+
+24/37 well-documented mappings serve as learning materials. The Working Group's harmonised case-study collection already lets newcomers study how others approached similar integration problems across domains. Looking forward, they will also serve as training data for AI systems specialised in mapping tasks, or as retrieval-augmented-generation resources that ground models in authoritative correspondences rather than inviting them to hallucinate. Better-documented mappings make better tools, and better tools make documentation cheaper. Curated mappings are not being made redundant by AI; they are becoming the basis on which trustworthy automated integration can run. 
+
+# 5.2 The role of AI and automation in producing mappings 
+
+If AI does not remove the need for mappings, it does change how they are made. Automated matching is widely used across the case studies, and different automation techniques involve different trade-offs. Lexical matching, e.g. comparing labels and synonyms, as in Mondo's use of 
+
+the Ontology Access Kit (OAK) lexmatch  41 , is cheap and high-recall, but blind to meaning: 
+
+string similarity is not semantic equivalence. Structural and graph-based matchers (AgreementMakerLight, LogMap, as used in Circular Economy Ontology Network (CEON)) instead exploit the hierarchy and logical structure of the ontologies being aligned, catching correspondences that share little lexically; embedding- and semantic-similarity methods 
+
+(COMP-LOINC ) sit between the two. LLM-based entity grounding, exemplified by the OntoGPT 
+
+case study, represents an emerging frontier in automated mapping from natural language to controlled vocabularies. Across this spectrum the pattern from Section 2 (P2) holds: automation generates candidates, but in most cases human curators remain the arbiters of which candidates are accepted. 
+
+Biomappings makes this human-in-the-loop pattern concrete and reusable: candidate mappings predicted by lexical, embedding-based, and structural methods are reviewed and either 
+
+confirmed or rejected by curators, with every decision and its author recorded  42 . Recording the 
+
+rejected candidates is as valuable as recording the accepted ones, and the per-decision provenance is what later enables credit and confidence assessment (Section 5.4). The practice of using LLMs to assist with proposition/schema mappings, as opposed to entity mappings, is still underexplored, but it is promising given the demonstrated success of automated ontology-alignment tools. 
+
+Automation also has a role in the documentation of mapping specifications, and this is where its leverage on adoption may be greatest. Capturing the provenance of mapping relationships with finer granularity leads to stronger reproducibility; ideally, mapping tools would automatically generate fine-grained provenance as a by-product of the matching and curation process. This would substantially reduce the overhead of creating provenance records while ensuring that the provenance is detailed enough to support reproducibility. AI-assisted documentation could shift the cost-benefit calculus further still. 
+
+25/37 5.3 The cost of documentation, and why it is worth it 
+
+Documenting mappings well is expensive. Each case study in the Working Group's knowledge base required domain experts to articulate purpose, scope, tools, relation types, and examples. For large-scale mappings like Mondo's disease-ontology alignments, the complete set of mapping relationships spans thousands of rows whose metadata represent months of expert curation and review. "Just document it" is therefore insufficient as a strategy without tooling, templates, and community infrastructure that make the investment worthwhile through reuse and citation. 
+
+A survey conducted by FAIR-IMPACT (n = 18) provides empirical evidence of the current state 
+
+of practice  15 . Spreadsheets remain the most widely used tool for creating mappings (11 of 18 
+
+respondents). Of the 16 respondents who answered this question, most record basic metadata such as the date of creation (12) and the creator's name (11), but fewer record the mapping method (10) or the licence (9). Half rely on institutional servers rather than standardised repositories, and most lack documented governance procedures. The primary barrier to FAIR adoption is the upfront cost of documentation; resources are often scarce when the mapping is perceived as a means to an end rather than a valuable output in its own right. The cost-benefit calculus shifts when mappings are reused by others, maintained over time, or subjected to audit; the schema of Section 4, by describing the specification rather than each individual statement, is a deliberate attempt to concentrate that cost where it buys the most FAIRness. 
+
+This raises a strategic question the RDA FAIR Mappings Working Group has confronted directly: should effort be directed toward the complex cases that push the boundaries of current formalisms, or toward the routine cases that most practitioners encounter daily? Both are needed, but making the common cases trivially easy delivers the most immediate benefit, while investing in frameworks for the hard cases is essential for long-term credibility. 
+
+# 5.4 Openness, governance, and credit 
+
+The full potential of FAIR mappings is realised only when they are openly available and 
+
+maintained through transparent, community-driven governance  43 . The fact that FAIR is explicitly 
+
+uncommitted about openness  44  does not change the fact that mapping specifications, much like 
+
+ontologies, should be shared in the open: open mapping registries for discovery, and open repositories with issue tracking and quality control for life-cycle management. The SSSOM community, for example, developed the concept of a mapping commons: a home for publicly maintained mappings specification metadata with git- and GitHub-based curation workflows 
+
+similar to those used by the OBO Foundry 45  and other communities (e.g. NFDI). A commons 
+
+does not have to be built on git: coli-conc provides the same properties through its own API and the Cocoda editor (Section 2). 
+
+The Working Group's own experience of building such a commons offers practical lessons. Structured templates lower the barrier to contribution; diverse communities bring fundamentally different perspectives on what constitutes "a mapping" (the terminological problem of Section 3 
+
+26/37 in microcosm); lightweight governance, including proposals, discussion periods, majority votes, balances inclusiveness with progress; and persistent infrastructure, such as documentation websites, GitHub repositories, knowledge bases, is what makes the effort sustainable rather than a one-off. 
+
+Openness also makes credit tractable, and credit sustains curation. If mappings are to be first-class research outputs, the people who make them need recognition at two scales. At the level of the specification, mapping sets should be citable, with clear guidance in the metadata on how a set should be cited, and recommendations on publishing via DOIs and accompanying publications, so that the months of expert work behind a Mondo or an INRAE alignment can be pointed to and counted. At the level of the individual correspondence, the challenge is micro-attribution: who curated this one row, and when? coli-conc and SSSOM, for example, record who created and who confirmed each mapping. The per-decision provenance recorded by workflows like Biomappings is the raw material, and services designed for biocuration credit 
+
+can consume it. Connecting Biomappings to APICURON 46  turns individual curation events into 
+
+attributed, ORCID-linked credit. More generally, attribution enables more sophisticated confidence assessment, as demonstrated by the Semantic Mapping Reasoner and Assembler 
+
+(SeMRA) mapping assembly system  47 . Knowing who curated a mapping, and when, allows a 
+
+prior on its correctness; a curator's early decisions, for example, could be weighted lower than their later ones. 
+
+# 5.5 Open questions 
+
+Several challenges remain, and we state them plainly rather than resolve them. At what granularity should provenance be recorded, and can automatically generated, fine-grained provenance (Section 5.2) make a finer granularity affordable without mandating it? Who is responsible for updating a mapping when source or target systems change? Can mappings be translated between serialisation formats without loss? How should the tension between expressiveness and simplicity be resolved? And how can strict FAIR compliance be balanced against the explosion of persistent identifiers that a naive application of the principles demands (Section 4)? One speculative avenue is worth recording: if source data and metadata are preserved together in the same location, it may be feasible to generate identifiers alongside cloned metadata on demand, so that only cited items would need to carry minted identifiers and cloned metadata, trading a combinatorial up-front cost for lazy, use-driven identification. A further open question concerns context and conditional applicability: SSSOM's current model largely assumes a mapping is universally true, yet several case studies (the wheat ontology, I-ADOPT) need correspondences that hold only under stated conditions. 
+
+A distinct set of open questions concerns the licensing and copyright protections of mappings . Notably: (i) Are individual mappings within a mapping specification copyrightable, or only the entire mapping specification? (ii) If individual mappings are copyrightable, can an individual mapping be licenced under different terms than the mapping specification it belongs to? (iii) Do the licensing terms of a mapping specification (and the terms of its individual mappings, if applicable) automatically apply to the result of the mapping execution? (iv) If 
+
+27/37 sources are under different licensing terms or copyrights than the mappings between them, does the creation of mappings between them violate those sources’ terms? Such questions are difficult, if not impossible, to address in a general manner, because their answers will likely depend on the jurisdiction(s) concerned. Ultimately, it is the responsibility of the producer(s) of a mapping specification to provide accurate licensing information, and it is the responsibility of the user(s) of the same specification to ensure they are using it in agreement with its licensing terms. One thing, however, should be uncontroversial and constant: without explicit licensing information, a mapping specification should be assumed to be "all rights reserved", and therefore not freely reusable and redistributable (legally, not technically). Consequently, mapping producers should be encouraged to always provide explicit licensing information for both the mappings and the sources; the SSSOM specification partly supports this by making the license a mandatory metadata attribute of the mapping set. The (Re)usable Data Project can be 
+
+utilised to assess individual sources  48 .
+
+# 5.6 Limitations 
+
+FAIR does not imply content quality. In much the same way as a dataset can be made to check all the FAIR checkboxes and still be useless ("garbage in, garbage out"), making mappings FAIR does not by itself mean that the mappings themselves become better. However, encouraging data stewards to actually curate key properties such as the mapping predicate (predicate_id in SSSOM) or justification (mapping_justification in SSSOM) forces them to think about and commit to what their mappings actually mean, which will in turn influence quality for the better. Further, broader awareness of mapping specifications as independently useful and shareable research outputs will encourage their developers to take the time to perform documentation and quality-assurance tasks. Similarly, a great mapping is not useful if the data models and datasets being mapped are themselves erroneous; so even a high-quality FAIR mapping can only ever be as useful as the datasets it refers to. 
+
+Our evidence base has limits of its own. The case-study collection makes no claim to statistical representativeness: contributions were self-selected and skewed towards communities already invested in semantic infrastructure (Section 2), and the FAIR-IMPACT survey is small (n = 18). The framework, schema, and registry are early-stage: the Mapping Commons registry is a prototype, and LinkML-Map serves throughout as an illustrative worked example rather than an endorsed standard (Section 4). These are, we think, the conditions for a first community consolidation of the problem rather than reasons to defer it. 
+
+# 6 Concluding remarks 
+
+The RDA FAIR Mappings Working Group, building on related initiatives such as FAIR-IMPACT and SSSOM, has made substantial progress towards common guidelines for making mappings FAIR. This paper contributes a diverse, openly browsable collection of 28 case studies (Section 2); a conceptual model that disentangles the many senses of “mapping” (Section 3); and a metadata vocabulary, aligned with the FAIR-IMPACT recommendations, that makes mapping specifications findable, citable, and reusable (Section 4). Together, these provide both the 
+
+28/37 conceptual foundation and the practical tools the community needs to begin treating mappings as first-class research and engineering outputs. 
+
+The central message is simple: mappings deserve the same care, curation, and citation as datasets and publications. They are often not throwaway, single-use technical artefacts but long-lived commitments: they encode expert knowledge, enable data integration, and underpin trust in the data they connect, and they are sustained by the communities and organisations that depend on them. The more data integration is delegated to machines, the more it matters that the correspondences those machines rely on are explicit, attributed, reviewable, and agreed, rather than silently and irreproducibly re-inferred behind an API. Curated mappings are becoming the basis of trustworthy automated integration, and those who curate them deserve credit accordingly. 
+
+Realising this vision is ultimately a community undertaking rather than a technical one. It asks tool builders to make good documentation easy to produce, registries to make mappings discoverable, and producers to publish openly under explicit licences and to credit the curators on whose judgement the mappings rest. Making mapping specifications shared and FAIR is an investment in the sustainability, the reproducibility, and, ultimately, the impact of open science. 
+
+# Data Availability 
+
+This Article shares three non-code outputs. 
+
+The FAIR Mappings Schema is archived on Zenodo 49  and maintained at 
+
+https://github.com/mapping-commons/fair-mappings-schema  under the Apache-2.0 licence. The 
+
+schema is written in LinkML; its source is the file src/fair_mappings_schema/schema/fair_mappings_schema.yaml. Its machine-interpretable 
+
+definition resolves at  https://w3id.org/fair-map/schema , and human-readable documentation for 
+
+every class, slot and enumeration is available at 
+
+https://mapping-commons.github.io/fair-mappings-schema . The same record contains the two 
+
+mapping specifications described in “Using the FAIR Mappings Schema”, which relate SSSOM and LinkML-Map metadata to the schema. They are the files sssom-to-fair.transformation.yaml and linkmlmap-to-fair.transformation.yaml in the folder src/fair_mappings_schema/transformations/. 
+
+The 28 case studies analysed in this Article (Table 1) are archived on Zenodo  50  and maintained 
+
+at  https://github.com/mapping-commons/rda-fair-mappings  under the  CC BY 4.0  licence. Each 
+
+case study is a single Markdown file in the folder docs/case-study/, named case-study-<ID>.md, where <ID> is the identifier listed in Table 1. Images referenced by the case studies are in docs/img/. The structured template used to collect submissions is .github/ISSUE_TEMPLATE/case-study.yml. The collection can also be browsed at 
+
+https://mapping-commons.github.io/rda-fair-mappings .
+
+29/37 The prototype Mapping Commons registry, which aggregates mapping-specification metadata 
+
+converted to the FAIR Mappings Schema, is available at  https://mapping-commons.github.io 
+
+(accessed 11.11.2026). 
+
+# Code Availability 
+
+The fair-mappings command-line tool and Python package, which provide schema validation, metadata parsing and FAIR scoring, are part of the FAIR Mappings Schema repository 
+
+(https://github.com/mapping-commons/fair-mappings-schema ) and its Zenodo record 49 . They 
+
+are released under Apache-2.0 and installable from PyPI as fair-mappings (version 1.0.1 was used for this Article). 
+
+30/37 References 
+
+1.  Matentzoglu, N. et al. A Simple Standard for Sharing Ontological Mappings (SSSOM). 
+
+Database 2022 , (2022). 
+
+2.  DataCite Metadata Working Group. DataCite metadata schema documentation for the 
+
+publication and citation of research data and other research outputs v4.6. Preprint at 
+
+https://doi.org/10.14454/MZV1-5B55 (2024). 
+
+3.  Guha, R. V., Brickley, D. & Macbeth, S. Schema.org. Commun. ACM 59 , 44–51 (2016). 
+
+4.  Wilkinson, M. D. et al. The FAIR Guiding Principles for scientific data management and 
+
+stewardship. Sci. Data 3, 160018 (2016). 
+
+5.  Barker, M. et al. Introducing the FAIR Principles for research software. Sci. Data 9, 622 
+
+(2022). 
+
+6.  McMurry, J. A. et al. Identifiers for the 21st century: How to design, provision, and reuse 
+
+persistent identifiers to maximize utility and impact of life science data. PLoS Biol. 15 ,
+
+e2001414 (2017). 
+
+7.  Vasilevsky, N. A. et al. Mondo: Integrating disease terminology across communities. 
+
+Genetics https://doi.org/10.1093/genetics/iyaf215 (2025) doi:10.1093/genetics/iyaf215. 
+
+8.  Mungall, C. J., Torniai, C., Gkoutos, G. V., Lewis, S. E. & Haendel, M. A. Uberon, an 
+
+integrative multi-species anatomy ontology. Genome Biol. 13 , R5 (2012). 
+
+31/37 9.  Haendel, M. A. et al. Unification of multi-species vertebrate anatomy ontologies for 
+
+comparative biology in Uberon. J. Biomed. Semantics 5, 21 (2014). 
+
+10.  Hendricks, G., Tkaczyk, D., Lin, J. & Feeney, P. Crossref: The sustainable source of 
+
+community-owned scholarly metadata. Quant. Sci. Stud. 1, 414–427 (2020). 
+
+11.  Strecker, D. Metadata conflicts and their impact on DataCite metadata completeness in 
+
+disciplinary research data repositories. arXiv [cs.DL] (2026) doi:10.48550/arXiv.2603.25468. 
+
+12.  Moxon, S. A. T. et al. LinkML: an open data modeling framework. Gigascience 15 ,
+
+giaf152 (2026). 
+
+13.  Marketakis, Y. et al. X3ML mapping framework for information integration in cultural 
+
+heritage and beyond. Int. J. Digit. Libr. 18 , 301–319 (2017). 
+
+14.  Broeder, D. et al. SEMAF: A Proposal for a Flexible Semantic Mapping Framework .
+
+https://doi.org/10.5281/zenodo.4651420 (2021) doi:10.5281/ZENODO.4651420. 
+
+15.  Le Franc, Y. et al. D4.5 - Guidelines and methodology to create, document and share 
+
+mappings and crosswalks. Preprint at https://doi.org/10.5281/ZENODO.15111167 (2025). 
+
+16.  Suominen, T., Kesäniemi, J. & Koivula, H. Making Schemas and Mappings Available and 
+
+FAIR: A metadata and schema crosswalk registry from the FAIRCORE4EOSC project. 
+
+Biodivers. Inf. Sci. Stand. 7, (2023). 
+
+17.  David, J., Euzenat, J., Scharffe, F. & Trojahn dos Santos, C. The Alignment API 4.0. 
+
+Semant. Web 2, 3–10 (2011). 
+
+32/37 18.  Pour, M. A. N. et al. Results of the ontology alignment evaluation initiative 2025. CEUR 
+
+Workshop Proc. 4144 , 105–139 (2025). 
+
+19.  Voß, J. JSKOS data format for Knowledge Organization Systems. 
+
+https://gbv.github.io/jskos/ (2026). 
+
+20.  DDI-CDI Working Group. DDI-CDI and other standards (DDI working paper series, no. 
+
+35). Preprint at https://doi.org/10.5281/ZENODO.11223221 (2025). 
+
+21.  Yu, J. K., Martínez-Romero, M., Horridge, M., Akdogan, M. U. & Musen, M. A. A 
+
+general-purpose data harmonization framework: Supporting reproducible and scalable data 
+
+integration in the RADx Data Hub. arXiv [cs.DB] (2025) doi:10.48550/arXiv.2503.02115. 
+
+22.  EOSC Executive Board. EOSC interoperability framework. Publications Office of the EU 
+
+https://data.europa.eu/doi/10.2777/620649 (2021). 
+
+23.  Harmse, H., Iqbal, H., Parkinson, H. & McLaughlin, J. OxO2 -- A SSSOM mapping 
+
+browser for logically sound crosswalks. arXiv [cs.DB] (2025) doi:10.48550/arXiv.2506.04286. 
+
+24.  Balakrishnan, U., Peters, S. & Voß, J. Coli-conc – Eine Infrastruktur zur Nutzung und 
+
+Erstellung von Konkordanzen. in Qualität in der Inhaltserschließung 121–136 (De Gruyter, 
+
+2021). doi:10.1515/9783110691597-008. 
+
+25.  Prudhomme, T. et al. A semantic approach to mapping the Provenance Ontology to 
+
+Basic Formal Ontology. Sci. Data 12 , 282 (2025). 
+
+33/37 26.  Magagna, B. et al. InteroperAble descriptions of observable property terminologies 
+
+(I-ADOPT) WG outputs and recommendations. Preprint at 
+
+https://doi.org/10.15497/RDA00071 (2022). 
+
+27.  Magagna, B., Schindler, S., Chalk, S. & Friedl, M. 
+
+Mabablue/I-ADOPT-Patterns-Playground: V1.0.1 . (Zenodo, 2026). 
+
+doi:10.5281/ZENODO.23323215. 
+
+28.  Peng, G. et al. Advancing cross-organizational interoperability through data stewardship 
+
+— machine-interpretable crosswalks from Earth science organizational metadata profiles to 
+
+schema.org. Preprint at https://doi.org/10.5281/ZENODO.18981936 (2026). 
+
+29.  Vogt, L. et al. Suggestions for extending the FAIR Principles based on a linguistic 
+
+perspective on semantic interoperability. Sci. Data 12 , 688 (2025). 
+
+30.  Matentzoglu, N. et al. A Simple Standard for Ontological Mappings 2022: Updates of 
+
+data model and outlook. Preprint at https://doi.org/10.5281/ZENODO.7672104 (2022). 
+
+31.  Nostro, P. et al. Elementary multiperspective material ontology: Leveraging perspectives 
+
+via a showcase of EMMO-based domain and application ontologies. in Proceedings of the 
+
+16th International Joint Conference on Knowledge Discovery, Knowledge Engineering and 
+
+Knowledge Management 135–142 (SCITEPRESS - Science and Technology Publications, 
+
+2024). doi:10.5220/0012910200003838. 
+
+32.  Gruenpeter, M. CodeMeta: Metadata, Ontologies & Interoperability for Research 
+
+Software. Preprint at https://doi.org/10.5281/ZENODO.17713873 (2025). 
+
+34/37 33.  Le Franc, Y. et al. Why Mappings Matter and how to make them FAIR? Preprint at 
+
+https://doi.org/10.5281/ZENODO.8162873 (2023). 
+
+34.  Dimou, A. et al. Mapping hierarchical sources into RDF using the RML mapping 
+
+language. in 2014 IEEE International Conference on Semantic Computing (IEEE, 2014). 
+
+doi:10.1109/icsc.2014.25. 
+
+35.  Lefrançois, M., Zimmermann, A. & Bakerally, N. A SPARQL extension for generating 
+
+RDF from heterogeneous formats. in The Semantic Web 35–50 (Springer International 
+
+Publishing, Cham, 2017). doi:10.1007/978-3-319-58068-5_3. 
+
+36.  Matentzoglu, N. SSSOM to FAIR Mappings Schema Slot Mappings. Preprint at 
+
+https://w3id.org/fair-map/mappings/sssom-to-fair (2026). 
+
+37.  Matentzoglu, N. LinkML-Map to FAIR Mappings Schema Slot Mappings. Preprint at 
+
+https://w3id.org/fair-map/mappings/linkmlmap-to-fair (2026). 
+
+38.  Putman, T. E. et al. The Monarch Initiative in 2024: an analytic platform integrating 
+
+phenotypes, genes and diseases across species. Nucleic Acids Res. 52 , D938–D949 (2024). 
+
+39.  Unni, D. R. et al. Biolink Model: A universal schema for knowledge graphs in clinical, 
+
+biomedical, and translational science. Clin. Transl. Sci. 15 , 1848–1855 (2022). 
+
+40.  Stier, S., Gold, L. & Gold, L. OO-LD/Oold-Schema: V1.0.0-Rc.1 . (Zenodo, 2026). 
+
+doi:10.5281/ZENODO.21768252. 
+
+41.  Mungall, C. et al. INCATools/Ontology-Access-Kit: V0.7.4 . (Zenodo, 2026). 
+
+doi:10.5281/ZENODO.6456239. 
+
+35/37 42.  Hoyt, C. T., Hoyt, A. L. & Gyori, B. M. Prediction and curation of missing biomedical 
+
+identifier mappings with Biomappings. Bioinformatics 39 , (2023). 
+
+43.  Wilkinson, M. D. et al. Community-driven governance of FAIRness assessment: an open 
+
+issue, an open discussion. Open Res. Eur. 2, 146 (2022). 
+
+44.  Mons, B. et al. Cloudy, increasingly FAIR; revisiting the FAIR Data guiding principles for 
+
+the European Open Science Cloud. Inf. Serv. Use 37 , 49–56 (2017). 
+
+45.  Jackson, R. et al. OBO Foundry in 2021: operationalizing open data principles to 
+
+evaluate ontologies. Database (Oxford) 2021 , (2021). 
+
+46.  Hatos, A., Quaglia, F., Piovesan, D. & Tosatto, S. C. E. APICURON: a database to credit 
+
+and acknowledge the work of biocurators. Database (Oxford) 2021 , baab019 (2021). 
+
+47.  Hoyt, C. T., Karis, K. & Gyori, B. M. Assembly and reasoning over semantic mappings at 
+
+scale for biomedical data integration. Bioinformatics 41 , btaf542 (2025). 
+
+48.  Carbon, S. et al. An analysis and metric of reusable data licensing practices for 
+
+biomedical resources. PLoS One 14 , e0213090 (2019). 
+
+49.  Matentzoglu, N. Mapping-Commons/Fair-Mappings-Schema: Initial 1.0 Release .
+
+(Zenodo, 2026). doi:10.5281/ZENODO.24086059. 
+
+50.  Matentzoglu, N. et al. Mapping-Commons/Rda-Fair-Mappings: 1.1 Release . (Zenodo, 
+
+2026). doi:10.5281/ZENODO.24201514. 
+
+36/37 Acknowledgements 
+
+We thank Alexandra Kokkinaki, Jesper Friis, Nina Grau, Thomes Exner, Toshiyuki Hiraki, and Maggie Hellstrom for interesting discussions about FAIR Mappings as part of their contributions to the RDA FAIR Mappings WG. 
+
+# Funding 
+
+The work of the RDA FAIR Mappings Working Group was supported by two projects funded by the European Commission, FAIR-IMPACT (Grant Agreement No. 101057344) and FAIRCORE4EOSC (Grant Agreement No. 101057264), and an expert grant from the RDA TIGER project, to facilitate and support the Working Group sessions. RDA TIGER is funded by the European Commission under Horizon Europe (Grant Agreement No. 101094406) as part of the European Open Science Cloud partnership. CTH and PS were supported by NFDI4Chem under DFG Grant 441958208. 
+
+37/37

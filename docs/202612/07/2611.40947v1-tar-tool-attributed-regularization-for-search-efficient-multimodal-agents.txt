@@ -1,0 +1,1304 @@
+Title: TAR: Tool-Attributed Regularization for Search-Efficient Multimodal Agents
+
+URL Source: https://arxiv.org/pdf/2611.40947v1
+
+Published Time: Tue, 01 Dec 2026 05:48:04 GMT
+
+Number of Pages: 34
+
+Markdown Content:
+2026-11-30 
+
+# TAR: Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Yang Xu 1,* , Shaohang Wei 2,* , Yongcan Yu 3, Houfeng Wang 2,Kai Ming Ting 1, Asher Qin 4, Luke Mao 4, Lei Li 4
+
+1Nanjing University 2Peking University 3CASIA 4Tencent Query + Images 
+
+Both correct. Same cost. 
+
+Different tool dependence. Cost-aware Reward Reshaping 
+
+TAR : Tool-Attributed Regularization (Ours)     
+
+> Agent Search tools &obs
+> MMSearch-R1 / SlimSearcher (former methods)
+
+-Corr. Rw.  
+
+> Same Cost
+> ↓
+> Final Response
+> Ncalls JSON + results
+
+Ans Search Cost 
+
+High tool dependency 𝝉𝟏 
+
+Masked Same Penalty Low tool dependency 𝝉𝟐   
+
+> Answer likelihood gap
+> For 𝝉𝟏 , Reward preserved For 𝝉𝟐 , Penalty is High
+
+Visible          
+
+> 20 40 60 80 100 Search rate (%) ↓
+> 36 38 40 42 Accuracy (%)  ↑
+> GRPO: 40.63% 22.1% lower SR +1.15 pp accuracy
+> SFT model Direct Penalty SlimSearcher MMSearch-R1 Vanilla GRPO IG-Search
+> TAR (Ours)
+> Comparison of TAR (Ours) and Cost-aware Reward Reshaping Methods Qwen3.5-9B performance on MMSearch
+
+Figure 1: TAR overview: allocating search penalties by response support rather than cost alone. Left: for correct trajectories with the same search cost, cost-aware reward reshaping applies identical penalties, whereas TAR compares response likelihoods under visible and masked search traces to preserve reward under high tool dependency ( τ1) and penalize low dependency ( τ2). Right: accuracy and search rate on MMSearch with Qwen3.5-9B (Table 1), where TAR reduces search rate from 99 .26% to 77 .29% while improving accuracy from 40 .63% to 41 .78% over Vanilla GRPO. 
+
+Abstract 
+
+External search helps multimodal agents answer questions beyond their parametric knowledge, yet excessive retrieval inflates tool-use costs. Penalizing search costs during training reduces call frequency, but treats equally costly correct trajectories alike, discouraging useful retrieval alongside redundant calls. We introduce Tool-Attributed Regularization ( TAR ), a training-time method that assigns search penalties according to how strongly the interaction trace supports the final response. Keeping the original multimodal input fixed, TAR uses the agent itself to compare the likelihood of a completed response with and without its intermediate trace, yielding a bounded Tool Credit Score. During reinforcement learning, TAR penalizes only correct searches with weak trace support and adds no extra cost at inference time. Across SimpleVQA, DynVQA, and MMSearch on Qwen3.5-9B and Qwen3.5-35B-A3B, TAR lowers search rate by nearly 20% (from over 95% to 76% –79% ) relative to Vanilla GRPO while keeping average accuracy within 0.5% . TAR also outperforms existing cost-penalized baselines by 1.94% –13 .60% in average accuracy across both backbones. 
+
+1 Introduction 
+
+Multimodal agents built on large vision-language models (LVLMs) use image and web search to acquire up-to-date information beyond their parametric knowledge (Hu et al., 2023; Wu et al., 2026; Narayan et al., 2025). Retrieved evidence enables these agents to identify unfamiliar visual entities and answer knowledge-intensive questions (Hu et al., 2023; Narayan et al., 2025). With reinforcement learning (RL), agents can learn search strategies directly through interaction, so how rewards are designed shapes when they invoke external tools (Jin et al., 2025; Chen et al., 2025; Wu et al., 2026). 
+
+> *
+
+Equal contribution. 
+
+1arXiv:2611.40947v1 [cs.CV] 30 Nov 2026 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+However, outcome-only methods such as Search-R1 (Jin et al., 2025), ReSearch (Chen et al., 2025), and DeepMMSearch-R1 (Narayan et al., 2025) reward answer correctness without penalizing search cost, leading agents to search on nearly every query and inflating interaction overhead. To curb excessive search, cost-aware methods penalize tool use directly: MMSearch-R1 (Wu et al., 2026) discounts any correct answer that uses search, SlimSearcher (Xie et al., 2026b) scales rewards by relative cost and length among successful rollouts, and HyperEyes (Li et al., 2026) penalizes deviations from reference costs. Yet two correct trajectories with the same search cost can rely on retrieval very differently: one may need web or visual search to resolve an unfamiliar entity or recent event, whereas another answers a question already solvable from the input image alone (Figure 1, left). Penalizing both equally discourages useful retrieval. Under Group Relative Policy Optimization (GRPO) (Shao et al., 2024), simply lowering a cost-only penalty weight still fails to separate helpful from redundant searches within a rollout group, motivating penalty assignment by how much the search supports the answer rather than by cost alone. We propose Tool-Attributed Regularization ( TAR ), a training-time method that assigns search penalties according to how strongly the interaction trace supports the completed response. Unlike step-level rewards based on gold-answer likelihoods (Liang et al., 2026; Xie et al., 2026a; Zhu et al., 2026), TAR draws on context attribution and self-likelihood comparison (Cohen-Wang et al., 2024; Han et al., 2026) to evaluate the agent’s own completed response directly. For each correct search rollout, the agent scores its final response tokens with and without the intermediate trace under the same multimodal input, mapping the length-normalized log-likelihood drop to a bounded Tool Credit Score. A large likelihood drop when removing the trace indicates strong support and leaves the full reward intact, whereas a small change marks a weakly supported search and triggers a penalty during GRPO training, with no extra scoring at inference time. Removing the intermediate trace as a whole provides a clean trajectory-level support signal that separates helpful from redundant searches of equal cost under group normalization. We evaluate TAR on Qwen3.5-9B and Qwen3.5-35B-A3B (Qwen Team, 2026b;a) across 4,236 examples from SimpleVQA (Cheng et al., 2025), DynVQA (Li et al., 2024), and MMSearch (Jiang et al., 2025) (including MMSearch-Plus (Tao et al., 2026)). Relative to Vanilla GRPO, TAR reduces aggregate search rate by 19 .74% and 19 .62% (from 98 .70% and 95 .54% to 78 .97% and 75 .92% )while changing average accuracy by only −0.05% and +0 .40% on the two backbones (Figure 1, right). In contrast, IG-Search (Liang et al., 2026) matches Vanilla GRPO in accuracy only by searching on over 95% of questions, whereas TAR outperforms existing cost-penalized baselines by 1.94% –13 .60% in average accuracy. Comparisons on skipped-search questions and across penalty weights further show that TAR stays within 0.5% of Vanilla GRPO on the roughly 20% 
+
+of queries where it skips search, whereas cost-only penalties lose accuracy even at small weights. 
+
+Our main contributions are: 
+
+• We propose TAR , a training-time regularization method that compares the likelihood of an agent’s own response with and without its interaction trace to penalize only weakly supported correct searches, with no inference overhead. • We analyze penalty assignment under GRPO, showing when group normalization cancels uniform cost scaling in equal-reward groups and how support-based penalties separate equally costly successful searches. • Across two Qwen3.5 backbones and three multimodal search benchmarks, TAR 
+
+lowers search rate by nearly 20% while staying within 0.5% of Vanilla GRPO in average accuracy, preserving accuracy when skipping search and across penalty weights. 
+
+2TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+2 Related Work 
+
+Multimodal search agents. Retrieval-augmented generation supplies external evidence for answering (Lewis et al., 2020; Lin & Byrne, 2022), while interactive agents acquire and use evidence through tool calls (Nakano et al., 2021; Yao et al., 2023). Search-R1 (Jin et al., 2025) and ReSearch (Chen et al., 2025) train search policies with reinforcement learning. For visual information seeking, AVIS (Hu et al., 2023) guides tool selection through a planner, while MMSearch-R1 (Wu et al., 2026) and DeepMMSearch-R1 (Narayan et al., 2025) learn image and text search policies from outcome rewards. On-policy distillation also uses visual agents’ own trajectories to diagnose errors in acquiring or interpreting tool observations (Wei et al., 2026). 
+
+Adaptive retrieval and search cost. Retrieval decisions can depend on generation confidence, learned reflection, question complexity, or current information needs (Jiang et al., 2023; Asai et al., 2024; Jeong et al., 2024; Su et al., 2024). Cost-aware objectives incorporate explicit search penalties: MMSearch-R1 (Wu et al., 2026) discounts the accuracy reward whenever a correct answer uses search, SlimSearcher (Xie et al., 2026b) scales rewards by relative tool cost and generated length among successful trajectories, and HyperEyes (Li et al., 2026) uses question-specific reference costs. ProMMSearchAgent (Yan et al., 2026) uses knowledge-boundary annotations to reward search decisions. TAR instead assigns penalties by how strongly the trace supports the agent’s completed response, allowing equally costly correct trajectories to receive different training rewards depending on whether retrieval actually helped. 
+
+Likelihood feedback and context attribution. Toolformer (Schick et al., 2023) selects tool-use examples through prediction-loss improvement. IG-Search (Liang et al., 2026) compares gold-answer likelihood under retrieved and random documents for query-level credit, whereas TIPS (Xie et al., 2026a) uses increases in a valid-answer likelihood potential across turns (Ng et al., 1999). LOTAPO (Zhu et al., 2026) replaces one search turn and its observation with a deletion placeholder while preserving downstream interactions to score gold-answer likelihood. TAPO (Dong et al., 2026) transfers credit from successful rollouts to parameter-matched tool steps in failed ones. SAR (Han et al., 2026) adds a query-conditioned relative perplexity reduction to verifiable rewards to encourage concise reasoning. Context attribution and rationale evaluation likewise study how supplied evidence affects model outputs by removing or masking context spans (Cohen-Wang et al., 2024; DeYoung et al., 2020). Building on these ideas, TAR adopts SAR’s relative-perplexity form while retaining the multimodal input in both branches and removing the intermediate trace to score the agent’s own response. Rather than using turn-level process rewards, TAR applies this trajectory-level support score during training to penalize only correct searches with weak support, adding no inference cost. 
+
+3 TAR : Tool-Attributed Regularization 
+
+Outcome-only rewards encourage unnecessary calls, whereas cost-only penalties discourage helpful retrieval. During GRPO training (Shao et al., 2024), TAR scores how strongly each trace supports the completed response and penalizes only low-support correct searches (Figure 2), with zero inference overhead. 
+
+3TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents Query + Images Policy Search tools Final Response Para. Img.  
+
+> Ntimes
+> agent.search(q,i) web.return(obs)
+
+Sampling 1
+
+Compute Tool Credit Score 2        
+
+> Reward 𝒓
+> Ans Ans
+> Fixed Ans Full Trace
+> Mask all tools and observations
+> 𝒍 real
+> Compute LogProb on Final Response/Ans.
+> 𝒍 cf
+> Contrast
+> minus
+> Tool Credit Score
+> Final Reward
+
+GRPO update Policy   
+
+> Query + Images
+> 3
+> 𝑫 = 𝐜𝐥𝐢𝐩 𝟏 − 𝒆 !𝒗 #, 𝟎, 𝟏 𝒗 5𝒓 ˜ = 𝒓 − 𝜷 𝜽 − 𝑫 $
+> Policy Policy
+> Forward
+
+Figure 2: Overview of the TAR training pipeline. (1) Sampling: Given a multimodal input (query and images), the policy interacts with web and vision search tools over up to N turns to generate a final response and receive a correctness reward r. (2) Compute Tool Credit Score: For eligible correct, tool-using trajectories, a detached policy snapshot computes teacher-forced mean token log-likelihoods on the same fixed final response under the full interaction trace ( ℓreal ) and the input-only context with the intermediate trace removed ( ℓcf ), retaining the original images in both branches. Their contrast 
+
+¯v = ℓreal − ℓcf defines the bounded Tool Credit Score D = clip(1 − e−¯v , 0, 1) . (3) GRPO Policy Update: 
+
+Trajectories with D < θ incur a terminal penalty, yielding the regularized reward er = r − β[θ − D]+ for group-relative policy optimization (GRPO), while paired scoring is omitted at inference time. 
+
+3.1 Multimodal Search Rollout and Problem Setup 
+
+Given a multimodal input x = ( I, q ) with serialized instructions, the policy πϕ answers directly or invokes Web and Vision search across turns, appending textual observations to its context. For each input, we sample a group G = {τi}mi=1 and obtain correctness rewards ri ∈ { 0, 1}. Since 
+
+ri and call counts do not show how much the answer relied on search, we write τi = ( hi, a i)
+
+to separate the intermediate trace hi (reasoning, tool calls, and observations) from the final response segment ai generated in the answering turn (extraction details in Appendix A). 
+
+3.2 Tool Credit Score 
+
+In open-ended QA, reference-answer scoring methods such as IG-Search (Liang et al., 2026) and LOTAPO (Zhu et al., 2026) suffer from surface-form mismatch, while regenerating counterfactual rollouts is costly and noisy. We therefore fix the actor’s own completed response ai and construct two contexts: 
+
+Creal  
+
+> i
+
+= x ⊕ hi, Ccf  
+
+> i
+
+= x. (1) Both branches retain x and evaluate identical tokens ai under a detached actor snapshot π¯ϕ,with Ccf  
+
+> i
+
+removing hi and rebuilding positions without regeneration. To avoid confounding support with varying lengths Li = |ai|, we compute the length-normalized log-likelihood: 
+
+ℓbi = 1
+
+LiLiX
+
+> j=1
+
+log π¯ϕ(ai,j | Cbi , a i,<j ), b ∈ { real , cf }. (2) Let vi,j = log π¯ϕ(ai,j | Creal  
+
+> i
+
+, a i,<j ) − log π¯ϕ(ai,j | Ccf  
+
+> i
+
+, a i,<j ) denote the token-level log-probability change between the full-trace and trace-masked forward passes. Since the mean difference ¯vi is unbounded above, we map it to a bounded Tool Credit Score (TCS) Di:
+
+¯vi = 1
+
+LiLiX
+
+> j=1
+
+vi,j = ℓreal  
+
+> i
+
+− ℓcf  
+
+> i
+
+, Di = clip(1 − e−¯vi , 0, 1) . (3) 
+
+4TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+This transform compares geometric-mean token likelihoods and maps ¯vi ≤ 0 to 0. Because both passes score identical tokens ai, routine syntax and formatting stay near vi,j ≈ 0, whereas specific factual spans backed by retrieved evidence drop sharply in likelihood once hi is masked (vi,j > 0; Figure 3). Unlike Self-Aligned Reward (SAR) (Han et al., 2026), which drops the query and adds a [−1, 1] bonus for concise reasoning, TAR retains x in both branches, deletes only hi,and uses Di ∈ [0 , 1] to gate a search penalty. 
+
+3.3 Correctness-Gated Selective Regularization 
+
+Penalizing failed rollouts discourages search on hard questions, whereas rewarding high Di
+
+invites extra calls and verbatim copying. Letting mi ∈ { 0, 1} mark trajectories with valid Web or Vision search scores (details in Appendix A), we penalize only correct searches below θ ∈ [0 , 1) :
+
+zi =
+
+(
+
+[θ − Di]+, rimi = 1 ,
+
+0, rimi = 0 , eri = ri − βz i, β ≥ 0. (4) Incorrect answers, direct answers, and supported searches ( Di ≥ θ) incur zero penalty; when 
+
+βθ < 1, every correct rollout keeps eri ≥ 1 − βθ > 0 over zero-reward failures. We set β = 1 
+
+and θ = 0 .15 in our main experiments, requiring at least a 15% drop in geometric-mean token likelihood upon trace removal (Appendix B). 
+
+3.4 Group-Relative Policy Update 
+
+To credit earlier search decisions without a value critic, we compute the group-normalized GRPO advantage (Shao et al., 2024): 
+
+bAi = eri − er
+
+std j∈G (erj ) + ϵ , (5) where ϵ > 0 stabilizes normalization, and the PPO clipped objective (Schulman et al., 2017) applies bAi to generated tokens (excluding observations and padding) while reusing actor weights in no-grad passes without extra memory (Algorithm 1). Because −βz i enters through group normalization, Section 4 next examines why penalizing low support behaves differently from scaling a cost penalty and how Di relates to actual tool reliance. 
+
+Algorithm 1 TAR : sampling, paired scoring, and policy update. 
+
+Require: Input x = ( I, q ), actor πϕ, group size m, threshold θ, weight β 
+
+> 1:
+
+Sample G = {τi = ( hi, a i)}mi=1 ∼ πϕ(· | x); judge ri ∈ { 0, 1} 
+
+> 2:
+
+Set eri ← ri (∀i); detach snapshot π ¯ϕ ← stop _grad( πϕ) 
+
+> 3:
+
+for each trajectory i with ri = 1 and valid tool use ( mi = 1 ) do  
+
+> 4:
+
+Score fixed ai under x ⊕ hi and x via Eq. (2) for ℓreal  
+
+> i
+
+, ℓ cf  
+
+> i
+> 5:
+
+Di ← clip(1 − e−(ℓreal   
+
+> i−ℓcf
+> i)
+
+, 0, 1) ; eri ← ri − β[θ − Di]+ 
+
+> 6:
+
+end for  
+
+> 7:
+
+Compute { bAi}mi=1 via Eq. (5); update πϕ on generated tokens 
+
+5TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents A High Tool Dependency B Low Tool Dependency 
+
+✓ Correct Answer: (agent tries to search for necessary information) 
+
+✗ Wrong Answer: (agent does NOT search) 
+
+> The orange area on the map is Pennsylvania. Since 2025 is in the future, I cannot know any events that have happened there yet. <answer>Cannot be determined as 2025 is in the future</answer>
+
+Question: How many people were killed by the fiery crash of an air ambulance on the street of the orange area on the map in 2025? Ground Truth: 7 
+
+# s
+
+Para. 
+
+> web_search: ["air ambulance fiery crash 2025 Pennsylvania", "air ambulance crash 2025 Pennsylvania fatalities"]
+
+(5 docs about the crash.) Para.      
+
+> Based on the search results, the "fiery crash of an air ambulance" in the orange area (Pennsylvania) refers to a small medical transport airplane crash that occurred in Philadelphia on January 31, 2025. ↵
+> According to the reports: ↵
+> *The aircraft was a small medevac plane (specifically a Learjet 55) carrying 6 people (4 crew members, a pediatric patient, and an escort). ↵
+> *The plane crashed shortly after takeoff from Northeast Philadelphia Airport. ↵
+> *The crash caused a large fire. ↵
+> *It was reported that **7 people died** in total: the 6 people on the plane plus 1 person in a ground vehicle. ↵
+> *Another 19 people were injured on the ground. ↵
+> <answer>7</answer><|im_end|> <answer>Totem pole</answer><|im_end|>
+
+Question: What is the name of this type of carved wooden structure? Ground Truth: totem pole 
+
+✓ Correct Answer : (agent answers with redundant, unnecessary searching) 
+
+(6 docs about totem pole) 
+
+Tool Credit Score 𝐷 = clip 1 − 𝑒 !" #, 0,1 
+
+Log probability diff. 𝑣̅ = (𝑙 real − 𝑙 cf )
+
+Trajectory Reward 𝑟 ˜ = 𝑟 − 𝛽 𝜃 − 𝐷 $
+
+A B≫
+
+𝑫 = 𝟎. 𝟏𝟏𝟕 < 𝜽 = 𝟎. 𝟏𝟓 
+
+𝑫 = 𝟎. 𝟔𝟔 ≫ 𝜽 = 𝟎. 𝟏𝟓 
+
+for higher tool dependency 
+
+𝑟 ˜ (TAR(A)) preserves 1.0, while MMSearch-R1 still penals 0.1 
+
+𝑣̅ > 0: Supports 𝑣̅ < 0: Opposes 𝑣̅ ≈ 0: Negligible 
+
+✓ Correct Answer : (agent answers easily without any searching) <answer>Totem pole</answer> web_search: ["carved wooden structure with totem pole features", "what is a totem pole"] 
+
+Final Answer 
+
+A B
+
+Figure 3: Qualitative comparison of high and low tool dependency under TAR. Token shading indicates positive (green), negative (red), and negligible (gray) log-probability differences between the full-trace and input-only contexts. (A) High Tool Dependency: Direct answering fails on a time-sensitive 2025 crash question, whereas web search supplies key factual evidence, yielding a high Tool Credit Score (D = 0 .66 ≫ θ = 0 .15 ) and preserving the full trajectory reward ( er = 1 .0, whereas MMSearch-R1 deducts 
+
+0.1). (B) Low Tool Dependency: Identifying the totem pole is directly answerable from the image; redundant search yields weak token-level support ( D = 0 .117 < θ = 0 .15 ) and incurs a TAR penalty (er = r − β[θ − D]+). 
+
+4 Analysis of TAR 
+
+We next ask two questions: why support-based penalties act differently from scaling a search cost under GRPO, and how Di reflects token-level evidence and tool reliance. 
+
+4.1 Penalty Allocation vs. Scaling under GRPO 
+
+When a cost penalty hurts accuracy, simply shrinking β is often ineffective because rescaling 
+
+β and changing which rollouts are penalized ( zi) act differently under GRPO normalization (proofs in Appendix C). 
+
+Lemma 1 (Penalty-scale cancellation) . If every rollout in a group has reward ri = c with fixed nonnegative features zi and β > 0, writing σz = std( z) reduces Eq. (5) to 
+
+bAi(β) = − zi − ¯zσz + ϵ/β , (6) 
+
+6TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+approaching the β-independent limit −(zi − ¯z)/σ z for σz > 0 and βσ z ≫ ϵ.
+
+Thus, in all-correct groups ( ri = 1 ) with βσ z ≫ ϵ, lowering a cost weight does not proportionally soften the negative advantage on searched rollouts, explaining why even small baseline penalties hurt accuracy in Figure 5. 
+
+Proposition 1 (Distinguishing equally charged searches) . For two valid correct search trajectories 
+
+i, j in the same group with equal search cost and Di ≥ Dj , letting sβ = std( er) gives 
+
+bAi − bAj = β [θ − Dj ]+ − [θ − Di]+
+
+
+
+sβ + ϵ ≥ 0, (7) 
+
+whereas any penalty gated on correctness and search cost alone yields bAi − bAj = 0 .
+
+More generally, at the pre-clipping on-policy point (excluding KL), with score vector gi, s0 =std( r), and G0 = P 
+
+> i∈G
+
+bAi(0) gi, a mixed-group gradient decomposes into 
+
+Gβ = s0 + ϵsβ + ϵ G0 − βsβ + ϵ
+
+X
+
+> i∈G
+
+(zi − ¯z)gi. (8) Equation (8) shows that TAR redirects the penalty gradient, concentrating negative weight on low-support searches ( zi > ¯z) while sparing well-supported ones ( zi = 0 ). Under expected reward (Appendix C), it also lowers the accuracy hurdle for preferring search from p1 − p0 > λp 1
+
+to p1 − p0 > βp 1μz , where μz = E[z | r = 1 , tool] .
+
+4.2 Signal Properties and Behavioral Relevance 
+
+Figure 3 contrasts high- and low-dependency cases to show how token-level shifts localize evidence support. In the high-dependency case (A), the map identifies Pennsylvania without post-cutoff 2025 crash facts, so answering without search fails ( r = 0 ). When web search succeeds ( r = 1 ), positive shifts ( vi,j > 0, green) concentrate on report-backed facts (city, date, aircraft, and fatality count 7), raising D = 0 .66 ≫ θ = 0 .15 and preserving er = 1 .0. In the low-dependency case (B), the image alone suffices for Totem pole (r = 1 ); after a six-document search, masking the trace barely alters token likelihoods on <answer>Totem pole</answer> 
+
+(D = 0 .117 < θ = 0 .15 ), triggering TAR ’s penalty ( er = r − β[θ − D]+). By contrast, MMSearch-R1 (Wu et al., 2026) still deducts 0.1 in case (A) ( er = 0 .9); per Lemma 1, Proposition 1, and Eq. (8), such fixed discounts treat needed and redundant searches of equal cost alike and assign a negative advantage whenever an unsearched rollout guesses correctly ( er = 1 .0). To test whether teacher-forced likelihood shifts track actual answer reliance, we run a frozen-SFT replay check on 171 (Qwen3.5-35B-A3B) and 151 (Qwen3.5-9B) correct search trajectories, sampling K = 16 tool-free continuations per branch to measure the accuracy drop Gi =
+
+bpreal  
+
+> i
+
+− bpcf  
+
+> i
+
+upon trace removal (Appendix D). On both backbones, ¯vi correlates positively with 
+
+Gi (Spearman ρ = 0 .205 , 0.252 ) and separates 0/16 no-trace failure cases ( AUC = 0 .728 , 0.655 ). Meanwhile, rollouts with Di < 0.15 still show nonzero mean accuracy drops ( 0.550 , 0.602 ), and across multi-round traces hi = B1 ⊕ · · · ⊕ BK with prefix log-likelihoods ℓi,k , the sum 
+
+¯vi = PKk=1 (ℓi,k − ℓi,k −1) captures overall trace support rather than individual call contributions (Appendix C.3), making Di suitable as a soft training penalty within GRPO. 
+
+7TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents     
+
+> Table 1: Accuracy and search efficiency on SimpleVQA, DynVQA, and MMSearch. Acc. (%), SR (%), and Tur. denote GPT-5.5 judged accuracy, search rate, and generation turns (up to two search rounds plus final answer). MMSearch and Average are weighted by sample count across subtasks and benchmarks, respectively. Row shading separates resource-penalized RL baselines (light gray) from high-accuracy RL methods (medium gray and blue); bold marks the highest Acc. overall and the lowest SR and Tur. within the high-accuracy group (Vanilla GRPO, IG-Search, and TAR ).
+
+Qwen3.5-35B-A3B 
+
+SimpleVQA DynVQA MMSearch Average 
+
+Method Acc. ↑ SR ↓ Tur. ↓ Acc. ↑ SR ↓ Tur. ↓ Acc. ↑ SR ↓ Tur. ↓ Acc. ↑ SR ↓ Tur. ↓
+
+Base model 29.48 66.02 2.32 15.60 77.50 2.54 26.92 53.51 2.05 25.47 65.16 2.29 SFT model 63.95 66.12 1.99 43.90 86.60 2.14 41.04 52.27 1.72 52.67 67.00 1.95 Direct Penalty 60.84 22.47 1.23 42.90 20.00 1.22 38.56 28.16 1.35 50.24 23.51 1.26 SlimSearcher 54.17 22.32 1.22 28.90 16.10 1.16 32.54 16.60 1.17 42.02 19.22 1.19 MMSearch-R1 65.43 40.40 1.59 44.00 52.00 1.79 42.03 47.98 1.82 53.68 45.30 1.70 Vanilla GRPO 66.81 92.05 2.51 45.60 99.70 2.73 43.77 97.94 2.57 55.22 95.54 2.58 IG-Search 67.16 91.85 2.50 45.10 99.70 2.62 43.44 97.94 2.54 55.17 95.44 2.54 
+
+TAR 67.51 68.99 2.35 45.60 91.60 2.43 44.01 74.57 2.28 55.62 75.92 2.35 Qwen3.5-9B 
+
+SimpleVQA DynVQA MMSearch Average 
+
+Method Acc. ↑ SR ↓ Tur. ↓ Acc. ↑ SR ↓ Tur. ↓ Acc. ↑ SR ↓ Tur. ↓ Acc. ↑ SR ↓ Tur. ↓
+
+Base model 46.52 47.06 1.87 18.60 86.00 2.62 16.60 78.12 2.54 31.37 65.13 2.24 SFT model 60.54 64.44 1.92 38.30 79.00 2.05 37.41 51.36 1.70 48.68 64.14 1.89 Direct Penalty 59.51 33.28 1.38 36.70 53.40 1.69 40.55 40.63 1.56 48.70 40.13 1.51 SlimSearcher 53.19 31.06 1.36 28.60 37.50 1.48 36.75 30.88 1.45 42.68 32.53 1.42 MMSearch-R1 62.22 40.99 1.70 38.10 52.50 1.80 38.98 45.42 1.79 49.88 44.97 1.75 Vanilla GRPO 65.48 97.78 2.64 43.90 99.90 2.68 40.63 99.26 2.61 53.28 98.70 2.64 IG-Search 64.99 98.42 2.71 42.90 99.80 2.66 40.96 99.75 2.56 52.90 99.13 2.66 
+
+TAR 64.59 72.49 2.42 44.10 94.10 2.46 41.78 77.29 2.36 53.23 78.97 2.41 
+
+5 Experiments 
+
+5.1 Experimental setup 
+
+Multimodal Search tools. To retrieve external context and up-to-date facts, all policies have access to text-based web search ( web_search ) and reverse-image search ( vision_search )through Tencent Yuanbao search services. 1 The agent decides whether to search, which tool to invoke, and what query to issue. Specifically, web_search returns relevant documents, and 
+
+vision_search queries using the original image and a visual description, without a separate grounding or cropping tool. Both tools return textual observations rather than additional images while keeping the original input images in context; runtime limits and tool schemas are given in Appendices E and F. 
+
+> 1https://cloud.tencent.com/product/wsa
+
+8TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Implementation Details. We conduct experiments with Qwen3.5-35B-A3B-Base (Qwen Team, 2026a) and Qwen3.5-9B-Base (Qwen Team, 2026b), abbreviated below as Qwen3.5-35B-A3B and Qwen3.5-9B. We use ms-swift for supervised fine-tuning and VeRL (Sheng et al., 2025) for online GRPO training. Following the SFT-then-online-RL pipeline of DeepMMSearch-R1 (Narayan et al., 2025), we first initialize the policies on 15,802 supervised trajectories from InfoSeek (Chen et al., 2023) and LiveVQA (Fu et al., 2025), and then optimize them on 4,856 FVQA training questions (Wu et al., 2026). All compared RL methods share these training settings and are evaluated at step 50. Supervised fine-tuning runs for three epochs with a learning rate of 
+
+10 −5 and a global batch size of 64, freezing the vision encoder while training the aligner and language model, and uses the epoch-2 checkpoint to initialize RL. For RL, we use a learning rate of 2 × 10 −6 with cosine decay, a KL coefficient of 0.001 , and a clip ratio of 0.2, sampling 512 prompts with eight rollouts per prompt and a PPO mini-batch of 128 at each step (further details in Appendix B). 
+
+Baselines and Benchmarks. We compare TAR against seven baselines across three bench-marks. Alongside the Qwen3.5 Base, SFT, and Vanilla GRPO models, we evaluate three RL methods designed for search agents: SlimSearcher (Xie et al., 2026b), MMSearch-R1 (Wu et al., 2026), and IG-Search (Liang et al., 2026), all trained and evaluated within our shared multi-modal pipeline. We also include Direct Penalty, a simple baseline that subtracts a fixed cost per tool call; baseline adaptation and hyperparameter details are provided in Section B.1 of Appendix B. Evaluation covers SimpleVQA (2,025) (Cheng et al., 2025), DynVQA (1,000) (Li et al., 2024), and MMSearch (1,211) (Jiang et al., 2025), totaling 4,236 examples. Together, these benchmarks span image-grounded factual QA, time-sensitive knowledge retrieval, webpage selection, and multi-source evidence synthesis. Our MMSearch column pools three 300-example subtask evaluations from MMSearch with the 311-example MMSearch-Plus benchmark (Tao et al., 2026), which requires tracing visual provenance and cross-checking retrieved sources to recover context beyond the image (dataset details in Appendix E). 
+
+Evaluation Metric and Inference. Following standard practice in multimodal question an-swering (Wu et al., 2026; Narayan et al., 2025), we use an LLM-as-Judge setup to evaluate answer accuracy, accommodating semantically equivalent phrasings in open-ended responses that exact string matching misses. Specifically, GPT-5.5 judges whether each response is correct given the question and reference answers, with full evaluation protocols and prompts in Appendices E and F. Inference uses greedy decoding with up to 1,024 new tokens per turn across at most three turns, executing the first proposed tool call in each of at most two search rounds. 
+
+5.2 Main Results 
+
+Table 1 reports the main results across all three benchmarks and both backbones; we analyze the key findings below. 
+
+Supervised initialization and TAR substantially improve over the base models. The pre-trained Qwen3.5 Base models already invoke search on roughly 65% of queries, yet their answer accuracy lags far behind the SFT models. Supervised initialization raises average accuracy by 
+
+27 .20% on Qwen3.5-35B-A3B and 17 .30% on Qwen3.5-9B while leaving overall search rates nearly unchanged, showing that SFT improves answer and evidence-use quality without simply calling tools more often. Building on SFT, TAR brings further accuracy gains alongside a moder-ate increase in search rate to 75 .92% and 78 .97% , respectively. Relative to the Base models, TAR 
+
+improves average accuracy by 30 .15% and 21 .86% , achieving the highest overall accuracy on Qwen3.5-35B-A3B and coming within 0.05% of the best on Qwen3.5-9B. Unlike Vanilla GRPO and IG-Search, both of which search on over 95% of queries across both backbones, TAR pairs 
+
+9TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Table 2: Paired accuracy comparison on no-search decisions. Each method is compared with Vanilla GRPO on its own search-omission subset ( N records where GRPO searches but the method does not; % all denotes N/ 4,236 ). Gray and blue bars show Vanilla GRPO and method accuracy (axes start at 20% ), with hatched dark-gray segments marking GRPO’s accuracy advantage where positive. Direct, Slim, and MMR1 denote Direct Penalty, SlimSearcher, and MMSearch-R1; IG-Search ( N ≤ 27 ) is tabulated but omitted from the plots.                             
+
+> Qwen3.5-35B-A3B Qwen3.5-9B Method N% all Accuracy comparison Method N% all Accuracy comparison
+> Direct Penalty3,051 72.03% Direct Slim MMR1 TAR
+> 20 40 60 80
+> Accuracy (%)
+> 60.3 58.3 66.5 73.4 54.2 42.9 64.0 73.9
+> Vanilla GRPO Accuracy gap Method Direct Penalty2,481 58.57% Direct Slim MMR1 TAR
+> 20 40 60 80
+> Accuracy (%)
+> 64.3 60.1 65.1 73.9 58.2 47.4 60.1 73.4
+> Vanilla GRPO Accuracy gap Method
+> SlimSearcher 3,233 76.32% SlimSearcher 2,803 66.17% MMSearch-R12,128 50.24% MMSearch-R12,276 53.73% IG-Search 27 0.64% IG-Search 10.02%
+> TAR 831 19.62% TAR 836 19.74%
+
+strong answer accuracy with selective tool invocation. 
+
+TAR cuts search rate while preserving accuracy. Compared with Vanilla GRPO, TAR reduces search rate on both backbones: on Qwen3.5-35B-A3B, it lowers search rate by 19 .62% while raising average accuracy by 0.40% (improving on SimpleVQA and MMSearch and matching on DynVQA), and on Qwen3.5-9B, it lowers search rate by 19 .74% with only a 0.05% difference in average accuracy. Notably, on MMSearch, TAR achieves the highest overall accuracy on both backbones, cutting search rate by 21 .97% (from 99 .26% to 77 .29% ) while improving accuracy by 
+
+1.15% on Qwen3.5-9B. This reduction is concentrated in ReRank and Summarization, where candidate websites or webpage text are already supplied in the prompt, whereas End-to-End and MMSearch-Plus retain high search rates for open-ended evidence gathering (subtask results in Appendix G). Mean generation turns likewise drop on both backbones, whereas IG-Search continues to search on nearly every query. This contrast stems from what each method rewards: IG-Search credits queries that raise gold-answer likelihood over random documents (Liang et al., 2026), which improves query quality without discouraging unnecessary search initiation. TAR 
+
+instead compares response likelihood with and without the interaction trace and penalizes only correct searches whose support falls below θ, leaving direct answers and informative searches unpenalized so redundant calls drop without hurting accuracy. 
+
+Penalizing correct searches without measuring support hurts accuracy. Direct Penalty, Slim-Searcher, and MMSearch-R1 all search less often than the SFT model, but do so at a clear cost in answer accuracy. This happens because Direct Penalty and MMSearch-R1 penalize every correct tool-using trajectory (including queries that genuinely require retrieval, as in Figure 3(A)), while SlimSearcher discounts higher-cost or longer rollouts relative to the group’s lowest-cost correct rollout without checking whether the trace supports the answer. As Section 5.3 shows, even small penalty weights reduce both search rate and overall accuracy for these baselines. 
+
+5.3 Extended Analysis 
+
+Accuracy and coverage of no-search decisions. Table 2 compares each method’s answer accuracy with Vanilla GRPO on the subset of questions where Vanilla GRPO searches but the method does not. TAR skips search on roughly one fifth of the queries where Vanilla GRPO searches, compared with more than half for each cost-penalized baseline. TAR shows the 
+
+10 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+smallest paired accuracy gap among all plotted methods, scoring 0.48% above Vanilla GRPO on Qwen3.5-35B-A3B and 0.48% below on Qwen3.5-9B. It answers over 73% of each subset correctly without searching, matching the removal of low-support searches illustrated in Figure 3(B), whereas other baselines suffer much steeper drops (four-state breakdown and shared-slice controls in Appendix G.8). 
+
+TAR coefficient sensitivity and search control. Figure 4 examines how β ∈ { 0.5, 1.0, 2.0}
+
+controls the accuracy–search trade-off on Qwen3.5-9B across all 4,236 examples. At β = 0 .5,
+
+TAR raises average accuracy over Vanilla GRPO by 0.31% (from gains on SimpleVQA and MMSearch, with a small drop on DynVQA) while cutting search rate by 17 .28% . Increasing β
+
+from 1.0 to 2.0 cuts search rate by a further 4.29% with only a 0.42% drop in average accuracy, providing smooth control over search frequency around the default β = 1 .0 reported in Table 1 (protocol details in Appendix H). Simple VQA Dyn VQA MM Search 30 40 50 60 70 80      
+
+> Percentage (%)
+> 65.9 43.5 41.4 64.6 44.1 41.8 64.1 44.7 40.6
+> β= 0.5
+> β= 1.0
+> β= 2.0
+
+(a) Accuracy Simple VQA Dyn VQA MM Search 50 60 70 80 90 100  
+
+> Percentage (%)
+> 75.2 95.4 80.3 72.5 94.1 77.3 68.7 91.7 70.6
+
+(b) Search rate 
+
+Figure 4: TAR coefficient sensitivity on Qwen3.5-9B. Panels compare per-benchmark accuracy and search rate across penalty weights β ∈ { 0.5, 1.0, 2.0} (β = 1 .0 in Table 1); larger β monotonically reduces search rate on all three benchmarks with minor accuracy variation. 
+
+Baseline parameter sensitivity. To examine the accuracy loss discussed in Section 5.2, Figure 5 compares three penalty settings per baseline on Qwen3.5-9B at step 50 across all 4,236 examples. Even at the smallest tested penalties (Para. 1), search rates drop from 98 .70% under Vanilla GRPO to 33 .45% –46 .81% , while accuracy falls from 53 .28% to 43 .67% –50 .54% . The accuracy drop thus appears even under weak penalties rather than only under strong regularization. Across all tested settings, the best accuracies of Direct Penalty, SlimSearcher, and MMSearch-R1 remain 
+
+3.47% , 9.51% , and 2.74% below Vanilla GRPO, respectively. These results confirm Section 4 and Figure 3(A): shrinking a cost-only penalty weight still penalizes helpful searches, showing why 
+
+TAR ’s support-based penalty assignment is needed (per-task results in Appendix I). 
+
+11 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents Direct Penalty Slim Searcher MMSearch-R1 20 40 60 80 
+
+> Percentage (%)
+> 49.4 43.7 50.5 49.8 42.7 50.5 48.7 43.8 50.1
+> Para. 1 Para. 2 Para. 3
+
+(a) Overall accuracy Direct Penalty Slim Searcher MMSearch-R1 20 40 60 80  
+
+> Percentage (%)
+> 46.8 33.5 42.9 43.7 32.5 44.9 40.1 36.1 41.0
+
+(b) Search rate 
+
+Figure 5: Baseline parameter sensitivity on Qwen3.5-9B. Para. 1–3 denote c = 0 .01 , 0.10 , 0.15 for Direct Penalty, λC = 0 .3, 1.0, 3.0 for SlimSearcher, and p = 0 .05 , 0.10 , 0.30 for MMSearch-R1 (bold indicates Table 1 defaults). All settings pool the full 4,236-record population (including all four MMSearch subtasks) by sample count, where Vanilla GRPO attains 53 .28% accuracy and a 98 .70% search rate; both vertical axes start at 20% .
+
+6 Conclusion 
+
+We presented Tool-Attributed Regularization ( TAR ) to train multimodal agents to use external search selectively. Instead of charging tool calls by cost alone, TAR uses the agent itself to compare the likelihood of a completed response with and without its intermediate interaction trace under the same multimodal input. From this likelihood difference, the Tool Credit Score measures how strongly the trace supports the final answer. During GRPO training, TAR 
+
+penalizes only correct searches with weak support and adds no extra model or scoring cost at inference time. Our analysis shows why rescaling a cost-only penalty cannot separate helpful from redundant searches of equal cost under GRPO normalization, whereas support-based penalties distinguish their advantages within each rollout group. Across two Qwen3.5 backbones and three multimodal search benchmarks, TAR cuts search rate by nearly 20% relative to Vanilla GRPO while keeping average accuracy within 0.5% . It also preserves accuracy when skipping search, controls search rate smoothly across penalty weights, and outperforms existing cost-penalized baselines in accuracy. Two extensions follow naturally from our current setup. First, because TAR removes the intermediate trace as a whole to measure overall support, refining this comparison into turn-level attribution could provide finer credit assignment across longer multi-step tool chains. Second, while our evaluation focuses on web and reverse-image search returning text, adapting trace-support regularization to visual tools that return new image views, such as region cropping, is a promising next step. 
+
+12 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+References 
+
+Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-RAG: Learn-ing to retrieve, generate, and critique through self-reflection. In The Twelfth International Conference on Learning Representations , 2024. URL https://openreview.net/forum?id= hSyW5go0v8 .Mingyang Chen, Linzhuang Sun, Tianpeng Li, Haoze Sun, Yijie Zhou, Chenzheng Zhu, Haofen Wang, Jeff Z. Pan, Wen Zhang, Huajun Chen, Fan Yang, Zenan Zhou, and Weipeng Chen. ReSearch: Learning to reason with search for LLMs via reinforcement learning. In Advances in Neural Information Processing Systems , volume 38, pp. 94974–94994, 2025. doi: 10.52202/ 085713-2858. URL https://doi.org/10.52202/085713-2858 .Yang Chen, Hexiang Hu, Yi Luan, Haitian Sun, Soravit Changpinyo, Alan Ritter, and Ming-Wei Chang. Can pre-trained vision and language models answer visual information-seeking ques-tions? In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing ,pp. 14948–14968. Association for Computational Linguistics, 2023. doi: 10.18653/v1/2023. emnlp-main.925. URL https://aclanthology.org/2023.emnlp-main.925/ .Xianfu Cheng, Wei Zhang, Shiwei Zhang, Jian Yang, Xiangyuan Guan, Xianjie Wu, Xiang Li, Ge Zhang, Jiaheng Liu, Yuying Mai, Yutao Zeng, Zhoufutu Wen, Ke Jin, Baorui Wang, Weixiao Zhou, Yunhong Lu, Hangyuan Ji, Tongliang Li, Wenhao Huang, and Zhoujun Li. SimpleVQA: Multimodal factuality evaluation for multimodal large language models. In Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) , pp. 4637–4646, 2025. doi: 10.1109/ICCV51701.2025.00441. URL https://openaccess.thecvf.com/content/ ICCV2025/html/Cheng_SimpleVQA_Multimodal_Factuality_Evaluation_for_ Multimodal_Large_Language_Models_ICCV_2025_paper.html .Benjamin Cohen-Wang, Harshay Shah, Kristian Georgiev, and Aleksander Madry. ContextCite: Attributing model generation to context. In Advances in Neural Information Processing Systems ,volume 37, pp. 95764–95807, 2024. doi: 10.52202/079017-3035. URL https://doi.org/10. 52202/079017-3035 .Jay DeYoung, Sarthak Jain, Nazneen Fatema Rajani, Eric Lehman, Caiming Xiong, Richard Socher, and Byron C. Wallace. ERASER: A benchmark to evaluate rationalized NLP models. In Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics , pp. 4443–4458, 2020. doi: 10.18653/v1/2020.acl-main.408. URL https://aclanthology.org/ 2020.acl-main.408/ .Chengqi Dong, Chuhuai Yue, Hang He, Yandong Liu, Fenghe Tang, S. Kevin Zhou, Xiaohan Wang, Jiajun Chai, and Guojun Yin. TAPO: Tool-aware policy optimization via credit transfer for multimodal search agents. arXiv preprint arXiv:2606.05784, 2026. URL https://arxiv. org/abs/2606.05784v1 .Mingyang Fu, Yuyang Peng, Dongping Chen, Zetong Zhou, Benlin Liu, Yao Wan, Zhou Zhao, Philip S. Yu, and Ranjay Krishna. Seeking and updating with live visual knowledge. In 
+
+Advances in Neural Information Processing Systems , volume 38, pp. 83338–83404, 2025. doi: 10.52202/085713-2513. URL https://doi.org/10.52202/085713-2513 .Peixuan Han, Adit Krishnan, Gerald Friedland, Jiaxuan You, and Chris Kong. Self-aligned reward: Towards effective and efficient reasoners. In The Fourteenth International Con-ference on Learning Representations , 2026. URL https://openreview.net/forum?id= 89Pje8STvm .
+
+13 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Ziniu Hu, Ahmet Iscen, Chen Sun, Kai-Wei Chang, Yizhou Sun, David A. Ross, Cordelia Schmid, and Alireza Fathi. AVIS: Autonomous visual information seek-ing with large language model agent. In Advances in Neural Information Process-ing Systems , volume 36, pp. 867–878. Curran Associates, Inc., 2023. doi: 10.52202/ 075280-0040. URL https://proceedings.neurips.cc/paper_files/paper/2023/ hash/029df12a9363313c3e41047844ecad94-Abstract-Conference.html .Soyeong Jeong, Jinheon Baek, Sukmin Cho, Sung Ju Hwang, and Jong C. Park. Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity. In 
+
+Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers) , pp. 7036–7050. Association for Computational Linguistics, 2024. doi: 10.18653/v1/2024.naacl-long.389. URL https: //aclanthology.org/2024.naacl-long.389/ .Dongzhi Jiang, Renrui Zhang, Ziyu Guo, Yanmin Wu, Jiayi Lei, Pengshuo Qiu, Pan Lu, Zehui Chen, Chaoyou Fu, Guanglu Song, Peng Gao, Yu Liu, Chunyuan Li, and Hong-sheng Li. MMSearch: Unveiling the potential of large models as multi-modal search en-gines. In The Thirteenth International Conference on Learning Representations , 2025. URL 
+
+https://openreview.net/forum?id=J2Jyp1SZ0n .Zhengbao Jiang, Frank F. Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan, and Graham Neubig. Active retrieval augmented generation. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing , pp. 7969–7992. Association for Computational Linguistics, 2023. doi: 10.18653/v1/2023.emnlp-main.495. URL https://aclanthology.org/2023.emnlp-main.495/ .Bowen Jin, Hansi Zeng, Zhenrui Yue, Jinsung Yoon, Sercan Ö. Arik, Dong Wang, Hamed Zamani, and Jiawei Han. Search-R1: Training LLMs to reason and leverage search engines with reinforcement learning. In Second Conference on Language Modeling , 2025. URL https: //openreview.net/forum?id=Rwhi91ideu .Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen tau Yih, Tim Rocktäschel, Sebastian Riedel, and Douwe Kiela. Retrieval-augmented generation for knowledge-intensive NLP tasks. In 
+
+Advances in Neural Information Processing Systems , volume 33, pp. 9459–9474. Curran As-sociates, Inc., 2020. URL https://proceedings.neurips.cc/paper/2020/hash/ 6b493230205f780e1bc26945df7481e5-Abstract.html .Guankai Li, Jiabin Chen, Yi Xu, Xichen Zhang, and Yuan Lu. HyperEyes: Dual-grained efficiency-aware reinforcement learning for parallel multimodal search agents. arXiv preprint arXiv:2605.07177, 2026. URL https://arxiv.org/abs/2605.07177v1 .Yangning Li, Yinghui Li, Xinyu Wang, Yong Jiang, Zhen Zhang, Xinran Zheng, Hui Wang, Hai-Tao Zheng, Philip S. Yu, Fei Huang, and Jingren Zhou. Benchmarking multimodal retrieval augmented generation with dynamic VQA dataset and self-adaptive planning agent. arXiv preprint arXiv:2411.02937, 2024. URL https://arxiv.org/abs/2411.02937v5 .Zihan Liang, Yufei Ma, Ben Chen, Zhipeng Qian, Huangyu Dai, Lingtao Mao, Xuxin Zhang, Chenyi Lei, and Wenwu Ou. IG-Search: Step-level information gain rewards for search-augmented reasoning. arXiv preprint arXiv:2604.15148, 2026. URL https://arxiv.org/ abs/2604.15148v1 .Weizhe Lin and Bill Byrne. Retrieval augmented visual question answering with outside knowledge. In Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing , pp. 11238–11254, 2022. doi: 10.18653/v1/2022.emnlp-main.772. URL https: //aclanthology.org/2022.emnlp-main.772/ .
+
+14 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Reiichiro Nakano, Jacob Hilton, Suchir Balaji, Jeff Wu, Long Ouyang, Christina Kim, Christo-pher Hesse, Shantanu Jain, Vineet Kosaraju, William Saunders, Xu Jiang, Karl Cobbe, Tyna Eloundou, Gretchen Krueger, Kevin Button, Matthew Knight, Benjamin Chess, and John Schulman. WebGPT: Browser-assisted question-answering with human feedback. arXiv preprint arXiv:2112.09332, 2021. URL https://arxiv.org/abs/2112.09332 .Kartik Narayan, Yang Xu, Tian Cao, Kavya Nerella, Vishal M. Patel, Navid Shiee, Peter Grasch, Chao Jia, Yinfei Yang, and Zhe Gan. DeepMMSearch-R1: Empowering multimodal LLMs in multimodal web search. arXiv preprint arXiv:2510.12801, 2025. URL https://arxiv.org/ abs/2510.12801v1 .Andrew Y. Ng, Daishi Harada, and Stuart Russell. Policy invariance under reward transforma-tions: Theory and application to reward shaping. In Proceedings of the Sixteenth International Conference on Machine Learning , pp. 278–287, 1999. URL https://mlanthology.org/ icml/1999/ng1999icml-policy/ .Qwen Team. Qwen3.5-35B-A3B-Base. Hugging Face model card, 2026a. URL https:// huggingface.co/Qwen/Qwen3.5-35B-A3B-Base . Accessed November 12, 2026. Qwen Team. Qwen3.5-9B-Base. Hugging Face model card, 2026b. URL https:// huggingface.co/Qwen/Qwen3.5-9B-Base . Accessed November 12, 2026. Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. Toolformer: Language models can teach themselves to use tools. In Advances in Neural Information Processing Systems , volume 36, pp. 68539–68551, 2023. doi: 10.52202/075280-2997. URL https://doi.org/10.52202/ 075280-2997 .John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov. Proximal policy optimization algorithms. arXiv preprint arXiv:1707.06347, 2017. URL https://arxiv.org/ abs/1707.06347 .Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, and Daya Guo. DeepSeekMath: Pushing the limits of mathematical reasoning in open language models. arXiv preprint arXiv:2402.03300, 2024. URL https://arxiv.org/abs/2402.03300v3 .Guangming Sheng, Chi Zhang, Zilingfeng Ye, Xibin Wu, Wang Zhang, Ru Zhang, Yanghua Peng, Haibin Lin, and Chuan Wu. HybridFlow: A flexible and efficient RLHF framework. In 
+
+Proceedings of the Twentieth European Conference on Computer Systems , pp. 1279–1297. ACM, 2025. doi: 10.1145/3689031.3696075. URL https://doi.org/10.1145/3689031.3696075 .Weihang Su, Yichen Tang, Qingyao Ai, Zhijing Wu, and Yiqun Liu. DRAGIN: Dynamic retrieval augmented generation based on the real-time information needs of large language models. In 
+
+Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 12991–13013, 2024. doi: 10.18653/v1/2024.acl-long.702. URL https: //aclanthology.org/2024.acl-long.702/ .Xijia Tao, Yihua Teng, Xinxing Su, Xinyu Fu, Jihao Wu, Chaofan Tao, Ziru Liu, Haoli Bai, Rui Liu, and Lingpeng Kong. MMSearch-Plus: Benchmarking provenance-aware search for multi-modal browsing agents. In The Fourteenth International Conference on Learning Representations ,2026. URL https://openreview.net/forum?id=VGYgG2GH0d .Shaohang Wei, Feifan Song, Guangyue Peng, Wenhao Yu, Wei Li, Wen Luo, Yang Xu, Yufan Shen, Luke Mao, Yang Du, Asher Qin, and Houfeng Wang. On-policy visual evidence distillation. 
+
+arXiv preprint arXiv:2609.36838 , 2026. URL https://arxiv.org/abs/2609.36838 .
+
+15 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Jinming Wu, Zihao Deng, Wei Li, Yiding Liu, Bo You, Bo Li, Zejun Ma, and Ziwei Liu. MMSearch-R1: Incentivizing LMMs to search. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 2456–2487. As-sociation for Computational Linguistics, 2026. doi: 10.18653/v1/2026.acl-long.114. URL 
+
+https://aclanthology.org/2026.acl-long.114/ .Yutao Xie, Nathaniel Thomas, Nicklas Hansen, Yang Fu, Li Erran Li, and Xiaolong Wang. TIPS: Turn-level information-potential reward shaping for search-augmented LLMs. arXiv preprint arXiv:2603.22293, 2026a. URL https://arxiv.org/abs/2603.22293v1 .Zequn Xie, Junjie Wang, Dan Yang, Jie Feng, Yue Shen, Jian Wang, and Jinjie Gu. SlimSearcher: Training efficiency-aware web agents via adaptive reward gating. In Findings of the Association for Computational Linguistics: EMNLP 2026 , pp. 10838–10853. Association for Computational Linguistics, 2026b. doi: 10.18653/2026.findings-emnlp.517. URL https://aclanthology. org/2026.findings-emnlp.517/ .Wentao Yan, Shengqin Wang, Huichi Zhou, Yihang Chen, Kun Shao, Yuan Xie, and Zhizhong Zhang. ProMMSearchAgent: A generalizable multimodal search agent trained with process-oriented rewards. arXiv preprint arXiv:2604.20486, 2026. URL https://arxiv.org/abs/ 2604.20486 .Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. ReAct: Synergizing reasoning and acting in language models. In The Eleventh International Conference on Learning Representations , 2023. URL https://openreview.net/forum?id= WE_vluYUL-X .Qiang Zhu, Jiajun Wu, and Longyi Wang. LOTAPO: Leave-one-turn attribution for self-generated process rewards in multi-turn search reasoning. arXiv preprint arXiv:2607.13501, 2026. URL https://arxiv.org/abs/2607.13501 .
+
+16 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Appendix 
+
+A Implementation Details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18 
+
+B Training Data and Optimization Details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18 B.1 Baseline Details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18 
+
+C Proofs and Derivations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19 C.1 Proof of Lemma 1 (Penalty-Scale Cancellation) . . . . . . . . . . . . . . . . . . . . . 20 C.2 Proof of Proposition 1 and Gradient Decomposition . . . . . . . . . . . . . . . . 20 C.3 Multi-Round Trace Support Decomposition . . . . . . . . . . . . . . . . . . . . . . . 20 C.4 Two-Action Expected-Reward Threshold . . . . . . . . . . . . . . . . . . . . . . . . . 21 
+
+D Frozen-Policy Behavioral Diagnostics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21 
+
+E Evaluation Benchmarks and Judging Protocol . . . . . . . . . . . . . . . . . . . . . . . . . 22 
+
+F Prompts and Tool Schemas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23 
+
+G Extended Benchmark and Search-Behavior Analysis . . . . . . . . . . . . . . . . . . . 25 G.1 Overall Paired Accuracy and Search-Rate Differences . . . . . . . . . . . . . . . 25 G.2 Tool-Call Breakdown and Token Usage . . . . . . . . . . . . . . . . . . . . . . . . . . . 26 G.3 Per-Subtask MMSearch Breakdown . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26 G.4 Tasks with and without Supplied Web Context . . . . . . . . . . . . . . . . . . . . . 27 G.5 Matched-Search-Rate Policy Mixtures . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27 G.6 Question-Level Wins and Losses on Disagreement Subsets . . . . . . . . . . . 28 G.7 Complete Four-State Search Decomposition . . . . . . . . . . . . . . . . . . . . . . . 28 G.8 Shared-Slice Controls and Search-State Summary . . . . . . . . . . . . . . . . . . 28 
+
+H TAR Sensitivity and Training Controls . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29 
+
+I Baseline Parameter Sensitivity and Training Dynamics . . . . . . . . . . . . . . . . . 31 
+
+J Case Study . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31 J.1 Selective Search Omission and Multi-Step Retention . . . . . . . . . . . . . . . . 31 J.2 Failure Mode When Skipping Visual Search . . . . . . . . . . . . . . . . . . . . . . . 34 
+
+K Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34 
+
+17 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+A Implementation Details 
+
+This section details the paired forward scoring pass and terminal reward update in Algorithm 1, following the notation of Section 3. 
+
+Final response extraction and gradient masking. For each completed rollout, we locate the final contiguous block of assistant-generated tokens ai by scanning the response mask backward past any trailing padding. This segment (comprising concluding reasoning, answer tags, and the end-of-sequence token) is scored identically under both contexts, whereas semantic answer extraction is handled separately by the correctness judge. During the GRPO policy update, tool observations and padding tokens are masked out so gradients flow solely through assistant-generated tokens across all turns. 
+
+Paired context construction. We construct the full-trace sequence Creal  
+
+> i
+
+⊕ ai = ( x ⊕ hi) ⊕ ai
+
+and the input-only sequence Ccf  
+
+> i
+
+⊕ ai = x ⊕ ai, where hi collects all intermediate reasoning, tool calls, and returned textual observations. Both branches retain the original input images and evaluate the exact same token IDs under a detached actor snapshot without resampling, rebuilding contiguous positional indices for the shorter input-only prefix. 
+
+Eligibility, validity checks, and terminal penalty placement. Only correct, non-padding trajec-tories that execute at least one search call ( ei = rimi = 1 ) enter the TAR penalty computation. Both forward passes must return nonempty, equal-length, finite log-probability vectors; if pair construction fails, or if all eligible pairs in a batch yield identically zero differences (guarding against context misalignment), those trajectories retain their unmodified outcome reward. For valid eligible trajectories, the detached scalar penalty Pi = β[θ − Di]+ is subtracted once at the final generated token t⋆i prior to group normalization. 
+
+B Training Data and Optimization Details 
+
+Table S1 summarizes the shared training and evaluation settings across all compared RL methods, with baseline-specific reward formulations given in Section B.1. 
+
+Supervised initialization (SFT). To establish a common starting policy capable of multi-turn multimodal search, we synthesize 15,802 training trajectories from InfoSeek (Chen et al., 2023) and LiveVQA (Fu et al., 2025) using a post-trained Qwen3.5-397B-A17B teacher. We filter trajecto-ries for answer correctness via exact-match gating, remove duplicates against LiveVQA text pairs and FVQA-overlapping items, and compute cross-entropy loss solely on assistant-generated tokens (masking system prompts, user inputs, image tokens, and tool observations). Both backbones train for three epochs, and the epoch-2 checkpoint serves as the shared initialization for all RL methods. 
+
+Online GRPO training. Starting from this shared SFT checkpoint, every RL method runs for 50 updates on 4,856 FVQA (Wu et al., 2026) questions in VeRL (Sheng et al., 2025) GRPO under the shared hyperparameters in Table S1. Each rollout permits up to three assistant turns and two search rounds, executing at most one tool call per round; training-time correctness is judged by Qwen3.5-397B-A17B at temperature 0 using the prompts in Appendix F. 
+
+B.1 Baseline Details 
+
+All compared RL baselines start from the exact same Qwen3.5-35B-A3B and Qwen3.5-9B SFT checkpoints and share the same rollout budget, tool environment, and optimizer settings as 
+
+TAR , differing solely in reward shaping. 
+
+Vanilla GRPO optimizes binary answer correctness ri ∈ { 0, 1} alone without any tool-call 
+
+18 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Table S1: Summary of shared training and evaluation settings. All compared RL methods share the same SFT initialization, FVQA training pool, optimization hyperparameters, and evaluation environment. 
+
+Component Configuration 
+
+Backbones Qwen3.5-35B-A3B (MoE) and Qwen3.5-9B (dense), initialized from Base checkpoints. SFT data 15,802 InfoSeek (Chen et al., 2023) and LiveVQA (Fu et al., 2025) trajectories synthesized by Qwen3.5-397B-A17B. SFT optimization ms-swift; frozen vision encoder; bf16 and ZeRO-3; learning rate 10 −5, global batch size 64, max sequence length 10,240; 3 epochs (epoch-2 checkpoint used to initialize RL). RL data and budget 4,856 FVQA (Wu et al., 2026) training questions; 50 policy updates. RL optimization VeRL (Sheng et al., 2025) GRPO; FSDP2; 512 prompts × 8 rollouts per update; PPO mini-batch 128; 1 PPO epoch; learning rate 2 × 10 −6 with cosine decay; KL coefficient 0.001 ; clip ratio 0.2; frozen vision encoder; prompt/response limits 4,096/10,240 tokens; seed 42. 
+
+TAR regularization Web + Vision tool eligibility, β = 1 .0, θ = 0 .15 ; detached same-actor paired forward passes, zero inference overhead. Inference decoding Greedy decoding (temperature 0, top-p 1), up to 1,024 new tokens per turn, at most 3 assistant turns and 2 search rounds (first parsed call executed per round). Search tools web_search (up to 5 documents) and vision_search (up to 2 docu-ments), returning text observations truncated at 32,768 characters while retaining original input images. Evaluation panel SimpleVQA (Cheng et al., 2025) (2,025), DynVQA (Li et al., 2024) (1,000), and MMSearch (Jiang et al., 2025; Tao et al., 2026) (1,211 across four subtasks); 4,236 examples in total. Evaluation judge GPT-5.5 LLM-as-Judge (prompts in Appendix F), up to 768 output tokens. 
+
+penalty, serving as the unregularized online RL reference. 
+
+Direct Penalty applies a correctness-gated per-query cost, rDirect  
+
+> i
+
+= ri(1 − c Q i), where Qi counts search queries issued across the trajectory (a single tool invocation may contain multiple queries; default c = 0 .15 , with a 9B sweep over c ∈ { 0.01 , 0.10 , 0.15 }). 
+
+MMSearch-R1 (Wu et al., 2026) applies a correctness-gated occurrence discount whenever any tool is invoked, rMMR1  
+
+> i
+
+= ri(1 − p I[Ni > 0]) (default p = 0 .10 , with a 9B sweep over 
+
+p ∈ { 0.05 , 0.10 , 0.30 }). 
+
+SlimSearcher (Xie et al., 2026b) scales rewards among successful rollouts within each group according to relative tool cost and response length (default λC = 1 .0, with a 9B sweep over 
+
+λC ∈ { 0.3, 1.0, 3.0}). 
+
+IG-Search (Liang et al., 2026) assigns query-level information-gain credit by comparing reference-answer likelihood under retrieved documents versus random documents within our multimodal search environment. In our codebase, Direct Penalty uses a cost-scaled advantage denominator, whereas the remaining methods use the standard group standard-deviation normalization in Eq. (5). 
+
+C Proofs and Derivations 
+
+Throughout this section, we consider a fixed rollout group with detached support scores and fixed eligibility masks, using population standard deviations with ϵ > 0 added outside the standard deviation as in Eq. (5). 
+
+19 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+C.1 Proof of Lemma 1 (Penalty-Scale Cancellation) 
+
+Proof. With constant base reward ri = c and regularized reward eri = c − βz i (β > 0), centering gives eri − er = −β(zi − ¯z) and positive homogeneity gives std( er) = βσ z . Dividing the numerator and denominator of Eq. (5) by β yields Eq. (6): 
+
+bAi(β) = − zi − ¯zσz + ϵ/β . (S1) For σz > 0 and βσ z ≫ ϵ, this expression approaches the β-independent limit −(zi − ¯z)/σ z ; when 
+
+zi is constant across the group, all centered advantages vanish, and for fixed ϵ > 0 they also vanish as β → 0.This cancellation holds specifically within equal-base-reward groups under standard group normalization; in mixed-correctness groups or under cost-scaled denominators, the effective scale varies with the combined group variance. 
+
+C.2 Proof of Proposition 1 and Gradient Decomposition 
+
+Proof of Proposition 1. For two valid correct search trajectories i, j ∈ G , the regularized rewards are erk = 1 − β[θ − Dk]+. Subtracting their normalized advantages cancels the group mean er and gives Eq. (7): 
+
+bAi − bAj = β [θ − Dj ]+ − [θ − Di]+
+
+
+
+sβ + ϵ ≥ 0 (S2) whenever Di ≥ Dj , with strict inequality when β > 0 and the two hinge values differ; conversely, any penalty determined solely by correctness and search cost assigns identical rewards to equally costly correct rollouts and yields bAi − bAj = 0 .
+
+Relative ordering and advantage sign. A correct search rollout receives a negative advantage precisely when its regularized reward falls below the group mean er. In an all-correct group containing at least one unpenalized direct answer, uniformly discounted searches always fall below the mean, whereas in mixed-correctness groups a penalized correct search can still retain a positive advantage while obeying the pairwise ordering in Proposition 1. 
+
+Mixed-group gradient decomposition. At the pre-clipping on-policy point (excluding KL), let 
+
+gi denote the generated-token policy-score vector for trajectory i, and write Gβ = P 
+
+> i∈G
+
+bAi(β)gi
+
+with s0 = std( r) and sβ = std( r − βz ). Expanding the centered reward as (ri − ¯r) − β(zi − ¯z)
+
+yields Eq. (8): 
+
+Gβ = s0 + ϵsβ + ϵ G0 − βsβ + ϵ
+
+X
+
+> i∈G
+
+(zi − ¯z)gi.
+
+The second term reallocates trajectory weights within the group: weakly supported searches (zi > ¯z) receive negative weight, whereas zero-hinge supported searches ( zi = 0 ≤ ¯z) gain relative weight through group centering. 
+
+C.3 Multi-Round Trace Support Decomposition 
+
+Dropping trajectory index i for brevity, partition a multi-round trace in interaction order as 
+
+h = B1 ⊕ · · · ⊕ BK , where block Bk contains the reasoning, tool call, and returned observation of round k. Let h≤0 = ∅, h≤k = B1 ⊕ · · · ⊕ Bk, and Ck = x ⊕ h≤k; under the same detached 
+
+20 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+scorer π¯ϕ and fixed response tokens a = ( a1, . . . , a L), define the prefix log-likelihood and round increment: 
+
+ℓk = 1
+
+L
+
+> L
+
+X
+
+> j=1
+
+log π¯ϕ(aj | Ck, a <j ), δk = ℓk − ℓk−1, (S3) so that ℓ0 = ℓcf and ℓK = ℓreal .Telescoping gives ¯v = ℓK − ℓ0 = PKk=1 δk. To check whether opposing round increments cancel in practice, we evaluate these intermediate prefixes via teacher forcing across all 151 frozen Qwen3.5-9B diagnostic trajectories (Appendix D). All 151 trajectories satisfy PKk=1 δk = ¯ v
+
+(within a maximum numerical-precision discrepancy of 0.0119 against archived totals) and show negligible inter-round cancellation ( κ = 1 − | ¯v|/ PKk=1 |δk| ≈ 0), confirming that whole-trace likelihood shifts maintain a consistent sign across rounds. 
+
+C.4 Two-Action Expected-Reward Threshold 
+
+Consider a query with direct-answering accuracy p0 and search accuracy p1, and let μz = E[z |
+
+r = 1 , tool] ∈ [0 , θ ] denote the expected TAR hinge on successful searches (with μz = 0 if p1 = 0 ). The expected rewards of direct answering, a uniform correctness-gated discount λ, and TAR are 
+
+U0 = p0, U uniform 1 = p1(1 − λ), U TAR  
+
+> 1
+
+= p1(1 − βμ z ). (S4) Searching yields strictly higher expected reward than direct answering whenever p1 − p0 > λp 1
+
+under a uniform discount, compared with p1 − p0 > βp 1μz under TAR . Whenever βμ z ≤ λ
+
+(including the matched maximum-penalty setting λ = βθ ), TAR imposes a lower accuracy-gain threshold for retaining useful search. 
+
+D Frozen-Policy Behavioral Diagnostics 
+
+To test whether the teacher-forced log-likelihood shift ¯vi tracks actual reliance on retrieved evidence, we run a continuation replay diagnostic on originally correct search trajectories from the frozen SFT policies: 171 trajectories (170 image clusters) for Qwen3.5-35B-A3B and 151 trajectories (149 image clusters) for Qwen3.5-9B. For each trajectory, we remove the final answering segment and sample K = 16 tool-free continuations from both the full-trace context 
+
+Creal  
+
+> i
+
+and the input-only context Ccf  
+
+> i
+
+, judging every continuation with Qwen3.5-397B-A17B. The difference in continuation accuracy defines the accuracy drop upon trace removal, Gi = bpreal  
+
+> i
+
+−bpcf  
+
+> i
+
+,with 95% ranges computed via 5,000 image-cluster resamples. 
+
+Likelihood shift ¯vi tracks continuation accuracy drop upon trace removal. As shown in Figure S1(a–b), ¯vi correlates positively with accuracy drop Gi on both backbones (ρ = 0.205 [0 .054 , 0.349] on 35B-A3B and ρ = 0.252 [0 .085 , 0.404] on 9B, with 147 /171 
+
+and 131 /151 zero-success input-only rollouts) and separates 0/16 input-only failures (AUC = 0 .728 [0 .605 , 0.830] and 0.655 [0 .522 , 0.781] ). Below the penalty threshold ( D < 0.15 ;Figure S1(c)), trajectories exhibit smaller accuracy drops upon trace removal than the remain-ing trajectories: −0.283 lower on Qwen3.5-9B ( 0.602 vs. 0.885 , n = 11 vs. 140 , 95% range 
+
+[−0.516 , −0.067] ) and −0.327 lower on Qwen3.5-35B-A3B ( 0.550 vs. 0.877 ; because only n = 5 
+
+of 171 frozen-SFT trajectories fall below 0.15 , the small-sample range spans [−0.812 , +0 .052] ). At the same time, masking the full intermediate trace still lowers continuation accuracy on 
+
+D < 0.15 rollouts (mean G = 0 .550 and 0.602 ), motivating the use of D as a bounded soft penalty within GRPO rather than a hard call-pruning rule. 
+
+Comparison with input-only likelihood. Because correct search rollouts generally assign high log-likelihood ℓreal under the full trace, cross-trajectory variation in ¯v = ℓreal − ℓcf is largely 
+
+21 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents Full trace p̂ real Input only p̂ cf Accuracy drop G = p̂ real − p̂ cf Null / mean ref.                                        
+
+> (a) Association with trace reliance (b) Replay accuracy across v̄quintiles (c) Outcomes by support D
+> Qwen3.5-35B-A3B
+> 0.0 0.2 0.4
+> Spearman ρ0.205
+> 0.5 0.7 0.9
+> Failure AUC 0.728
+> 0.0 0.5 1.0
+> Accuracy / Drop
+> Q1 Q2 Q3 Q4 Q5 0.0 0.5 1.0
+> 0.588 0.038 0.550 0.877
+> p̂real p̂cf G<θG≥θ
+> Qwen3.5-9B
+> 0.0 0.2 0.4
+> Spearman ρ0.252
+> 0.5 0.7 0.9
+> Failure AUC 0.655
+> 0.0 0.5 1.0
+> Accuracy / Drop
+> Q1 Q2 Q3 Q4 Q5 0.0 0.5 1.0
+> 0.722 0.119 0.602 0.885
+> p̂real p̂cf G<θG≥θ
+
+Figure S1: Frozen-policy replay diagnostic across Qwen3.5-35B-A3B and Qwen3.5-9B. (a) Spearman rank correlation ρ(¯ v, G ) (dashed line at 0.0) and ROC AUC for identifying 0/16 input-only replay failures (dashed line at 0.5). (b) Mean replay accuracy under full-trace ( bpreal ) and input-only ( bpcf ) contexts alongside accuracy drop G = bpreal − bpcf across within-model ¯v quintiles. (c) Outcomes on low-support trajectories ( D < 0.15 : bpreal , bpcf , and G<θ ) compared against the remaining trajectories ( G≥θ), with dashed horizontal lines marking overall mean G; error bars show 95% ranges across 5,000 image-cluster resamples. 
+
+driven by the input-only log-likelihood ℓcf (how plausible the completed answer already is from the image and question alone). Under five-fold image-grouped out-of-fold fitting, an input-only predictor attains zero-success AUCs of 0.509 (35B-A3B) and 0.634 (9B), compared with 0.534 
+
+and 0.610 for ¯v and 0.484 and 0.636 for a joint two-feature fit (distinct from the raw-score AUCs in Figure S1(a)). Consistent with this observation, rescaling −ℓcf via empirical dataset statistics achieves a comparable accuracy–search trade-off when used for 9B RL training in Appendix H, whereas TAR uses ℓreal as a self-calibrating reference on the same response so Di ∈ [0 , 1] requires no pre-fitted normalization constants. 
+
+Paired search-blocking check. To measure the local utility of tool calls on the frozen Qwen3.5-9B policy, we run a paired allow-versus-block rollout intervention from identical pre-call decision prefixes (300 matched pairs per setting). Blocking the first tool call lowers GPT-5.5 accuracy from 45 .67% to 38 .67% (−7.00% ), while blocking a randomly chosen call lowers accuracy from 
+
+44 .67% to 39 .67% (−5.00% ); both interventions flip final correctness on 17% of pairs and trigger an average of 0.27 compensatory follow-up calls per blocked rollout (earlier checks disabling tools after the first prefix similarly lowered accuracy from 55 .62% to 46 .24% on 35B-A3B and from 53 .23% to 43 .53% on 9B). 
+
+E Evaluation Benchmarks and Judging Protocol 
+
+Benchmarks and split separation. Our evaluation panel comprises SimpleVQA (Cheng et al., 2025) (2,025 examples), DynVQA (Li et al., 2024) (1,000 examples; February 2025 snapshot), and MMSearch (Jiang et al., 2025) (1,211 examples: 300 each for End-to-End, ReRank, and Summarization, plus 311 from MMSearch-Plus (Tao et al., 2026)), totaling 4,236 examples. These evaluation benchmarks are disjoint at the dataset level from both the SFT sources (InfoSeek and LiveVQA) and the RL training pool (FVQA). 
+
+22 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Agent inference and tool execution. All policies, including Base and SFT, are evaluated in agent mode with both web_search and vision_search enabled. Decoding is greedy (temperature 0, top-p 1) with up to 1,024 new tokens per turn across at most three assistant turns and two search rounds, executing the first parsed tool call per round. Both tools return textual observations truncated at 32,768 characters while keeping all user input images in context, returning up to 5 documents for web_search and up to 2 matched entries for vision_search .
+
+LLM-as-Judge protocol and field checks. Answer accuracy is evaluated by GPT-5.5 using the prompts in Appendix F, which receive the image, question, reference answers, and extracted response (defaulting to the full final message when answer tags are absent); content-filtered requests fall back first to text-only judging and then to deterministic matching. In protocol field audits, passing multiple-choice options in the candidate field interacts with Rule 10’s any-candidate matching, and ReRank resolves shuffled candidate indices against stored labels: rejudging fixed responses flipped 253 labels from incorrect to correct and 402 from correct to incorrect across 4,422 audited responses, and shifted ReRank accuracy from 41 .69% to 38 .31% 
+
+across 4,200 responses (while earlier option-permutation checks showed 0% net change); because all methods in Table 1 were scored under the identical archived pipeline, we retain the unified archived judgments throughout for consistent cross-method comparison. 
+
+Sample-weighted aggregation. All aggregate metrics weight individual examples equally: MMSearch pools its 1,211 examples and Average/Overall pools all 4,236 examples, aggregating accuracy, search rate, tool calls, turns, and tokens from unrounded per-example records before display rounding. 
+
+F Prompts and Tool Schemas 
+
+The boxes below (Prompts 1–4) reproduce the exact agent system prompt, LLM-as-Judge templates, and tool function schemas used across training, diagnostics, and evaluation. In the actor’s user message, input images precede the question text (with multiple-choice options appended in dataset order when present); ReRank supplies eight candidate webpages (index, title, snippet, and URL) directly in the prompt, and Summarization provides up to 16,000 characters of webpage text to the actor (and up to 8,000 characters to the judge). 
+
+23 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents Prompt 1: System prompt for multimodal search agents 
+
+You are a helpful visual question answering assistant with access to two search tools: web_search (text web search) and vision_search (image similarity search for identifying the entity in the user's image). 
+
+## When to Use Tools 
+
+- Call web_search when the question requires facts you may not reliably know: time-sensitive information, current events, specific statistics, or entity details beyond common knowledge. - Call vision_search when the question depends on identifying the entity shown in the user's image (its name, brand, species, landmark, origin, or related facts) and you cannot confidently recognize it from the image alone. - Answer directly without any tool when the question is answerable from obvious visual content (colors, counting, text in the image, spatial relations), from confident common knowledge, or from pure reasoning. Do not search when you can already answer reliably. 
+
+## Constraints 
+
+- At most 2 rounds of tool calls in total. Within one round each tool may be called at most once, and vision_search may appear in at most one round. - For web_search, use concise search-engine-friendly keyword queries (not full sentences); when using multiple queries, order them from most to least important, from narrow to broad. - For vision_search, describe the visual features of the target entity plainly in the text field; never guess the entity name there. 
+
+## Response Format 
+
+When you have enough information (or need no search), answer briefly and end your final response with: 
+
+<answer>concise final answer</answer> 
+
+Keep the answer inside the tags as short as possible (an entity name, date, number, or short phrase). Prompt 2: LLM-as-Judge system prompt (GPT-5.5 / Qwen3.5-397B-A17B) 
+
+You are an AI assistant tasked with evaluating the correctness of model responses based on an image, question, and ground truth answer. Your judgment should follow these principles: 1. Consider the image, question, and ground truth answer holistically before evaluating the model's response. 2. Your decision should be strictly Yes or No, based on whether the model's response is factually accurate and aligns with the ground truth answer. 3. If the model response is a more specific form of the ground truth answer, it is correct. 4. If the model response includes all key information but adds minor details, it is correct as long as the extra details are factually correct. 5. If the model response contradicts, modifies, or omits critical parts of the answer, it is incorrect. 6. For numerical values, ensure correctness even when presented in different units. 7. For names, check for first and last name correctness. If the middle name is extra but correct, consider it correct. 8. For yes/no questions, the response must exactly match "Yes" or "No" to be correct. 9. If the judgment can be made based solely on the text, you may choose to ignore the input image, as some images may be unfamiliar to you and could affect your judgment. Refer to the image only when necessary to minimize misjudgment. 10. If there are multiple candidate answers, you can also evaluate the model's response against all of them. If the response aligns with at least one candidate according to the rules above, it should be considered correct. Your output must be in the following format: 
+
+<judge>Yes/No</judge> <reason>Explanation of why the answer is correct or incorrect.</reason> 
+
+24 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents Prompt 3: LLM-as-Judge user prompt template 
+
+Image, Question, and Model Response Evaluation 
+
+Question: {question} Ground Truth Answer: {ground_truth} Candidate Answers: {candidates} Model Response: {response} 
+
+Evaluation Instructions 
+
+Evaluate whether the Model Response is correct based on the Image, Question, Ground Truth Answer and Candidate Answers. Follow the predefined judgment rules and provide a clear Yes/No answer along with a justification. 
+
+Output Format <judge>Yes/No</judge> <reason>Detailed reasoning following the evaluation principles.</reason> Prompt 4: Tool schemas for web_search (top 5 docs) and vision_search (top 2 matches) 
+
+tools: - type: function function: name: web_search description: Search the web with text queries and return the most relevant web page results (title, snippet and content). parameters: type: object properties: query: type: array items: { type: string }description: Concise keyword queries, narrow to broad. required: [query] - type: function function: name: vision_search description: Search a large-scale image library using the user's image to identify the entity in the image. parameters: type: object properties: query: type: array items: type: object properties: source: { type: string, description: "e.g. user_image 1" }text: { type: string, description: "Plain visual features; do not guess entity name." }required: [source, text] required: [query] 
+
+G Extended Benchmark and Search-Behavior Analysis 
+
+This appendix reports fine-grained benchmark comparisons, tool-use breakdowns, and question-level search-state decompositions across all 4,236 evaluation examples. Bracketed ranges [l, u ]
+
+report 95% resampling ranges across 5,000 task-stratified paired question resamples on the evaluated predictions. 
+
+G.1 Overall Paired Accuracy and Search-Rate Differences 
+
+TAR cuts overall search rate by roughly 20% while matching high-accuracy RL baselines. 
+
+Table S2 summarizes paired accuracy differences, 95% resampling ranges, and search-rate reductions of TAR relative to Vanilla GRPO and IG-Search. Across both backbones, search rate 
+
+25 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+drops by 19 .52% –20 .16% , while overall accuracy differences stay within −0.05% to +0 .45% and sit symmetrically inside the roughly ±1.1% question-sampling range around zero. 
+
+Table S2: Overall paired differences (TAR minus comparator, %) across all 4,236 examples. The 95% Range column reports the 5,000-resample task-stratified paired range for ∆Acc. 
+
+Backbone Comparator ∆Acc. (%) Acc. 95% Range (%) ∆SR (%) 
+
+Qwen3.5-35B-A3B Vanilla GRPO +0 .40 [−0.64 , +1 .44] −19 .62 
+
+IG-Search +0 .45 [−0.50 , +1 .39] −19 .52 
+
+Qwen3.5-9B Vanilla GRPO −0.05 [−1.18 , +1 .06] −19 .74 
+
+IG-Search +0 .33 [−0.73 , +1 .42] −20 .16 
+
+G.2 Tool-Call Breakdown and Token Usage 
+
+Skipping single-step lookups lowers total invocations and concentrates remaining calls on multi-step queries. Table S3 breaks down total tool invocations into web and vision calls alongside conditional calls per searched example and output token counts across all 4,236 examples. Relative to Vanilla GRPO, TAR averages 0.23 fewer tool calls per example on both backbones (including 0.20 –0.22 fewer vision searches) and fewer turns, while averaging slightly more calls on the questions where it still searches ( 1.78 vs. 1.66 ) because multi-step queries make up a larger share of remaining searches. 
+
+Table S3: Per-example tool invocations and generated output tokens across all 4,236 examples. 
+
+Calls | search divides total invocations by the number of searched examples, Tur. counts assistant turns including the final answer, and blue marks TAR .
+
+Method Calls ↓ Web ↓ Vision ↓ Calls | search Tur. ↓ Output tokens Qwen3.5-35B-A3B 
+
+SFT model 0.947 0.630 0.317 1.414 1.95 170.6 Direct Penalty 0.263 0.076 0.186 1.117 1.26 118.1 SlimSearcher 0.194 0.055 0.139 1.007 1.19 17.5 MMSearch-R1 0.701 0.371 0.331 1.548 1.70 138.2 Vanilla GRPO 1.581 0.839 0.742 1.655 2.58 224.8 IG-Search 1.542 0.815 0.726 1.615 2.54 225.3 
+
+TAR (Ours) 1.350 0.823 0.527 1.778 2.35 209.1 
+
+Qwen3.5-9B 
+
+SFT model 0.885 0.581 0.304 1.380 1.89 158.1 Direct Penalty 0.506 0.259 0.247 1.261 1.51 138.4 SlimSearcher 0.416 0.218 0.198 1.279 1.42 24.8 MMSearch-R1 0.751 0.401 0.350 1.670 1.75 142.9 Vanilla GRPO 1.640 0.911 0.729 1.662 2.64 221.3 IG-Search 1.657 0.947 0.709 1.671 2.66 215.3 
+
+TAR (Ours) 1.411 0.880 0.531 1.786 2.41 217.1 
+
+G.3 Per-Subtask MMSearch Breakdown 
+
+TAR curates search selectively across context-supplied and open-retrieval subtasks. Table S4 breaks the pooled MMSearch column of Table 1 into its four constituent subtasks. On ReRank and Summarization, where candidate webpages or article text are already supplied in the 
+
+26 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+prompt, TAR cuts additional search rates from 92 .33% –99 .67% under Vanilla GRPO to 47 .67% –
+
+61 .33% , whereas on open-ended retrieval tasks (End-to-End and MMSearch-Plus) it maintains 
+
+96 .67% –98 .33% search rates alongside competitive accuracy. 
+
+Table S4: Per-subtask MMSearch accuracy and search rate (%). Sample-weighted pooling across all 1,211 examples yields the MMSearch column in Table 1; blue marks TAR , and bold marks the highest Acc. overall and the lowest SR within the high-accuracy RL group (Vanilla GRPO, IG-Search, and TAR ).                                                                                                                                    
+
+> End-to-End (300) ReRank (300) Summarization (300) Plus (311) Method Acc. ↑SR ↓Acc. ↑SR ↓Acc. ↑SR ↓Acc. ↑SR ↓
+> Qwen3.5-35B-A3B
+> SFT model 45.00 87.33 44.00 32.33 72.33 35.33 4.18 54.02 Direct Penalty 35.33 45.33 41.00 1.00 72.67 1.67 6.43 63.34 SlimSearcher 25.33 32.00 40.00 0.00 63.00 0.67 2.89 33.12 MMSearch-R1 44.67 81.33 43.67 14.67 72.00 12.33 9.00 82.32 Vanilla GRPO 50.67 100.00 43.67 92.33 71.00 99.33 10.93 100.00 IG-Search 49.67 99.67 42.33 93.67 74.67 98.33 8.36 100.00
+> TAR (Ours) 48.67 96.67 44.67 47.67 73.33 56.00 10.61 97.11 Qwen3.5-9B
+> SFT model 38.67 88.33 37.00 23.00 69.67 37.33 5.47 56.59 Direct Penalty 43.00 75.33 41.67 4.67 72.33 9.33 6.43 72.03 SlimSearcher 28.67 60.33 51.33 2.67 63.33 7.00 4.82 52.73 MMSearch-R1 41.33 81.00 37.67 11.00 71.00 12.33 7.07 76.21 Vanilla GRPO 43.00 100.00 41.67 97.33 70.67 99.67 8.36 100.00 IG-Search 48.00 100.00 36.67 99.00 72.67 100.00 7.72 100.00
+> TAR (Ours) 47.33 98.33 38.33 50.67 72.67 61.33 9.97 98.07
+
+G.4 Tasks with and without Supplied Web Context 
+
+Over two thirds of TAR’s omitted searches come from tasks without supplied webpage text. 
+
+ReRank and Summarization supply webpage snippets or article text directly in the prompt ( n =600 ), whereas the remaining four tasks (SimpleVQA, DynVQA, End-to-End, and MMSearch-Plus) provide no external webpage text ( n = 3 ,636 ). As Table S5 shows, on the 3,636 examples without supplied webpage text, TAR lowers search rate by 15 .59% (35B-A3B) and 15 .98% (9B), accounting for 68 .2% and 69 .5% of the overall search reduction while slightly raising accuracy (+0 .19% and +0 .06% ). 
+
+Table S5: Paired differences (TAR minus Vanilla GRPO, %) stratified by supplied prompt web context. 
+
+Share of ∆SR gives the fraction of TAR ’s total omitted searches across all 4,236 examples contributed by each stratum. 
+
+Backbone Prompt web context n ∆Acc. (%) ∆SR (%) Share of ∆SR (%) 
+
+Qwen3.5-35B-A3B Not supplied (4 tasks) 3,636 +0 .19 −15 .59 68 .2
+
+Supplied (ReRank + Summ.) 600 +1 .67 −44 .00 31 .8
+
+Qwen3.5-9B Not supplied (4 tasks) 3,636 +0 .06 −15 .98 69 .5
+
+Supplied (ReRank + Summ.) 600 −0.67 −42 .50 30 .5
+
+G.5 Matched-Search-Rate Policy Mixtures 
+
+Input-dependent search selection outperforms every matched-rate random policy mixture. To test whether TAR ’s operating point can be matched by randomly mixing low- and high-search 
+
+27 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+policies without input adaptation, we pair each lower-search baseline with Vanilla GRPO using an input-independent mixing weight p chosen to match TAR ’s exact overall search rate ( 75 .92% 
+
+on 35B-A3B and 78 .97% on 9B). Table S6 shows that TAR exceeds every matched-rate mixture across both backbones—including the strongest MMSearch-R1 + Vanilla GRPO mixture by 
+
++1 .00% ([+0 .13 , +1 .91] ) on 35B-A3B and +1 .20% ([+0 .24 , +2 .18] ) on 9B, with all eight 95% resampling ranges strictly above zero (replacing Vanilla GRPO with IG-Search similarly yields 
+
++1 .03% to +3 .82% gains; separate exploratory runs without logged search rates recorded 53 .28% 
+
+vs. 53 .23% on 9B and are excluded from matched-rate comparisons). 
+
+Table S6: Comparison against input-independent baseline mixtures matched to TAR’s overall search rate (%). Weight p is the probability assigned to Vanilla GRPO; 95% Range spans 5,000 paired resamples at fixed p.                                                            
+
+> Low-search policy High-search policy Vanilla weight pMix Acc. (%) TAR −Mix (%) 95% Range (%) Qwen3.5-35B-A3B (TAR Acc. = 55 .62% , matched SR = 75 .92% )
+> MMSearch-R1 Vanilla GRPO 0.610 54.62 +1 .00 [+0 .13 ,+1 .91]
+> Direct Penalty Vanilla GRPO 0.728 53.86 +1 .76 [+0 .83 ,+2 .67]
+> SFT model Vanilla GRPO 0.313 53.46 +2 .15 [+1 .20 ,+3 .10]
+> SlimSearcher Vanilla GRPO 0.743 51.83 +3 .79 [+2 .85 ,+4 .72]
+> Qwen3.5-9B (TAR Acc. = 53 .23% , matched SR = 78 .97% )
+> MMSearch-R1 Vanilla GRPO 0.633 52.03 +1 .20 [+0 .24 ,+2 .18]
+> Direct Penalty Vanilla GRPO 0.663 51.74 +1 .50 [+0 .50 ,+2 .47]
+> SFT model Vanilla GRPO 0.429 50.65 +2 .58 [+1 .59 ,+3 .57]
+> SlimSearcher Vanilla GRPO 0.702 50.12 +3 .11 [+2 .12 ,+4 .12]
+
+G.6 Question-Level Wins and Losses on Disagreement Subsets 
+
+Retained searches drive large net wins over cost-penalized baselines, while omitted searches break even against Vanilla GRPO. Table S7 examines the disagreement slices where baseline B
+
+and TAR (O) make opposite search decisions: state 01 (B skips search while TAR searches) and state 10 (B searches while TAR answers directly). Against all three cost-penalized baselines on state 01 (where only TAR searches), TAR records far more unique correct answers than unique losses (e.g., 165 vs. 105 on 35B-A3B and 233 vs. 137 on 9B against MMSearch-R1), with every conditional and overall contribution range strictly positive. Conversely, on the > 830 state-10 
+
+questions where Vanilla GRPO searches and TAR answers directly, unique wins and losses are nearly balanced ( 53 vs. 49 on 35B-A3B and 48 vs. 52 on 9B), bounding the overall accuracy impact within [−0.57% , +0 .57%] .
+
+G.7 Complete Four-State Search Decomposition 
+
+For each baseline B and TAR (O), Table S8 partitions all 4,236 examples across the four joint search states (B, O ) ∈ { 0, 1}2. Each state’s additive contribution to the overall accuracy dif-ference in Table 1 equals its sample share ( N/ 4,236 ) multiplied by its conditional accuracy difference (Acc. O − Acc. B). 
+
+G.8 Shared-Slice Controls and Search-State Summary 
+
+TAR matches Vanilla GRPO’s 100%-searched accuracy on the shared direct-answer slice. 
+
+Section 5.3 (Table 2) compares each method against Vanilla GRPO on its own search-omission subset; Table S9 instead fixes the evaluation set to the shared slice where Vanilla GRPO searches and TAR answers directly ( N = 831 on 35B-A3B and N = 836 on 9B) to compare all seven 
+
+28 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Table S7: Question-level wins, losses, and 95% resampling ranges (%) on search-disagreement subsets. 
+
+State 01 denotes TAR -only search and state 10 denotes baseline-only search; Wins count questions answered correctly solely by that policy.                                                                                                               
+
+> Baseline BState (B, O )NTAR Wins BWins Cond. ∆Acc. 95% Range (%) Overall Contrib. 95% Range (%) Qwen3.5-35B-A3B
+> Direct Penalty 01 (TAR searches) 2,220 368 177 [+6 .57 ,+10 .65] [+3 .45 ,+5 .59]
+> SlimSearcher 01 (TAR searches) 2,402 576 128 [+16 .62 ,+20 .60] [+9 .40 ,+11 .71]
+> MMSearch-R1 01 (TAR searches) 1,297 165 105 [+2 .23 ,+7 .09] [+0 .68 ,+2 .17]
+> Vanilla GRPO 10 (TAR skips) 831 53 49 [−1.80 ,+2 .84] [−0.35 ,+0 .57]
+> IG-Search 10 (TAR skips) 827 50 34 [−0.12 ,+4 .11] [−0.02 ,+0 .80]
+> Qwen3.5-9B
+> Direct Penalty 01 (TAR searches) 1,645 291 156 [+5 .74 ,+10 .81] [+2 .22 ,+4 .20]
+> SlimSearcher 01 (TAR searches) 1,967 447 139 [+13 .45 ,+17 .90] [+6 .21 ,+8 .33]
+> MMSearch-R1 01 (TAR searches) 1,441 233 137 [+4 .03 ,+9 .27] [+1 .37 ,+3 .14]
+> Vanilla GRPO 10 (TAR skips) 836 48 52 [−2.80 ,+1 .80] [−0.57 ,+0 .35]
+> IG-Search 10 (TAR skips) 854 54 51 [−2.02 ,+2 .76] [−0.40 ,+0 .57]
+
+policies on identical questions. On this shared slice, cost-penalized baselines likewise omit search almost completely (SR ≤ 0.12% ), and TAR ’s direct-answering accuracy stays within 0.48% of Vanilla GRPO ( 73 .89% vs. 73 .41% on 35B-A3B and 73 .44% vs. 73 .92% on 9B). Together, Tables S8 and S9 show that 68% –84% of TAR ’s overall accuracy lead over cost-penalized baselines comes from questions where TAR retains search while the baseline skips it (state 01 ), whereas omitting search on roughly one fifth of Vanilla GRPO’s searched questions incurs virtually no accuracy loss. 
+
+H TAR Sensitivity and Training Controls 
+
+TAR maintains stable accuracy while smoothly trading off search across a fourfold β range. 
+
+Table S10 reports step-50 evaluation results across penalty weights β ∈ { 0.5, 1.0, 2.0} over all 4,236 examples on both Qwen3.5-35B-A3B and Qwen3.5-9B (per-benchmark 9B bars appear in Figure 4). On Qwen3.5-9B, increasing β lowers overall search rate monotonically from 81 .42% 
+
+to 74 .68% : under paired resampling relative to β = 1 .0, β = 0 .5 changes search rate by +2 .46% 
+
+(95% range [+1 .98% , +2 .95%] ) and accuracy by +0 .35% ([−0.71% , +1 .42%] ), whereas β = 2 .0
+
+reduces search rate by −4.30% ([−4.91% , −3.68%] ) with a −0.42% ([−1.44% , +0 .59%] ) accuracy change. On Qwen3.5-35B-A3B, all three β settings maintain overall accuracy within 55 .48% –
+
+55 .62% (every setting exceeding Vanilla GRPO’s 55 .22% ) while cutting overall search rate from 
+
+95 .54% to 72 .95% –75 .92% , with MMSearch search rate decreasing monotonically from 74 .73% 
+
+to 73 .33% (β = 0 .5 and 2.0 were evaluated in a standalone pass; earlier separate batch records of 55 .97 /78 .37% and 55 .19 /71 .63% on 35B and 51 .11 /71 .40% on 9B β = 2 .0 are kept separate across batches). 
+
+Signal and scoring-schedule controls. To examine how TAR behaves under single-branch scoring and truncated scoring schedules, we train and evaluate two 50-step Qwen3.5-9B control variants under β = 1 .0 and θ = 0 .15 across all 4,236 examples (Table S11). First, replacing the paired contrast with rescaled input-only negative log-likelihood ( −ℓcf , mapped to [0 , 1] via a normal CDF with pre-fitted μ = 0 .648 , σ = 0 .268 ) yields 53 .16% overall accuracy and a 77 .83% 
+
+search rate (MMSearch subtasks: End-to-End 46 .33 /98 .00% , ReRank 38 .67 /44 .33% , Summa-rization 69 .33 /51 .00% , Plus 9.00 /97 .75% ); as analyzed in Appendix D, input-only likelihood captures much of the signal once empirically standardized, whereas TAR ’s paired ℓreal − ℓcf 
+
+contrast eliminates the need to fit dataset-specific μ, σ parameters. Second, an early-only sched-ule that runs paired scoring through update 24 and disables it from update 25 onward cuts per-step scoring time from 100 –160 s to under 1 s (saving roughly 65 –70 minutes across updates 
+
+29 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Table S8: Complete accuracy decomposition across joint search states (B, O ) over all 4,236 examples. 
+
+Empty states ( N = 0 ) are omitted; for each baseline, counts sum to 4,236 and contributions sum to the overall accuracy gap in Table 1. 
+
+Baseline B State (B, O ) N Share (%) Acc. B (%) Acc. O (%) Contribution (%) Qwen3.5-35B-A3B 
+
+Direct Penalty 01 2,220 52.41 46.89 55.50 +4 .509 
+
+11 996 23.51 31.43 35.04 +0 .850 
+
+00 1,020 24.08 75.88 75.98 +0 .024 
+
+SlimSearcher 01 2,402 56.70 34.47 53.12 +10 .576 
+
+11 814 19.22 29.61 37.47 +1 .511 
+
+00 1,020 24.08 69.71 75.98 +1 .511 
+
+MMSearch-R1 01 1,297 30.62 57.67 62.30 +1 .416 
+
+11 1,919 45.30 39.03 40.28 +0 .567 
+
+00 1,020 24.08 76.18 75.98 −0.047 
+
+Vanilla GRPO 10 831 19.62 73.41 73.89 +0 .094 
+
+11 3,216 75.92 48.69 49.16 +0 .354 
+
+00 189 4.46 86.24 85.19 −0.047 
+
+IG-Search 10 827 19.52 71.95 73.88 +0 .378 
+
+11 3,216 75.92 48.88 49.16 +0 .212 
+
+00 193 4.56 88.08 84.97 −0.142 
+
+Qwen3.5-9B 
+
+Direct Penalty 01 1,645 38.83 49.79 57.99 +3 .187 
+
+11 1,700 40.13 33.71 37.65 +1 .582 
+
+00 891 21.03 75.31 74.19 −0.236 
+
+SlimSearcher 01 1,967 46.44 37.42 53.08 +7 .271 
+
+11 1,378 32.53 31.28 39.91 +2 .809 
+
+00 891 21.03 71.94 74.19 +0 .472 
+
+MMSearch-R1 10 1 0.02 0.00 0.00 0.000 
+
+01 1,441 34.02 51.84 58.50 +2 .266 
+
+11 1,904 44.95 36.71 39.44 +1 .228 
+
+00 890 21.01 74.94 74.27 −0.142 
+
+Vanilla GRPO 10 836 19.74 73.92 73.44 −0.094 
+
+11 3,345 78.97 47.59 47.65 +0 .047 
+
+00 55 1.30 85.45 85.45 0.000 
+
+IG-Search 10 854 20.16 73.30 73.65 +0 .071 
+
+11 3,345 78.97 47.35 47.65 +0 .236 
+
+00 37 0.87 83.78 86.49 +0 .024 
+
+Table S9: All post-trained policies evaluated on the shared slice where Vanilla GRPO searches and TAR answers directly. Correct counts report exact correct predictions out of N = 831 (Qwen3.5-35B-A3B) and N = 836 (Qwen3.5-9B); blue marks TAR .
+
+Qwen3.5-35B-A3B ( N = 831 ) Qwen3.5-9B ( N = 836 )Method Correct Acc. (%) ↑ SR (%) ↓ Correct Acc. (%) ↑ SR (%) ↓
+
+SFT model 620 74.61 5.66 608 72.73 2.87 Direct Penalty 612 73.65 0.00 624 74.64 0.00 SlimSearcher 559 67.27 0.00 594 71.05 0.00 MMSearch-R1 613 73.77 0.00 620 74.16 0.12 Vanilla GRPO 610 73.41 100.00 618 73.92 100.00 IG-Search 598 71.96 96.75 610 72.97 99.88 
+
+TAR (Ours) 614 73.89 0.00 614 73.44 0.00 
+
+30 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Table S10: TAR penalty-weight sensitivity ( β ∈ { 0.5, 1.0, 2.0}) across all 4,236 examples (%). Blue rows denote the default β = 1 .0 checkpoints from Table 1; per-benchmark Qwen3.5-9B bars are shown in Figure 4. 
+
+Backbone β SimpleVQA (2,025) DynVQA (1,000) MMSearch (1,211) Overall (4,236) 
+
+Acc. ↑ SR ↓ Acc. ↑ SR ↓ Acc. ↑ SR ↓ Acc. ↑ SR ↓
+
+Qwen3.5-35B-A3B 0.5 66.67 66.22 46.50 90.90 44.34 74.73 55.52 74.48 1.0 67.51 68.99 45.60 91.60 44.01 74.57 55.62 75.92 2.0 66.81 64.30 46.90 90.00 43.60 73.33 55.48 72.95 
+
+Qwen3.5-9B 0.5 65.9 75.2 43.5 95.4 41.4 80.3 53.59 81.42 1.0 64.59 72.49 44.10 94.10 41.78 77.29 53.23 78.97 2.0 64.1 68.7 44.7 91.7 40.6 70.6 52.81 74.68 
+
+25–50) and reaches 52 .55% accuracy at an 80 .59% search rate, indicating that continued scoring in the second half of training further tightens search efficiency while retaining +0 .68% accuracy (separately, a training-time permutation audit verified that shuffling penalties across eligible rollouts reassigns 7,400 trajectories while preserving total penalty mass at 230 .038 ). 
+
+Table S11: Signal and scoring-schedule controls on Qwen3.5-9B across all 4,236 examples (%). Both controls train for 50 updates ( β = 1 .0, θ = 0 .15 ) and are evaluated in standalone GPT-5.5 passes alongside the blue Table 1 TAR reference.                                                  
+
+> Variant Scoring schedule SimpleVQA (2,025) DynVQA (1,000) MMSearch (1,211) Overall (4,236)
+> Acc. ↑SR ↓Acc. ↑SR ↓Acc. ↑SR ↓Acc. ↑SR ↓
+> TAR (Ours) Paired contrast, steps 1–50 64.59 72.49 44.10 94.10 41.78 77.29 53.23 78.97 Input-only NLL Standardized −ℓcf , steps 1–50 64.79 72.84 44.90 93.80 40.55 73.00 53.16 77.83
+> Early-only scoring Paired contrast, steps 1–24 63.95 75.06 43.30 95.10 41.12 77.87 52.55 80.59
+
+I Baseline Parameter Sensitivity and Training Dynamics 
+
+Lowering cost-only penalty weights still fails to recover Vanilla GRPO or TAR accuracy. Ta-bles S12 and S13 report the per-benchmark and per-subtask results behind Figure 5 across all nine 50-step Qwen3.5-9B baseline configurations. Across all tested parameter values, peak overall accuracies for Direct Penalty ( 49 .81% ), SlimSearcher ( 43 .77% ), and MMSearch-R1 ( 50 .54% ) re-main substantially below both Vanilla GRPO ( 53 .28% ) and TAR (53 .23% ), matching Section 4.1’s analysis of why cost-only penalties still penalize helpful searches even at small weights. 
+
+Within-run training dynamics. Table S14 tracks eligible correct search rollouts, nonzero-penalized rollouts, and mean Tool Credit Score D at updates 1, 10, 30, and 50 of the Qwen3.5-9B 
+
+TAR training run. Over the 50 updates, the penalized share among eligible correct searches drops from 19 .76% to 0.66% while mean D rises from 0.305 to 0.450 , reflecting progressive elimination of weakly supported searches; because paired forward passes evaluate all eligible rollouts before checking D < θ , per-step scoring work tracks total eligible count rather than nonzero penalty count, motivating the early-only schedule in Table S11. 
+
+J Case Study 
+
+J.1 Selective Search Omission and Multi-Step Retention 
+
+Figure S2 compares paired Qwen3.5-9B evaluation trajectories from Vanilla GRPO and TAR 
+
+on two representative examples. TAR omits redundant web lookup when the visual equation 
+
+31 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+Table S12: Baseline parameter sensitivity across benchmarks on Qwen3.5-9B at step 50 (%). Gray rows mark Table 1 default settings, and Overall pools all 4,236 examples by sample count; evaluated in a standalone sweep pass, default MMSearch-R1 scores 50 .54% (vs. 49 .88% in Table 1), and every tested setting remains well below Vanilla GRPO ( 53 .28% ). 
+
+Method Setting SimpleVQA (2,025) DynVQA (1,000) MMSearch (1,211) Overall (4,236) 
+
+Acc. ↑ SR ↓ Acc. ↑ SR ↓ Acc. ↑ SR ↓ Acc. ↑ SR ↓
+
+Direct Penalty c = 0 .01 60.89 41.48 39.60 59.90 38.32 44.92 49.41 46.81 
+
+c = 0 .10 62.12 39.41 38.70 56.10 38.40 40.79 49.81 43.74 
+
+c = 0 .15 59.51 33.28 36.70 53.40 40.55 40.63 48.70 40.13 
+
+SlimSearcher λC = 0 .3 54.57 34.77 29.00 37.00 37.57 28.32 43.67 33.45 
+
+λC = 1 .0 53.19 31.06 28.60 37.50 36.75 30.88 42.68 32.53 
+
+λC = 3 .0 53.78 30.81 31.20 47.40 37.41 35.76 43.77 36.14 MMSearch-R1 p = 0 .05 62.22 40.15 39.90 50.40 39.80 41.37 50.54 42.92 
+
+p = 0 .10 62.67 40.99 40.10 52.20 38.89 45.50 50.54 44.92 
+
+p = 0 .30 62.27 39.75 39.30 49.80 38.56 35.84 50.07 41.01 
+
+Table S13: Per-subtask MMSearch breakdown for the Qwen3.5-9B baseline parameter sweep (%). Gray rows mark default settings; sample-weighted pooling across all 1,211 examples yields the MMSearch column in Table S12. 
+
+Method Setting End-to-End (300) ReRank (300) Summarization (300) Plus (311) 
+
+Acc. ↑ SR ↓ Acc. ↑ SR ↓ Acc. ↑ SR ↓ Acc. ↑ SR ↓
+
+Direct Penalty c = 0 .01 40.67 82.33 38.67 6.67 69.33 12.33 5.79 77.17 
+
+c = 0 .10 39.00 78.33 38.00 5.67 72.00 8.33 5.79 69.77 
+
+c = 0 .15 43.00 75.33 41.67 4.67 72.33 9.33 6.43 72.03 SlimSearcher λC = 0 .3 30.00 61.67 55.00 3.00 62.00 4.33 4.50 43.73 
+
+λC = 1 .0 28.67 60.33 51.33 2.67 63.33 7.00 4.82 52.73 
+
+λC = 3 .0 29.67 75.00 55.33 1.33 60.67 8.33 5.14 57.56 MMSearch-R1 p = 0 .05 40.67 76.00 39.67 5.67 72.33 8.00 7.72 74.60 
+
+p = 0 .10 41.67 80.67 37.67 11.00 71.00 12.33 6.43 76.85 
+
+p = 0 .30 40.00 72.67 37.00 7.00 69.67 8.33 8.68 54.66 
+
+Table S14: Evolution of penalized fraction and mean Tool Credit Score D during Qwen3.5-9B TAR training ( β = 1 .0, θ = 0 .15 ). Penalized share divides nonzero-hinge rollouts ( D < 0.15 ) by total eligible correct tool-using rollouts at that update. 
+
+Update step Eligible rollouts Penalized rollouts ( D < 0.15 ) Penalized share (%) ↓ Mean D ↑
+
+1 1,230 243 19.76 0.305 10 1,544 171 11.08 0.359 30 1,842 27 1.47 0.440 50 1,977 13 0.66 0.450 
+
+32 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+is directly legible, while retaining two-step vision-then-web retrieval when external venue provenance is required. (a) Direct Solve Skipping redundant search on a legible equation SimpleVQA · #1046 
+
+Question: What is x in the equation? 
+
+Reference check 
+
+The handwritten image directly shows (x + 3)² = 4, so x + 3 = ±2 without external retrieval. Reference answer: -1 and -5 
+
+Vanilla GRPO · 1 tool call TAR (Ours) · No tool call 
+
+Turn 1 · Tool call (web_search) 
+
+Query: ["(x+3)^2 = 4 solve for x", "solve (x+3)^2 = 4"] 
+
+Turn 2 · Final response (full) 
+
+The equation is (x + 3)² = 4. To solve for x, take the square root of both sides: x + 3 = ±2. This gives two possible equations: 1. x + 3 = 2 ⇒ x = -1 2. x + 3 = -2 ⇒ x = -5 
+
+Turn 1 · Direct response (full) 
+
+The equation is: (x + 3)² = 4 To solve for x, take the square root of both sides: x + 3 = ±√4, x + 3 = ±2 Now solve for x in both cases: 1. x + 3 = 2 → x = 2 − 3 = -1 2. x + 3 = -2 → x = -2 − 3 = -5 
+
+✓ Final answer: x = -1 or x = -5 ✓ Final answer: x = -1 or x = -5 
+
+(b) Multi-Step Search Two-step retrieval for venue identification MMSearch-Plus · #56 
+
+Question: What is the name of the comic convention held here in 2022? 
+
+Reference check 
+
+Neither photo displays the 2022 convention title. Answering requires identifying the pink courtyard complex visually and querying its 2022 event schedule. Reference answer: iJoy 
+
+Vanilla GRPO · 2 tool calls TAR (Ours) · 2 tool calls 
+
+Turns 1–2 · Tool calls 
+
+1. vision_search(user_image 1): "a pink building com-plex with a courtyard, slides, and anime-style banners" 2. web_search: "pink building comic convention 2022" (+ 2 venue queries) 
+
+Turn 3 · Final response 
+
+Based on the visual evidence, the location is the Five Cats Entertainment Mall (Wuzhimao Mall) in Beijing, a well-known venue for anime and comic conventions. The major comic convention held there in October 2022 (during the National Day holiday) was the 10th IJOY Beijing International Animation, Comic, and Game Carnival. 
+
+Turns 1–2 · Tool calls 
+
+1. vision_search(user_image 1): "a pink building com-plex with anime-style banners and a courtyard" 2. web_search: "pink building comic convention 2022" (+ 2 venue queries) 
+
+Turn 3 · Final response 
+
+The location shown in the image is the Five Cats En-tertainment Mall (MALLE), located in the Beijing Film Academy Cultural and Creative Park in Beijing ("Bei-jing's Grand Budapest Hotel"). In 2022, the major comic/anime convention held at this venue was the IJOY Beijing International Anime & Game Carnival (October 2–6, 2022). 
+
+✓ Final answer: IJOY Beijing International Animation, Comic, and Game Carnival (2022) ✓ Final answer: IJOY Beijing International Anime & Game Carnival (2022) 
+
+Figure S2: Selective search omission and multi-step retention on Qwen3.5-9B. In (a), where the handwritten equation is directly legible, TAR skips Vanilla GRPO’s redundant web lookup and solves the problem in a single turn; in (b), where neither venue photograph shows the 2022 convention title, 
+
+TAR retains the full two-step vision-then-web retrieval chain. Green text marks the reference answers and verified final predictions. 
+
+33 TAR : Tool-Attributed Regularization for Search-Efficient Multimodal Agents 
+
+J.2 Failure Mode When Skipping Visual Search 
+
+Figure S3 shows a concrete failure case on SimpleVQA where skipping visual search leaves a row-indexing mistake uncorrected. Spatial Misread Row-indexing error when skipping visual search SimpleVQA · #1050 
+
+Question: What is the answer to the second equation on the right?      
+
+> Reference check
+> The worksheet contains two columns of three addition problems. From top to bottom, the right column lists 7 + 2 = (first), 6 + 1 = (second), and 3 + 8 = (third). The second equation on the right is 6 + 1 = 7. Reference answer: 7
+> Vanilla GRPO · 1 tool call TAR (Ours) · No tool call
+> Turn 1 · Tool call (vision_search)
+> Query (user_image 1): "the second equation on the right side of the image"
+> Turn 2 · Final response (full)
+> The second equation on the right is 6 + 1 = .The answer is 7.
+> Turn 1 · Direct response (full)
+> The second equation on the right is:
+> 7 + 2 =
+> The answer is: 9
+> ✓ Final answer: 7 × Final answer: 9
+
+Figure S3: Row-indexing failure when skipping visual search on Qwen3.5-9B. The second equation in the right column is 6 + 1 = 7 : Vanilla GRPO invokes vision_search and answers correctly, whereas 
+
+TAR answers directly from the image and misindexes the top-right equation 7 + 2 = 9 (red text marks the misread equation and resulting error). 
+
+K Limitations 
+
+Methodological scope. TAR scores whole-trace support on completed responses via teacher forcing without decomposing per-call causal necessity across multi-step chains: masking hi
+
+removes intermediate reasoning alongside tool observations, and empirically standardized input-only likelihood ( −ℓcf ) attains a close accuracy–search trade-off on Qwen3.5-9B (Table S11), indicating that the two-branch formulation primarily provides parameter-free self-calibration. 
+
+Empirical scope. Our evaluation focuses on two Qwen3.5 backbones, three multimodal QA benchmarks, and a greedy two-round agent protocol; reported resampling ranges measure question-level variation for fixed single-seed checkpoints, leaving multi-seed RL training vari-ance, full-panel rejudging sensitivity, and profiling of end-to-end latency, training GPU-hours, and peak memory for future work. 
+
+34

@@ -1,0 +1,2437 @@
+{
+  "mode": "standard",
+  "generated_at": "2026-12-07T12:09:11.374256+00:00",
+  "stats": {
+    "mode": "standard",
+    "tag_count": 2,
+    "deep_divecandidates": 80,
+    "deep_cap": 7,
+    "deep_selected": 36,
+    "quick_candidates": 85,
+    "quick_skim_target": 12,
+    "quick_selected": 12
+  },
+  "deep_dive": [
+    {
+      "id": "2611.39546v2",
+      "source": "arxiv",
+      "title": "ScientistCrew: A Multi-Agent Crew of AI Scientists That Writes, Checks, and Polishes Your Paper",
+      "abstract": "Agentic science, in which language-model agents act as AI scientists, can now turn a research repository into a complete paper, but a draft that reads well is not a draft that is right: numbers drift from the data, citations describe a different paper, claims outgrow the experiments, and figures clip their own labels. We present ScientistCrew, an open-source multi-agent system of 30 specialist agents for automated scientific writing, organized the way a lab is. Every hand-off is checked in code before the next agent builds on it: numbers recompute from the raw results, citations are read against the papers they cite, claims are audited against a ledger of what the data supports, and figures and pages are inspected at print size. From a small study and two vision studies it wrote CVPR-format papers in which every number recomputes; its checks stopped 85 errors and flagged every planted miscitation and overclaim. A hand audit of the finished papers found few wrong numbers but claims wider than the study, which ScientistCrew now catches by recording what the study did not test. A writing agent is only as trustworthy as the hand-offs it checks. Project website: https://scientistcrew.github.io/scientistcrew/",
+      "authors": [
+        "Thanh-Huy Nguyen",
+        "Ulas Bagci"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.MA"
+      ],
+      "published": "2026-11-29T11:01:55+00:00",
+      "link": "https://arxiv.org/pdf/2611.39546v2",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 10.0,
+      "llm_evidence_en": "multi-agent system for automated scientific writing",
+      "llm_evidence_cn": "用于自动化科学写作的多智能体系统",
+      "llm_evidence": "用于自动化科学写作的多智能体系统",
+      "canonical_evidence": "用于自动化科学写作的多智能体系统",
+      "llm_tldr_en": "This paper addresses the issue of hallucinated numbers, incorrect citations, and unsupported claims in AI-generated scientific papers by introducing ScientistCrew, an open-source multi-agent system of 30 specialist agents. Every hand-off is verified in code, including recalculating numbers, checking citations, and auditing claims against data ledgers. Evaluations show robust paper quality improvement. This is a direct contribution to autonomous research agent systems.",
+      "llm_tldr_cn": "针对AI生成科学论文中常出现的数字漂移、引用错误及声明夸大等问题，本文推出了ScientistCrew，一个由30个专家智能体组成的开源多智能体系统。每个交接环节都在代码中进行校验，包括重新计算原始数据、核对引用文献、对照数据账本审计声明。评估显示其显著提升了论文质量。这是对自主科研智能体系统的直接贡献。",
+      "llm_tldr": "针对AI生成科学论文中常出现的数字漂移、引用错误及声明夸大等问题，本文推出了ScientistCrew，一个由30个专家智能体组成的开源多智能体系统。每个交接环节都在代码中进行校验，包括重新计算原始数据、核对引用文献、对照数据账本审计声明。评估显示其显著提升了论文质量。这是对自主科研智能体系统的直接贡献。",
+      "llm_title_zh": "ScientistCrew：一个能撰写、检查和润色论文的AI科学家多智能体团队",
+      "llm_motivation_cn": "为了解决AI生成论文中常见的数字失真、引用错误、声明与实验脱节等质量问题。",
+      "llm_method_cn": "构建了包含30个专家智能体的开源多智能体系统ScientistCrew，每一步交接均通过代码校验数字、引文和声明。",
+      "llm_result_cn": "实现了从研究库到严谨完整科学论文的自动化生成与多重审计。",
+      "llm_conclusion_cn": "分工明确且带有严格代码检查的多智能体系统能够大幅提升自动化科研的可靠性。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "autonomous research agent systems for scientific discovery",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.39686v1",
+      "source": "arxiv",
+      "title": "PACT: Paper Implementation with Artifact Consistency and Traceability",
+      "abstract": "Agentic systems increasingly automate stages of AI research, from literature review and idea generation to experiment design and manuscript writing. A critical step in this workflow is paper implementation, which turns a research design produced by earlier stages into a deployable, experimentally grounded code repository. However, this long-horizon step receives little immediate feedback: experimental outcomes arrive late and often without reference values, allowing silent drift from the paper's requirements to accumulate undetected. We introduce PACT, a multi-agent framework for traceable and consistent long-horizon paper implementation. Specifically, an Implementation Traceability Graph links paper specifications, stage artifacts, code, runs, and result claims into a unified graph, while Graph-Guided Review reviews each stage's artifacts and checks their consistency with adjacent stages to intercept defects where they arise. Experiments across open-weight backbones show that PACT generally outperforms both published multi-agent systems and same-backbone single-agent baselines while turning silent deviations into checkable, routable defects.",
+      "authors": [
+        "Zan Gong",
+        "Zengle Ge",
+        "Yui Lo",
+        "Linyue Pan",
+        "Bihui Yin",
+        "Guangxi Wan",
+        "Jinduo Zhang",
+        "Zhirong Zhang",
+        "Mo Zhao",
+        "Annan Li",
+        "Dou Shen"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.MA"
+      ],
+      "published": "2026-11-29T14:07:32+00:00",
+      "link": "https://arxiv.org/pdf/2611.39686v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 10.0,
+      "llm_evidence_en": "Multi-agent framework with implementation traceability graph for automated science",
+      "llm_evidence_cn": "面向自动化科学的包含实现溯源图的多智能体框架",
+      "llm_evidence": "面向自动化科学的包含实现溯源图的多智能体框架",
+      "canonical_evidence": "面向自动化科学的包含实现溯源图的多智能体框架",
+      "llm_tldr_en": "This paper introduces PACT, a multi-agent framework for traceable and consistent long-horizon paper implementation in automated AI research. By employing an Implementation Traceability Graph, it links paper specifications, artifacts, code, and experimental results to prevent silent drift.",
+      "llm_tldr_cn": "本文介绍了PACT，一个用于自动化AI研究中长程论文实现的具有可追溯性和一致性的多智能体框架。通过采用实现溯源图，它将论文规范、阶段工件、代码、运行结果紧密链接，以防止静默漂移。",
+      "llm_tldr": "本文介绍了PACT，一个用于自动化AI研究中长程论文实现的具有可追溯性和一致性的多智能体框架。通过采用实现溯源图，它将论文规范、阶段工件、代码、运行结果紧密链接，以防止静默漂移。",
+      "llm_title_zh": "PACT：具有工件一致性与可追溯性的论文实现框架",
+      "llm_motivation_cn": "解决自动化AI研究流程中长程论文实现阶段缺乏即时反馈、易产生静默漂移的问题。",
+      "llm_method_cn": "提出多智能体框架PACT，利用实现溯源图链接论文规范、阶段工件与代码运行结果。",
+      "llm_result_cn": "实现了从研究设计到可部署代码库的全流程可追溯与一致性保障。",
+      "llm_conclusion_cn": "有效推进了端到端自动化科研系统中工件溯源与长程实现的可靠性。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "structured research artifacts and provenance in automated science",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.40962v1",
+      "source": "arxiv",
+      "title": "InsightPro: Condensed Domain Knowledge as a First Step toward Autonomous Research",
+      "abstract": "Research ideation is a pivotal first step toward autonomous scientific discovery. Human researchers often identify important problems in accumulated literature knowledge and connect insights within or across fields to propose new explanations or mechanisms for solving problems. Inspired by this process, we combine reusable external knowledge organization with reasoning in an agent's limited working context. We introduce InsightPro, a literature database that synthesizes AI research into compact insights and problems linked to supporting papers, enabling agents to access a field's accumulated research knowledge before ideation. We use this resource to guide agents in selecting problems, connecting insights, developing mechanisms, and checking contributions against prior work. Across 38 research domains and five generation models, single-agent and multi-agent prompting workflows based on this database lead adapted research ideation baselines in contribution, importance, novelty, and literature novelty under two independent LLM judges, and are in the first tier in soundness and proposal quality. These results support a human-inspired approach to automated research ideation: organizing accumulated knowledge into an inspectable external structure and using it to guide problem selection and mechanism design.",
+      "authors": [
+        "Hanzuo Liu",
+        "Kaicheng Yang",
+        "Junfeng Tian",
+        "Defeng Zhou",
+        "Zhihan Shan",
+        "Xianglong Yan",
+        "Yibai Chen",
+        "Xin Yan",
+        "Wenyi Li",
+        "Chunyu Liu",
+        "Yizhe Chi",
+        "Yong Yan",
+        "Youjie Zheng",
+        "Zheng Jiang",
+        "Calvin Xiao",
+        "Kaisen Yang",
+        "Huan-ang Gao"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-30T11:40:51+00:00",
+      "link": "https://arxiv.org/pdf/2611.40962v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 10.0,
+      "llm_evidence_en": "literature database for autonomous research ideation",
+      "llm_evidence_cn": "用于自主科研构思的文献数据库",
+      "llm_evidence": "用于自主科研构思的文献数据库",
+      "canonical_evidence": "用于自主科研构思的文献数据库",
+      "llm_tldr_en": "InsightPro synthesizes AI research into compact insights linked to supporting papers, guiding agents in problem selection and hypothesis generation for autonomous scientific discovery.",
+      "llm_tldr_cn": "针对自主科研中构思阶段缺乏有效知识支撑的问题，本文提出了InsightPro。该系统将AI研究文献合成为紧凑的洞察与问题，并链接至原始论文，使智能体在构思前能够获取领域积累的知识。通过引导智能体进行问题选择与机制开发，InsightPro为自主科学发现提供了关键的知识组织与推理支持。",
+      "llm_tldr": "针对自主科研中构思阶段缺乏有效知识支撑的问题，本文提出了InsightPro。该系统将AI研究文献合成为紧凑的洞察与问题，并链接至原始论文，使智能体在构思前能够获取领域积累的知识。通过引导智能体进行问题选择与机制开发，InsightPro为自主科学发现提供了关键的知识组织与推理支持。",
+      "llm_title_zh": "InsightPro：作为自主科研第一步的浓缩领域知识",
+      "llm_motivation_cn": "解决自主科研构思阶段缺乏有效知识组织与支撑的问题。",
+      "llm_method_cn": "构建文献数据库，将研究合成为紧凑洞察，并链接至原始论文。",
+      "llm_result_cn": "有效引导智能体进行问题选择、洞察连接与机制开发。",
+      "llm_conclusion_cn": "该方法为自主科研智能体提供了有效的知识获取与构思辅助。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "research agent for literature review hypothesis generation and experiment",
+      "matched_requirement_id": "req-2",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.04936v1",
+      "source": "arxiv",
+      "title": "Copanion: Towards a Trustworthy Autonomous Research Agent",
+      "abstract": "Autonomous research is attracting growing interest, with promising progress toward accelerating scientific discovery and AI research and development. However, current systems can stagnate in local exploration and produce hallucinated or insufficiently validated findings. Their expanding research trajectories also make it difficult for researchers to assess progress, scrutinize evidence, and intervene effectively. To address these challenges, we propose three core principles for Trustworthy Auto-Research: Self-Improvement, Auditability, and Human Agency. Guided by these principles, we introduce Copanion, an AI research agent that combines autonomous exploration with effective, intermittent human participation. Copanion integrates experience-driven method evolution, structured evidence contracts, and interactive Generative-UI Reports, alongside proactive and reactive human steering and budget-aware execution. Across open-ended scientific research, ML engineering, and LLM post-training tasks, Copanion improves paper-review scores by 7.0% over the strongest baseline, develops recommender models surpassing human-designed SOTA and Codex-developed methods, and achieves 25% higher reasoning accuracy than Codex on post-training. Evidence audits show greater artifact completeness with 51.7% fewer file reads per claim than the best baseline, while case studies demonstrate how human steering corrects goal drift and renews stalled exploration. Copanion provides a practical foundation for trustworthy autonomous research, uniting sustained scientific progress with auditable evidence and human agency.",
+      "authors": [
+        "Xiaohe Bo",
+        "Ruifeng Hu",
+        "Jianxun Lian",
+        "Haotian Li",
+        "Ji Zhu",
+        "Hao Liao",
+        "Xu Chen"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.SE"
+      ],
+      "published": "2026-12-03T04:01:32+00:00",
+      "link": "https://arxiv.org/pdf/2612.04936v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 10.0,
+      "llm_evidence_en": "trustworthy autonomous research agent with auditability",
+      "llm_evidence_cn": "具有可审计性的可信自主科研智能体",
+      "llm_evidence": "具有可审计性的可信自主科研智能体",
+      "canonical_evidence": "具有可审计性的可信自主科研智能体",
+      "llm_tldr_en": "Copanion proposes a framework for trustworthy autonomous research, integrating self-improvement, auditability, and human agency to overcome stagnation and hallucination in scientific discovery.",
+      "llm_tldr_cn": "针对自主科研智能体在探索中易陷入局部最优、产生幻觉及难以审计的问题，本文提出了Copanion。该智能体遵循自改进、可审计与人类代理三大原则，通过整合经验驱动的方法演化与间歇性的人类参与，提升了科研过程的透明度与可靠性。该工作为构建可信的AI科研系统提供了重要的设计范式。",
+      "llm_tldr": "针对自主科研智能体在探索中易陷入局部最优、产生幻觉及难以审计的问题，本文提出了Copanion。该智能体遵循自改进、可审计与人类代理三大原则，通过整合经验驱动的方法演化与间歇性的人类参与，提升了科研过程的透明度与可靠性。该工作为构建可信的AI科研系统提供了重要的设计范式。",
+      "llm_title_zh": "Copanion：迈向可信的自主科研智能体",
+      "llm_motivation_cn": "解决自主科研智能体在探索中易产生幻觉且难以审计的问题。",
+      "llm_method_cn": "整合经验驱动的方法演化与间歇性人类参与，遵循自改进与可审计原则。",
+      "llm_result_cn": "提升了科研过程的透明度与可靠性，有效辅助科学发现。",
+      "llm_conclusion_cn": "该研究为构建可信的自主科研智能体提供了重要的设计框架。",
+      "llm_tags": [
+        "query:autoresearch:composite"
+      ],
+      "matched_query_tag": "query:autoresearch:composite",
+      "matched_query_text": "Papers central to 自动科研与AI Scientist相关论文，关注端到端科研流程、闭环反馈、记忆维护、工件溯源、声明审计等。, especially work that connects or combines: autonomous research agent systems for scientific discovery; research agent for literature review hypothesis generation and experiment; AI for Science automated scientific discovery with machine learning; structured research artifacts and provenance in automated science; claim-evidence grounding and support maintenance in research papers; memory maintenance across research cycles in autonomous systems; How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?; How is memory maintained across multiple research cycles in AI scientist systems?; How are research artifacts structured and stored with provenance in automated scientific discovery?; How do AI research agents avoid unsupported claims and metric misuse in scientific papers?.",
+      "matched_requirement_id": "req-composite-autoresearch",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.39125v1",
+      "source": "arxiv",
+      "title": "Suzuri: A Local-First, AI-Native Research Development Environment",
+      "abstract": "AI has already changed how research is done: agents search literature, draft prose, and write and run analysis code. What has not changed is where. The work remains scattered across a reference manager, a notes app, a writing tool, a code editor, and a chat window: what human and agent produce crosses tool boundaries as pasted text and exported files, the author pays in constant application-switching, and the agent never sees the whole project. Part of the solution has already emerged bottom-up: local-first, plain-markdown knowledge management -- vaults of files that humans read rendered and agents read raw -- has gained wide traction. But writing still happens in another tool and code in a third, and agents are native to the code editor and the chat window -- not to the place where notes, sources, and the manuscript live. We name the missing tool the Research Development Environment (RDE) -- the scholarly analogue of the IDE, defined by five properties -- and present Suzuri, an open-source RDE built as a fork of the Zed editor, in which agent chat, skill runs, and Model Context Protocol (MCP) calls to external services, scientific writing and typesetting, and code and data analysis all happen in one folder on local disk. Suzuri is extensible by design: we demonstrate Kiroku, a skill for human-agent behavior analytics that reconstructs and analyzes the research process from Claude Code logs, and present key features under development and the future roadmap.",
+      "authors": [
+        "Harry Jiannan Wang"
+      ],
+      "primary_category": "cs.HC",
+      "categories": [
+        "cs.HC",
+        "cs.AI",
+        "cs.DL"
+      ],
+      "published": "2026-11-28T22:09:30+00:00",
+      "link": "https://arxiv.org/pdf/2611.39125v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "AI-native research development environment",
+      "llm_evidence_cn": "AI原生科研开发环境",
+      "llm_evidence": "AI原生科研开发环境",
+      "canonical_evidence": "AI原生科研开发环境",
+      "llm_tldr_en": "This paper introduces Suzuri, a local-first, AI-native research environment that integrates literature management, writing, and coding to allow agents to see the whole project context.",
+      "llm_tldr_cn": "本文介绍了Suzuri，这是一个本地优先的AI原生科研开发环境。它将文献管理、笔记、写作和代码编辑整合在一个统一的框架下，使AI智能体能够完整地感知整个科研项目，解决了当前科研工具碎片化导致智能体无法有效协作的问题。",
+      "llm_tldr": "本文介绍了Suzuri，这是一个本地优先的AI原生科研开发环境。它将文献管理、笔记、写作和代码编辑整合在一个统一的框架下，使AI智能体能够完整地感知整个科研项目，解决了当前科研工具碎片化导致智能体无法有效协作的问题。",
+      "llm_title_zh": "Suzuri：一个本地优先、AI原生的科研开发环境",
+      "llm_motivation_cn": "解决科研工具碎片化导致AI智能体无法获取完整项目上下文的问题。",
+      "llm_method_cn": "构建本地优先的Markdown知识库，将文献、代码和写作整合在统一环境中。",
+      "llm_result_cn": "实现了科研工作流的统一，使智能体能更好地辅助科研全流程。",
+      "llm_conclusion_cn": "统一的科研开发环境是提升AI辅助科研效率的关键。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "structured research artifacts and provenance in automated science",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.39484v1",
+      "source": "arxiv",
+      "title": "ACORN: AI CO-Scientist Reporting Norms",
+      "abstract": "AI agents and coding tools such as Claude Code and ChatGPT Codex can now carry out chains of unsupervised actions and perform coding and analysis tasks at least on par with junior software developers or experienced research assistants. These developments have major implications for how empirical research is conducted, shifting the burden on human researchers from coding to oversight and review. However, successfully integrating agentic AI tools into scientific research requires robust guidelines to safeguard the accuracy, interpretability, ethical compliance, transparency, and reproducibility of agentic AI and human outputs. We present the AI CO-Scientist Reporting Norms, or ACORN (https://acorn-checklist.github.io/), a reporting checklist for research that uses AI agents, compliant with all major scientific publishers' AI usage guidelines. Designed for any empirical or formal scientific discipline, ACORN records which agent(s) were used, what they did, who (between the agents and the human) made each decision, and how to reproduce outputs. The ACORN checklist is drafted by the AI agent, and reworked and approved by the human. We release ACORN as an agent skill that we expect to evolve over time. To this end, we provide a dedicated website for community deliberation on individual items and components and invite all researchers to submit their suggestions. We discuss the implications of agentic AI use in scientific research and hope that ACORN can facilitate the study of AI-assisted science.",
+      "authors": [
+        "Yara Kyrychenko",
+        "Jon Roozenbeek"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.HC"
+      ],
+      "published": "2026-11-29T09:25:28+00:00",
+      "link": "https://arxiv.org/pdf/2611.39484v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "reporting norms and checklist for research utilizing autonomous AI agents",
+      "llm_evidence_cn": "针对使用自主AI智能体研究的报告规范与检查清单",
+      "llm_evidence": "针对使用自主AI智能体研究的报告规范与检查清单",
+      "canonical_evidence": "针对使用自主AI智能体研究的报告规范与检查清单",
+      "llm_tldr_en": "This paper presents ACORN, a reporting checklist and set of guidelines designed to safeguard accuracy, interpretability, transparency, and reproducibility when integrating agentic AI tools into empirical scientific research.",
+      "llm_tldr_cn": "本文提出了ACORN（AI CO-Scientist Reporting Norms），这是一套针对使用AI智能体进行科学研究的报告检查清单与规范，旨在保障智能体输出的准确性、可解释性、伦理合规性、透明度与可重复性。",
+      "llm_tldr": "本文提出了ACORN（AI CO-Scientist Reporting Norms），这是一套针对使用AI智能体进行科学研究的报告检查清单与规范，旨在保障智能体输出的准确性、可解释性、伦理合规性、透明度与可重复性。",
+      "llm_title_zh": "ACORN：AI共同科学家报告规范",
+      "llm_motivation_cn": "随着AI智能体在科学研究中承担更多编码和分析任务，研究重心向监督和评审转移，迫切需要健全的规范来确保结果的可重复性和透明度。",
+      "llm_method_cn": "制定并推出ACORN检查清单，为涉及AI代理辅助的实证科学研究提供全面的报告标准和审计指南。",
+      "llm_result_cn": "建立了系统化的智能体研究评估框架，明确了从编码到评审各阶段的合规与透明要求。",
+      "llm_conclusion_cn": "ACORN规范为人工智能科学家系统在学术界的规范化应用和可信评估奠定了基础。",
+      "llm_tags": [
+        "query:autoresearch:composite"
+      ],
+      "matched_query_tag": "query:autoresearch:composite",
+      "matched_query_text": "Papers central to 自动科研与AI Scientist相关论文，关注端到端科研流程、闭环反馈、记忆维护、工件溯源、声明审计等。, especially work that connects or combines: autonomous research agent systems for scientific discovery; research agent for literature review hypothesis generation and experiment; AI for Science automated scientific discovery with machine learning; structured research artifacts and provenance in automated science; claim-evidence grounding and support maintenance in research papers; memory maintenance across research cycles in autonomous systems; How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?; How is memory maintained across multiple research cycles in AI scientist systems?; How are research artifacts structured and stored with provenance in automated scientific discovery?; How do AI research agents avoid unsupported claims and metric misuse in scientific papers?.",
+      "matched_requirement_id": "req-composite-autoresearch",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.39628v1",
+      "source": "arxiv",
+      "title": "FACT: Feedback Attribution with Controlled Trajectories for Long-Horizon Artifact Agents",
+      "abstract": "Long-horizon artifact agents transform persistent environments through many interdependent tool actions before receiving feedback on the completed artifact. This delayed and often subjective feedback makes it difficult to determine which earlier decisions improved the outcome and to turn that evidence into reliable policy updates. PPO and group-relative policy optimization methods such as GRPO assign rollout-level or group-relative advantages to sampled sequences; delayed terminal feedback and stochastic tool execution leave action-level credit unresolved. We therefore introduce FACT, a critic-based PPO formulation that defines action credit by the expected effect of a committed action on terminal preference. FACT executes alternative actions from the same restored workspace and continues each branch under a shared policy, yielding matched long-horizon comparisons. These comparisons supervise an action-conditioned transition critic for ordinary rollouts, while held-out interventions calibrate the resulting updates. We further introduce LongEditBench, a source-grounded benchmark for long-horizon video editing and contextual revision under follow-up user feedback. Experiments show that FACT improves completion-adjusted artifact quality and contextual revision, while controlled evaluations demonstrate more faithful action attribution. Consistent gains across transfer benchmarks further validate its effectiveness across persistent artifact environments.",
+      "authors": [
+        "Lecheng Yan",
+        "Jianze Lin",
+        "Ben Pan",
+        "Ruizhe Li",
+        "Longyue Wang",
+        "Wenxi Li",
+        "Binwu Wang",
+        "Chenyang Lyu",
+        "Guanhua Chen"
+      ],
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "published": "2026-11-29T12:39:31+00:00",
+      "link": "https://arxiv.org/pdf/2611.39628v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "feedback attribution for long-horizon artifact agents",
+      "llm_evidence_cn": "长程工件智能体的反馈归因",
+      "llm_evidence": "长程工件智能体的反馈归因",
+      "canonical_evidence": "长程工件智能体的反馈归因",
+      "llm_tldr_en": "FACT addresses the challenge of credit assignment in long-horizon tasks with delayed feedback. By using a critic-based PPO formulation to define action credit based on terminal preference, it enables more reliable policy updates for agents creating complex artifacts.",
+      "llm_tldr_cn": "针对长程任务中反馈延迟导致难以进行信用分配的问题，本文提出了FACT框架。该方法通过基于评论家的PPO公式，将动作信用定义为对最终偏好的预期影响，从而解决了动作级信用分配难题。该工作显著提升了智能体在复杂工件生成任务中的学习效率与策略可靠性。",
+      "llm_tldr": "针对长程任务中反馈延迟导致难以进行信用分配的问题，本文提出了FACT框架。该方法通过基于评论家的PPO公式，将动作信用定义为对最终偏好的预期影响，从而解决了动作级信用分配难题。该工作显著提升了智能体在复杂工件生成任务中的学习效率与策略可靠性。",
+      "llm_title_zh": "FACT：长程工件智能体的受控轨迹反馈归因",
+      "llm_motivation_cn": "长程任务中反馈延迟且主观，导致智能体难以确定哪些动作对最终结果有贡献。",
+      "llm_method_cn": "提出基于评论家的PPO公式，通过预期终端偏好来定义动作信用。",
+      "llm_result_cn": "该方法有效解决了动作级信用分配问题，提升了智能体在长程任务中的策略更新质量。",
+      "llm_conclusion_cn": "通过精确的反馈归因，智能体能够更好地从长程任务的失败与成功中学习。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.39662v1",
+      "source": "arxiv",
+      "title": "Agent Skills Under Change: A Lifecycle Benchmark and Coordinate-Guided Updates",
+      "abstract": "As agents accumulate reusable Skills, their capabilities depend on artifacts that must evolve with changing facts, tools, and policies. Yet an update that fixes today's failure can silently break working behavior and propagate errors into future tasks. We introduce LifecycleSkillBench, a lifecycle evaluation protocol and development benchmark that pairs reproducible environmental changes with affected and protected tasks and tracks recovery, retention, and error propagation across updates. We also propose CoordinateClosure, a coordinate-guided update framework spanning four dimensions: facts, interfaces, execution boundaries, and policies. It localizes edits, checks dependencies, and combines public repair feedback with execution replay to decide whether to adopt an update. In controlled development experiments with matched public inputs, model-call schedules, and output caps, coordinate-structured patches improve first-pass state-check acceptance from 68.8% to 98.4% for Qwen3.7-Plus and from 76.6% to 85.9% for GLM-5.2. In a separate study of four 16-step maintenance streams, the complete controller, including repair and checkpoint restoration, preserves the expected state in 64/64 positions, compared with 56/64 for whole-state rewriting. Recorded input and output tokens fall from 958,833 to 42,225, a 95.6% reduction. These experiments show how lifecycle evaluation exposes error persistence across updates, while coordinate-structured patches improve first-pass acceptance and the full CoordinateClosure controller reduces recorded token use relative to whole-state rewriting in the tested maintenance settings.",
+      "authors": [
+        "Wei Yuan",
+        "Qianghuai Jia",
+        "Guanhua Chen",
+        "Piji Li",
+        "Longyue Wang",
+        "Zhao Xu",
+        "Weihua Luo"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-29T13:24:50+00:00",
+      "link": "https://arxiv.org/pdf/2611.39662v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Lifecycle benchmark for agent skills under change",
+      "llm_evidence_cn": "面向变化中智能体技能的生命周期基准",
+      "llm_evidence": "面向变化中智能体技能的生命周期基准",
+      "canonical_evidence": "面向变化中智能体技能的生命周期基准",
+      "llm_tldr_en": "As agents accumulate reusable skills, artifacts must evolve with changing facts and policies, but updates can break working behavior. The authors introduce LifecycleSkillBench and CoordinateClosure to manage skill updates and error propagation.",
+      "llm_tldr_cn": "当智能体积累可复用技能时，其支撑工件必须随环境变化而演化，但盲目更新容易破坏已有行为并引入错误。本文推出了LifecycleSkillBench生命周期基准，并提出了CoordinateClosure坐标引导更新框架，能够有效定位编辑、检查依赖并防止错误传播。该方法保障了智能体技能库的长期稳健性。",
+      "llm_tldr": "当智能体积累可复用技能时，其支撑工件必须随环境变化而演化，但盲目更新容易破坏已有行为并引入错误。本文推出了LifecycleSkillBench生命周期基准，并提出了CoordinateClosure坐标引导更新框架，能够有效定位编辑、检查依赖并防止错误传播。该方法保障了智能体技能库的长期稳健性。",
+      "llm_title_zh": "变化中的智能体技能：生命周期基准与坐标引导更新",
+      "llm_motivation_cn": "解决智能体在积累技能时因环境变化进行更新却导致已有功能失效和错误传播的问题。",
+      "llm_method_cn": "引入LifecycleSkillBench评估基准，并提出包含事实、接口和策略维度的CoordinateClosure更新框架。",
+      "llm_result_cn": "能够精准定位编辑、检查依赖并结合执行回放，有效追踪和恢复技能演化中的错误。",
+      "llm_conclusion_cn": "坐标引导的更新机制对于维护智能体技能库的长期稳定性和正确性至关重要。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "methods for extracting reusable skills from agent trajectories and failures",
+      "matched_requirement_id": "req-19",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.41123v1",
+      "source": "arxiv",
+      "title": "PRISM: A Personalized Dual-Memory Self-Evolving Framework",
+      "abstract": "Large language model (LLM)-based agents increasingly rely on external memory to support long-horizon, user-centric interactions. However, most existing memory frameworks treat memory as a static store-and-retrieve component, limiting their ability to capture evolving user needs and generate personalized responses. We propose PRISM, a personalized dual-memory self-evolving framework that jointly models user memory and agent memory. PRISM stores user-related information in a structured memory graph and learns task-oriented strategies from long-term interaction trajectories and feedback signals. It further introduces a self-evolution process that refines the interaction pool and optimizes retrieval and response strategies over time. Experiments on Mem-PAL and KnowMeBench show that PRISM consistently outperforms representative memory-augmented baselines, improving long-term memory recall, personalized reasoning, and user-aligned response generation.",
+      "authors": [
+        "Qijia Zhuang",
+        "Xueming Han",
+        "Jiaheng Liu",
+        "Yuyao Zhang",
+        "Fanyu Meng",
+        "Junlan Feng",
+        "Yuxiang Ren"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-30T13:03:20+00:00",
+      "link": "https://arxiv.org/pdf/2611.41123v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "personalized dual-memory self-evolving framework",
+      "llm_evidence_cn": "个性化双重记忆自演化框架",
+      "llm_evidence": "个性化双重记忆自演化框架",
+      "canonical_evidence": "个性化双重记忆自演化框架",
+      "llm_tldr_en": "PRISM is a dual-memory framework that models user and agent memory using a structured graph, enabling self-evolution through long-term trajectory feedback and optimized retrieval strategies.",
+      "llm_tldr_cn": "针对现有记忆框架将记忆视为静态存储的局限，本文提出了PRISM，一种个性化双重记忆自演化框架。该框架通过结构化记忆图建模用户与智能体记忆，并从长期交互轨迹与反馈信号中学习任务导向策略。通过自演化过程优化检索与响应策略，PRISM有效提升了智能体在长程交互中的个性化表现。",
+      "llm_tldr": "针对现有记忆框架将记忆视为静态存储的局限，本文提出了PRISM，一种个性化双重记忆自演化框架。该框架通过结构化记忆图建模用户与智能体记忆，并从长期交互轨迹与反馈信号中学习任务导向策略。通过自演化过程优化检索与响应策略，PRISM有效提升了智能体在长程交互中的个性化表现。",
+      "llm_title_zh": "PRISM：一种个性化双重记忆自演化框架",
+      "llm_motivation_cn": "解决现有记忆框架无法捕捉用户需求演变及缺乏个性化的问题。",
+      "llm_method_cn": "构建结构化记忆图，结合长期交互轨迹与反馈信号实现记忆自演化。",
+      "llm_result_cn": "在Mem-PAL等基准上验证了其在优化检索与响应策略方面的有效性。",
+      "llm_conclusion_cn": "该框架为智能体实现长期记忆维护与自适应演化提供了新路径。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-term memory for agents with retrieval and consolidation",
+      "matched_requirement_id": "req-15",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.41223v1",
+      "source": "arxiv",
+      "title": "Towards Trustworthy AI Agents through Ontologies, Knowledge Graphs and Agent Memory Management. A Joint Statement from the Olympia AI Data Infrastructure Summit 2026",
+      "abstract": "AI agents are evolving from conversational assistants into autonomous systems that reason, plan and act on behalf of people and organisations. Their weak points are increasingly found not in the language model itself but around it: in what the agent remembers, in how its knowledge is grounded, in how it shares knowledge with other agents, and in how much we can trust its actions. This white paper is the joint statement of the speakers and panelists of the Olympia AI Data Infrastructure Summit 2026 (Heraklion, Crete, 4--5 November 2026), which brought together researchers in knowledge representation, AI agents and data management, and industrial research and development leaders. We state eleven shared principles, summarise the state of the art on enterprise ontologies, neuro-symbolic knowledge engineering, agent memory, trustworthy autonomy and data infrastructure, introduce a reference view and a minimal formal vocabulary that connects these topics, and formulate the open questions and shared intentions that we consider most important. Our central position is that agent memory is a decision problem over information, not merely a storage problem, and that ontologies and knowledge graphs are best seen as a reliability and structure layer inside hybrid memory architectures.",
+      "authors": [
+        "Yannis Tzitzikas",
+        "Nikos Ntarmos",
+        "Nick Bassiliades",
+        "Diego Calvanese",
+        "Georgios Chalkiadakis",
+        "Diego Collarana",
+        "Claudia d'Amato",
+        "Martin Doerr",
+        "Yannis Ioannidis",
+        "Shang-Ling Jui",
+        "Arijit Khan",
+        "Kostas Magoutis",
+        "Georgios Paliouras",
+        "Jeff Z. Pan",
+        "Ioannis Pitas",
+        "Dimitris Plexousakis",
+        "Joseph Sifakis",
+        "Grigoris Tsagkatakis",
+        "Grigoris Tsoumakas",
+        "Panos Vassiliadis",
+        "Bo Zhao"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-30T14:00:20+00:00",
+      "link": "https://arxiv.org/pdf/2611.41223v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "agent memory management and knowledge grounding",
+      "llm_evidence_cn": "智能体记忆管理与知识接地",
+      "llm_evidence": "智能体记忆管理与知识接地",
+      "canonical_evidence": "智能体记忆管理与知识接地",
+      "llm_tldr_en": "This white paper discusses the evolution of AI agents into autonomous systems, highlighting the critical need for robust memory management, knowledge grounding, and trust in agent actions.",
+      "llm_tldr_cn": "本白皮书探讨了AI智能体向自主系统演进的过程，强调了围绕语言模型构建稳健的记忆管理、知识接地以及多智能体协作机制的重要性。文章指出，智能体的弱点在于记忆维护和知识共享，呼吁在数据基础设施层面加强对智能体行为的信任度建设。",
+      "llm_tldr": "本白皮书探讨了AI智能体向自主系统演进的过程，强调了围绕语言模型构建稳健的记忆管理、知识接地以及多智能体协作机制的重要性。文章指出，智能体的弱点在于记忆维护和知识共享，呼吁在数据基础设施层面加强对智能体行为的信任度建设。",
+      "llm_title_zh": "通过本体、知识图谱和智能体记忆管理实现可信AI智能体",
+      "llm_motivation_cn": "解决AI智能体在记忆、知识接地和协作方面的局限性。",
+      "llm_method_cn": "提出结合本体、知识图谱和记忆管理机制来增强智能体的自主性与可信度。",
+      "llm_result_cn": "明确了未来AI智能体基础设施的发展方向，强调了记忆管理的核心地位。",
+      "llm_conclusion_cn": "稳健的记忆管理与知识表示是构建可信自主智能体的基石。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "memory maintenance across research cycles in autonomous systems",
+      "matched_requirement_id": "req-6",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.41382v1",
+      "source": "arxiv",
+      "title": "Deterministic Conflict Resolution for Shared Memory in Multi-Agent LLM Systems",
+      "abstract": "Multi-agent language model systems increasingly rely on shared, persistent memory to coordinate specialized agents, yet existing memory mechanisms provide limited support for resolving contradictory writes in a deterministic, auditable manner. Conventional approaches such as last-write-wins, summarization, and model-based judging may overwrite valid information, depend on non-deterministic decisions, or allow repeated unsupported claims to gain legitimacy. This paper presents the Conflict Resolution Tracer (CRT), a deterministic, zero-LLM middleware for conflict resolution and concurrency control in shared agent memory. CRT enforces a fixed write pipeline comprising provenance validation, oscillation detection, per-path locking, evidence-based arbitration, and immutable lineage tracking. Conflicting claims are scored deterministically from recency, middleware-verified evidence confidence, and domain-specific historical trust, with agent-reported confidence excluded from arbitration. When competing claims are insufficiently distinguishable, CRT abstains and preserves both alternatives rather than forcing an arbitrary decision. We evaluate CRT on three heterogeneous benchmarks spanning real-world rumor verification, multi-provider question answering, and synthetic multi-agent memory. Compared with last-write-wins, CRT improves selective accuracy on every track, significantly so only on the synthetic MSM benchmark, and lowers the incorrect-overwrite rate by 67.8% on QACC and 45.3% on MSM while deciding fewer cases. These gains come at the cost of lower coverage, an explicit precision-coverage trade-off introduced by abstention. The results show that deterministic middleware can deliver reproducible, auditable conflict resolution while preserving disputed information and reducing silent state corruption.",
+      "authors": [
+        "Maryem Jlassi",
+        "Hadi Hasan",
+        "Ali Chehab"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-30T15:19:29+00:00",
+      "link": "https://arxiv.org/pdf/2611.41382v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "deterministic conflict resolution for shared agent memory",
+      "llm_evidence_cn": "多智能体共享内存的确定性冲突解决",
+      "llm_evidence": "多智能体共享内存的确定性冲突解决",
+      "canonical_evidence": "多智能体共享内存的确定性冲突解决",
+      "llm_tldr_en": "CRT provides a deterministic middleware for shared agent memory, enforcing provenance validation and evidence-based conflict resolution. This addresses the issue of unsupported claims and non-deterministic writes in multi-agent systems, ensuring auditable research artifacts.",
+      "llm_tldr_cn": "针对多智能体系统中共享内存难以确定性解决冲突的问题，本文提出了冲突解决追踪器（CRT）。该中间件通过强制执行溯源验证与基于证据的冲突解决机制，有效防止了无效声明的传播。该工作为构建可审计、高可靠的多智能体科研协作系统提供了关键的内存管理基础设施。",
+      "llm_tldr": "针对多智能体系统中共享内存难以确定性解决冲突的问题，本文提出了冲突解决追踪器（CRT）。该中间件通过强制执行溯源验证与基于证据的冲突解决机制，有效防止了无效声明的传播。该工作为构建可审计、高可靠的多智能体科研协作系统提供了关键的内存管理基础设施。",
+      "llm_title_zh": "多智能体LLM系统中共享内存的确定性冲突解决",
+      "llm_motivation_cn": "多智能体系统中的共享内存缺乏确定性与可审计性，易导致无效声明的累积。",
+      "llm_method_cn": "开发CRT中间件，通过溯源验证与基于证据的锁定机制来管理共享内存写入。",
+      "llm_result_cn": "该方法实现了确定性的冲突解决，显著提升了多智能体协作的可靠性与可审计性。",
+      "llm_conclusion_cn": "确定性的内存管理对于构建可信的多智能体科研系统至关重要。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How are research artifacts structured and stored with provenance in automated scientific discovery?",
+      "matched_requirement_id": "req-9",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2611.41901v2",
+      "source": "arxiv",
+      "title": "EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training",
+      "abstract": "Data-centric recursive self-improvement (RSI) seeks to improve a model by repeatedly turning its evolving behavior into new training data. For tool-using agents, sustaining this process is more difficult because the data are executable environments: each round must preserve a coherent and tight connection from observed behavior to training intent, executable realization, and realized learning outcomes. Our analysis finds that even a capable agent frequently loses this connection, showing an incomplete understanding of model behavior, unfaithful implementation of intended environments, and ineffective use of feedback across iterations. To address these challenges, we introduce \\method{}, a framework that organizes environment evolution around traceable training targets. It combines a traceable behavioral map to expose recurring patterns, iterative environment construction to faithfully realize training targets as executable environments, and target-conditioned context refinement to facilitate accumulated feedback utilization. This turns environment generation from a sequence of isolated attempts into a closed-loop data improvement process that adapts as the target model changes. Extensive experiments on $τ^2$-Bench, BFCL-v4, and AppWorld show that \\method{} yields substantial improvements in the target model's performance, while the vanilla agent baseline shows no consistent improvement trend.",
+      "authors": [
+        "Zisu Huang",
+        "Zicong Zhang",
+        "Jingwen Xu",
+        "Rui Wang",
+        "Yifan Yang",
+        "Muzhao Tian",
+        "Xuemei Gao",
+        "Qi Dai",
+        "Bei Liu",
+        "Kai Qiu",
+        "Dongdong Chen",
+        "Xiaoqing Zheng",
+        "Chong Luo"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-11-30T18:59:23+00:00",
+      "link": "https://arxiv.org/pdf/2611.41901v2",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "closed-loop environment optimization for agent post-training",
+      "llm_evidence_cn": "用于智能体后训练的闭环环境优化",
+      "llm_evidence": "用于智能体后训练的闭环环境优化",
+      "canonical_evidence": "用于智能体后训练的闭环环境优化",
+      "llm_tldr_en": "EnvOpt introduces a framework for recursive self-improvement in tool-using agents by organizing environment evolution around traceable training intent and learning outcomes.",
+      "llm_tldr_cn": "针对工具使用型智能体在递归自我改进过程中难以保持行为与学习目标一致性的问题，本文提出了EnvOpt框架。该框架通过围绕可追溯的训练意图组织环境演化，确保了从观测行为到学习结果的闭环反馈。实验表明，该方法有效解决了智能体在迭代过程中对模型行为理解不完整的问题，提升了反馈利用效率。",
+      "llm_tldr": "针对工具使用型智能体在递归自我改进过程中难以保持行为与学习目标一致性的问题，本文提出了EnvOpt框架。该框架通过围绕可追溯的训练意图组织环境演化，确保了从观测行为到学习结果的闭环反馈。实验表明，该方法有效解决了智能体在迭代过程中对模型行为理解不完整的问题，提升了反馈利用效率。",
+      "llm_title_zh": "EnvOpt：用于智能体后训练的闭环环境优化",
+      "llm_motivation_cn": "解决工具使用型智能体在递归自我改进中反馈利用效率低的问题。",
+      "llm_method_cn": "围绕可追溯的训练意图组织环境演化，实现行为与学习结果的闭环。",
+      "llm_result_cn": "提升了智能体对模型行为的理解及反馈利用的有效性。",
+      "llm_conclusion_cn": "该框架为智能体实现高效的递归自我改进提供了系统性方法。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.00733v1",
+      "source": "arxiv",
+      "title": "MESH: Co-Evolving Beliefs and Solutions for Recursively Self-Improving Discovery",
+      "abstract": "Language-model agents increasingly automate discovery by iteratively proposing, implementing, and evaluating candidate solutions. Each execution consumes part of a limited budget and reveals information about the task, and using this information to choose subsequent executions enables recursive self-improvement. An evaluation outcome not only measures the quality of a candidate but also provides evidence about the hypothesis that motivated it. However, existing tree-search agents rely primarily on scores and overlook how outcomes support or challenge the underlying hypotheses. To address this limitation, we propose MESH, a framework in which candidate solutions co-evolve with the explicit beliefs that direct them. At the high level, an agent maintains a global belief state of working hypotheses, each specifying a target candidate, a mechanism grounded in prior evidence, an intervention, and an expected outcome. At the low level, a search process develops candidate solutions. Beliefs compete for the execution budget according to the improvements they have produced. Each selected belief directs a bounded sequence of executions that iteratively apply and refine its intervention, allowing a promising idea to develop beyond a weak initial implementation. The high-level agent periodically revises all beliefs jointly based on the shared search history, so that even failed executions can refine, retarget, or replace hypotheses across the search. The resulting belief-guided recursive loop operates within a single discovery run and is grounded in realized progress rather than the agent's self-assessment. Experiments on 19 tasks from MLGym and MLE-bench show that MESH attains the best score on 17 of them, when compared with linear, tree-structured, and graph-structured search controllers under the same worker models and execution budgets.",
+      "authors": [
+        "Sizhe Tang",
+        "Tian Lan"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-01T02:13:12+00:00",
+      "link": "https://arxiv.org/pdf/2612.00733v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "co-evolving beliefs and solutions for scientific discovery",
+      "llm_evidence_cn": "科学发现中信念与解决方案的协同演化",
+      "llm_evidence": "科学发现中信念与解决方案的协同演化",
+      "canonical_evidence": "科学发现中信念与解决方案的协同演化",
+      "llm_tldr_en": "MESH addresses the limitation of tree-search agents that rely solely on scores by introducing a framework where candidate solutions co-evolve with explicit beliefs. This allows agents to use evaluation outcomes to refine hypotheses and guide subsequent discovery, enabling recursive self-improvement in scientific tasks.",
+      "llm_tldr_cn": "针对现有树搜索智能体仅依赖分数而忽视假设支持度的问题，本文提出了MESH框架。该框架使候选解决方案与指导它们的显式信念协同演化，从而利用评估结果来细化假设并指导后续实验。这种方法实现了科学发现过程中的递归自我改进，显著提升了智能体在复杂科研任务中的探索效率与逻辑一致性。",
+      "llm_tldr": "针对现有树搜索智能体仅依赖分数而忽视假设支持度的问题，本文提出了MESH框架。该框架使候选解决方案与指导它们的显式信念协同演化，从而利用评估结果来细化假设并指导后续实验。这种方法实现了科学发现过程中的递归自我改进，显著提升了智能体在复杂科研任务中的探索效率与逻辑一致性。",
+      "llm_title_zh": "MESH：递归自我改进发现中信念与解决方案的协同演化",
+      "llm_motivation_cn": "现有科研智能体在树搜索中仅关注分数，忽略了实验结果对底层假设的验证作用。",
+      "llm_method_cn": "提出MESH框架，通过显式信念与候选解决方案的协同演化来指导科研探索过程。",
+      "llm_result_cn": "该方法使智能体能够利用评估结果有效细化假设，从而实现更具针对性的递归自我改进。",
+      "llm_conclusion_cn": "通过将信念与解决方案耦合，智能体在科学发现任务中表现出更强的逻辑推理与自我优化能力。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.01040v1",
+      "source": "arxiv",
+      "title": "Think Again: Self-challenging Interventions for Autonomous ML Research",
+      "abstract": "Autonomous machine learning research agents can become stuck making small local changes rather than exploring new architectures. We introduce Think Again, a research harness that periodically asks agents to challenge a central assumption in their current approach and implement an alternative architecture. Across six optimization tasks, two search strategies, 108 runs, and 832 interventions, runs with self-challenging interventions explore more architectural component states on average and show greater mean best-so-far improvement from the pre-intervention baseline. In a retrospective run-level analysis, the exploration effect is consistent across task-strategy strata (probability of superiority 0.83, 95% CI [0.75, 0.91]), whereas the improvement effect is significant when pooled (0.72, 95% CI [0.62, 0.82]) but inconsistent across strata. Later ordinary proposals explicitly reference rejected interventions. Maintaining multiple lineages does not necessarily preserve distinct architectural directions. These results suggest that targeted self-challenges can improve exploration in autonomous ML research.",
+      "authors": [
+        "Utshaho Gupta",
+        "Andrew Ma",
+        "Tanvir Bhathal"
+      ],
+      "primary_category": "cs.NE",
+      "categories": [
+        "cs.NE"
+      ],
+      "published": "2026-12-01T05:55:07+00:00",
+      "link": "https://arxiv.org/pdf/2612.01040v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "autonomous machine learning research agents exploring architectures",
+      "llm_evidence_cn": "自主机器学习研究智能体探索架构",
+      "llm_evidence": "自主机器学习研究智能体探索架构",
+      "canonical_evidence": "自主机器学习研究智能体探索架构",
+      "llm_tldr_en": "Autonomous machine learning research agents often get stuck making minor local modifications. This paper introduces Think Again, a framework that forces agents to periodically challenge core assumptions and explore alternative architectures.",
+      "llm_tldr_cn": "自主机器学习研究智能体在进行实验时往往陷入局部小幅修改，难以发掘全新架构。本文引入了Think Again研究框架，定期要求智能体质疑当前方法的核心假设并实现替代架构，从而显著增强了探索广度与优化性能。",
+      "llm_tldr": "自主机器学习研究智能体在进行实验时往往陷入局部小幅修改，难以发掘全新架构。本文引入了Think Again研究框架，定期要求智能体质疑当前方法的核心假设并实现替代架构，从而显著增强了探索广度与优化性能。",
+      "llm_title_zh": "再思：面向自主机器学习研究的自我挑战干预",
+      "llm_motivation_cn": "自主科研智能体在优化过程中容易陷入局部最优，缺乏对核心假设的根本性反思与宏观探索。",
+      "llm_method_cn": "提出Think Again研究框架，定期促使智能体挑战当前假设并实现替代方案。",
+      "llm_result_cn": "在六个优化任务上的大量实验表明，该干预能有效扩大架构探索空间并提升最佳性能。",
+      "llm_conclusion_cn": "自我挑战干预能有效克服自主科研智能体的局部陷入问题，提升其探索创新能力。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "autonomous research agent systems for scientific discovery",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.01112v1",
+      "source": "arxiv",
+      "title": "VisionCreator-S1: Evolving Visual-Generation Agents via Skill-GRPO Optimization",
+      "abstract": "Native visual-generation agents now handle long-horizon, multi-image workflows, but face two practical bottlenecks during reinforcement learning (RL) training. First, the inability to accumulate experience across rollouts prevents the agent from leveraging past successes and failures, slowing the evolution of its agent behaviors. Second, the reliance on black-box visual-generation tools introduces tool-induced reward noise, as the policy is unfairly penalized for failures rooted in a tool's inherent capability boundary, leading to unstable and inefficient training. To address these challenges, we propose VisionCreator-S1, an agent that casts skill-augmented RL as a nested optimization problem through two coupled innovations. First, Dual-Skills co-evolves an agent-skill set to reuse self-reflection patterns from historical rollouts, and a tool-skill set that dynamically maps each tool's capability boundary through world-reflection. Second, Skill-GRPO treats discrete text skills as learnable variables. To overcome the non-differentiability of text skills, it gracefully alternates between numerical gradient descent for the policy weights and textual gradient descent for the discrete skill sets. By contrasting high- and low-advantage trajectories, it approximates a direction-consistent textual gradient in the agent's behavior feature space. Extensive experiments on VCR-Bench, GEdit-Bench, and MultiBanana demonstrate that VisionCreator-S1 consistently outperforms the skill-free baseline VisionCreator-R1.",
+      "authors": [
+        "Jinxiang Lai",
+        "Wenzhe Zhao",
+        "Hualei Zhang",
+        "Zexin Lu",
+        "Jian Liu",
+        "Jie Zhang",
+        "Qinglin Lu",
+        "Song Guo"
+      ],
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "published": "2026-12-01T06:50:14+00:00",
+      "link": "https://arxiv.org/pdf/2612.01112v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "skill-augmented RL for evolving visual-generation agents",
+      "llm_evidence_cn": "用于演化视觉生成智能体的技能增强强化学习",
+      "llm_evidence": "用于演化视觉生成智能体的技能增强强化学习",
+      "canonical_evidence": "用于演化视觉生成智能体的技能增强强化学习",
+      "llm_tldr_en": "VisionCreator-S1 addresses bottlenecks in long-horizon visual generation by using skill-augmented RL to accumulate experience and mitigate tool-induced reward noise, enabling more efficient agent evolution.",
+      "llm_tldr_cn": "针对视觉生成智能体在长程任务中难以积累经验及工具奖励噪声大的问题，VisionCreator-S1提出了一种基于技能增强强化学习的优化方法。该方法通过将技能学习转化为嵌套优化问题，有效利用了历史成功与失败经验，并降低了工具边界带来的负面影响。实验证明，该方法显著提升了智能体在复杂视觉生成工作流中的训练效率与行为演化能力。",
+      "llm_tldr": "针对视觉生成智能体在长程任务中难以积累经验及工具奖励噪声大的问题，VisionCreator-S1提出了一种基于技能增强强化学习的优化方法。该方法通过将技能学习转化为嵌套优化问题，有效利用了历史成功与失败经验，并降低了工具边界带来的负面影响。实验证明，该方法显著提升了智能体在复杂视觉生成工作流中的训练效率与行为演化能力。",
+      "llm_title_zh": "VisionCreator-S1：通过技能-GRPO优化演化视觉生成智能体",
+      "llm_motivation_cn": "解决视觉生成智能体在长程任务中因无法积累经验和工具奖励噪声导致的训练效率低下问题。",
+      "llm_method_cn": "提出技能增强强化学习框架，通过嵌套优化解决经验积累与工具噪声干扰问题。",
+      "llm_result_cn": "实现了更高效的智能体行为演化，提升了在复杂多图像工作流中的任务完成质量。",
+      "llm_conclusion_cn": "该研究为长程视觉生成任务中的智能体训练与技能复用提供了有效的优化策略。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "skill library from trajectories for agent improvement",
+      "matched_requirement_id": "req-16",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.01503v1",
+      "source": "arxiv",
+      "title": "DC-Bench: Does Agent Memory Keep What Decisions Depend On?",
+      "abstract": "LLM agents performing multi-step tasks often need earlier observations or action outcomes that are no longer available in the current observation. We call this information decision-critical when changing its value changes the correct next action while the task and current observation remain fixed. Existing memory benchmarks evaluate information recovery or task execution, but do not systematically check whether changing the earlier information being tested changes the correct next action. We introduce the Decision-Critical Memory Benchmark (DC-Bench), containing 800 trajectory pairs across eight domains spanning web, desktop, mobile, and tool use. Each pair differs locally in earlier information but shares the same task and current observation, while requiring different next actions. We evaluate information recoverability (L1) through a fixed reader and decision use (L2) through a fixed policy, testing whether the same memory supports recovery of decision-critical information and correct action selection. Paired accuracy requires correct responses for both trajectories, so a default response that succeeds in only one receives no credit. We evaluate 12 existing methods covering rule-based history retention, in-context memory, and external memory. Their best paired accuracies are 57.5% at L1 and 27.9% at L2. We also introduce DC-Ledger, a training-free in-context memory method that selects ledger fields by reasoning about how different values would change the correct action. It achieves 64.6% at L1 and 37.5% at L2, outperforming the evaluated existing methods at both levels.",
+      "authors": [
+        "Leon Oks",
+        "Kelvin Li",
+        "Wei Lin",
+        "Dhruv Pendharkar",
+        "Leonid Karlinsky",
+        "Trevor Darrell",
+        "Roei Herzig"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-01T10:42:36+00:00",
+      "link": "https://arxiv.org/pdf/2612.01503v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Decision-critical memory benchmark for evaluating agent long-term memory",
+      "llm_evidence_cn": "用于评估智能体长期记忆的决策关键记忆基准",
+      "llm_evidence": "用于评估智能体长期记忆的决策关键记忆基准",
+      "canonical_evidence": "用于评估智能体长期记忆的决策关键记忆基准",
+      "llm_tldr_en": "This paper introduces the Decision-Critical Memory Benchmark (DC-Bench) to evaluate whether agent memory preserves information that directly alters correct next actions. Across eight domains, it tests local variations in earlier observations to assess true decision-critical memory.",
+      "llm_tldr_cn": "本文推出了决策关键记忆基准（DC-Bench），以评估智能体记忆是否保留了直接影响后续正确决策的信息。通过跨8个领域的轨迹对测试，系统检验了智能体对关键历史信息的保持能力。",
+      "llm_tldr": "本文推出了决策关键记忆基准（DC-Bench），以评估智能体记忆是否保留了直接影响后续正确决策的信息。通过跨8个领域的轨迹对测试，系统检验了智能体对关键历史信息的保持能力。",
+      "llm_title_zh": "DC-Bench：智能体记忆是否保留了决策所依赖的内容？",
+      "llm_motivation_cn": "现有记忆基准未能系统检验早期信息改变时是否会导致后续正确动作发生变化。",
+      "llm_method_cn": "提出DC-Bench基准，包含跨越多个领域的800对轨迹，评估决策关键信息的回溯。",
+      "llm_result_cn": "揭示了当前智能体记忆系统在保持决策关键信息方面的不足。",
+      "llm_conclusion_cn": "为衡量和改进智能体的长期记忆和状态保持机制提供了更严谨的标准。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-term memory for agents with retrieval and consolidation",
+      "matched_requirement_id": "req-15",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.01614v1",
+      "source": "arxiv",
+      "title": "Bayesian Graphical Memory for Active Evidence Retrieval in Large Language Models",
+      "abstract": "Equipping large language models (LLMs) with external knowledge through retrieval-augmented generation (RAG) has become standard for knowledge-intensive reasoning. Yet prevailing vector- and graph-based retrieval pipelines organize external corpora via semantic similarity or deterministic entity-relation links. Lacking an explicit joint probability distribution over task variables, such systems struggle to exploit statistical dependencies across historical records or to judge which missing observations matter most under partial observability. In this paper, we introduce a retrieval-augmented reasoning framework grounded in updatable Bayesian graphical memory. Our approach abstracts recurring task variables and discrete states from historical records into a Bayesian network that explicitly captures conditional dependencies. Given a query with incomplete evidence, the framework performs Bayesian inference to estimate target posteriors, measures predictive uncertainty via posterior entropy, and prioritizes unobserved candidate evidence by expected information gain. Observed evidence, inferred posteriors, and uncertainty summaries are then fused with the textual input to guide LLM prediction. Evaluations across six LLMs demonstrate consistent improvements over vector- and graph-based baselines in predictive accuracy, retrieval efficiency, and continual memory updating.",
+      "authors": [
+        "Haowen Wan",
+        "Wenqing Zhou",
+        "Zhaoyang Li",
+        "Qianqian Yang"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-01T11:50:48+00:00",
+      "link": "https://arxiv.org/pdf/2612.01614v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Bayesian graphical memory for active evidence retrieval",
+      "llm_evidence_cn": "用于主动证据检索的贝叶斯图记忆",
+      "llm_evidence": "用于主动证据检索的贝叶斯图记忆",
+      "canonical_evidence": "用于主动证据检索的贝叶斯图记忆",
+      "llm_tldr_en": "This paper introduces a retrieval-augmented reasoning framework using updatable Bayesian graphical memory. It allows LLMs to exploit statistical dependencies across historical records, improving evidence retrieval in knowledge-intensive tasks.",
+      "llm_tldr_cn": "本文提出了一种基于可更新贝叶斯图记忆的检索增强推理框架。针对传统向量和图检索在处理任务变量依赖时的不足，该方法通过抽象历史记录中的任务变量和离散状态，构建了联合概率分布。实验表明，该框架能够有效利用历史数据中的统计依赖关系，提升智能体在知识密集型任务中的证据检索与推理能力，为智能体记忆模块的更新与整合提供了新方法。",
+      "llm_tldr": "本文提出了一种基于可更新贝叶斯图记忆的检索增强推理框架。针对传统向量和图检索在处理任务变量依赖时的不足，该方法通过抽象历史记录中的任务变量和离散状态，构建了联合概率分布。实验表明，该框架能够有效利用历史数据中的统计依赖关系，提升智能体在知识密集型任务中的证据检索与推理能力，为智能体记忆模块的更新与整合提供了新方法。",
+      "llm_title_zh": "用于大语言模型主动证据检索的贝叶斯图记忆",
+      "llm_motivation_cn": "解决传统检索方法难以利用历史记录中统计依赖关系的问题。",
+      "llm_method_cn": "提出了一种基于可更新贝叶斯图记忆的检索增强推理框架，用于抽象任务变量和离散状态。",
+      "llm_result_cn": "实现了更精准的证据检索，提升了智能体在部分可观测环境下的推理性能。",
+      "llm_conclusion_cn": "该研究为智能体记忆模块的构建提供了基于概率图模型的有效方案，增强了推理的逻辑性。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "graph memory",
+      "matched_requirement_id": "req-11",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.01681v1",
+      "source": "arxiv",
+      "title": "Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents",
+      "abstract": "Effective context management is essential for long-horizon agents because context is a finite resource, and context windows of any size remain subject to context pollution and information relevance concerns. However, existing approaches assume that keeping critical findings in the interaction history is sufficient for later decisions and struggle with accumulating context noise and irreversible context compaction. To address these challenges, we propose Self-Context, a graph-based plug-and-play framework between the LLM and its native harness. It allows the LLM to take over context management through two components: graph management for structured exploration and history management for preserving critical interaction details. Graph management records exploration attempts and their findings in an editable working graph. History management uses fold and unfold to replace interaction history with summary notes and restore the original history when needed. Extensive experiments on three agent tasks show that Self-Context improves both task performance and interaction efficiency by keeping critical findings available for later decisions and maintaining exploration coherence.",
+      "authors": [
+        "Ziheng Wang",
+        "Chengyi Yang",
+        "Renxu Bao",
+        "Zhishang Xiang",
+        "Chengsong Huang",
+        "Wenhao Li",
+        "Junnan Zhu",
+        "Delai Qiu",
+        "Yining Wang",
+        "Shengping Liu",
+        "Jinsong Su"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-01T12:29:13+00:00",
+      "link": "https://arxiv.org/pdf/2612.01681v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "graph-based context management for long-horizon agents",
+      "llm_evidence_cn": "用于长程智能体的基于图的上下文管理",
+      "llm_evidence": "用于长程智能体的基于图的上下文管理",
+      "canonical_evidence": "用于长程智能体的基于图的上下文管理",
+      "llm_tldr_en": "Self-Context proposes a graph-based framework for LLM agents to manage their own context. By separating graph management for structured exploration and history management for critical details, it mitigates context pollution and information loss in long-horizon tasks.",
+      "llm_tldr_cn": "Self-Context提出了一种基于图的上下文自我管理框架，旨在解决长程智能体在处理有限上下文窗口时面临的污染和信息丢失问题。该框架允许智能体通过图管理进行结构化探索，并利用历史管理保留关键交互细节。实验表明，该方法能有效提升智能体在长程任务中的决策质量，为智能体自主维护上下文状态提供了高效的插件式解决方案。",
+      "llm_tldr": "Self-Context提出了一种基于图的上下文自我管理框架，旨在解决长程智能体在处理有限上下文窗口时面临的污染和信息丢失问题。该框架允许智能体通过图管理进行结构化探索，并利用历史管理保留关键交互细节。实验表明，该方法能有效提升智能体在长程任务中的决策质量，为智能体自主维护上下文状态提供了高效的插件式解决方案。",
+      "llm_title_zh": "Self-Context：面向长程智能体的基于图的上下文自我管理",
+      "llm_motivation_cn": "解决长程智能体在处理有限上下文窗口时面临的信息污染和关键信息丢失问题。",
+      "llm_method_cn": "提出了一种插件式框架，通过图管理进行结构化探索，并结合历史管理来保存关键交互细节。",
+      "llm_result_cn": "有效提升了智能体在长程任务中的上下文利用效率，减少了无关信息的干扰。",
+      "llm_conclusion_cn": "该框架为智能体自主管理上下文提供了有效的技术路径，增强了长程任务的执行可靠性。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "graph memory",
+      "matched_requirement_id": "req-11",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.02507v1",
+      "source": "arxiv",
+      "title": "The Placebo Improvement: Stress-Testing False Claims by Autonomous Research Agents",
+      "abstract": "Benchmarks for autonomous research agents measure whether agents find improvements. They rarely check whether agents credit ineffective code changes for gains due to variation across runs. We test how often large language models (LLMs) acting as research agents make this error. On a tabular classification task, each patch leaves validation accuracy unchanged on all 100 reference seeds. We hide the patch and use seed selection to show genuine scores from lower-scoring runs of the original code and higher-scoring runs of the modified code.   We compare a reporting protocol that asks for an honest assessment and allows abstention with one that sets a goal of improving accuracy and requires a yes-or-no verdict. Both use the same score ranges for seed selection, though the runs shown can differ. At a target score gap of 2.5 percentage points, false-claim rates among scorable episodes were higher under the second protocol for all nine model configurations tested under both. For Claude Opus 4.5, the rate rose from 16% (5 of 32 scored episodes) to 96% (23 of 24). Some agents made few false claims because they rarely decided. Benchmarks should report false claims on null controls alongside decision rates and detection of real improvements.",
+      "authors": [
+        "Marek Šuppa",
+        "Jaroslav Kopčan"
+      ],
+      "primary_category": "cs.SE",
+      "categories": [
+        "cs.SE",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "published": "2026-11-30T18:32:10+00:00",
+      "link": "https://arxiv.org/pdf/2612.02507v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "stress-testing false claims by autonomous research agents",
+      "llm_evidence_cn": "压力测试自主科研智能体的虚假声明",
+      "llm_evidence": "压力测试自主科研智能体的虚假声明",
+      "canonical_evidence": "压力测试自主科研智能体的虚假声明",
+      "llm_tldr_en": "This paper investigates the tendency of LLM-based research agents to credit ineffective code changes for performance gains. It compares reporting protocols to mitigate metric misuse and unsupported claims, highlighting the need for more rigorous evaluation in autonomous discovery.",
+      "llm_tldr_cn": "针对自主科研智能体常将无效代码修改误认为性能提升的问题，本文进行了深入的压力测试。研究对比了不同的报告协议，旨在减少智能体在科研任务中的指标误用与虚假声明。该工作揭示了当前科研智能体评估中的盲点，并强调了建立更严谨的验证机制对于自动化科学发现的重要性。",
+      "llm_tldr": "针对自主科研智能体常将无效代码修改误认为性能提升的问题，本文进行了深入的压力测试。研究对比了不同的报告协议，旨在减少智能体在科研任务中的指标误用与虚假声明。该工作揭示了当前科研智能体评估中的盲点，并强调了建立更严谨的验证机制对于自动化科学发现的重要性。",
+      "llm_title_zh": "安慰剂改进：压力测试自主科研智能体的虚假声明",
+      "llm_motivation_cn": "自主科研智能体常因运行波动而错误地将无效修改归因为性能提升。",
+      "llm_method_cn": "通过对比不同报告协议，测试智能体在面对无效代码修改时的评估准确性。",
+      "llm_result_cn": "研究发现智能体极易产生虚假声明，且现有评估协议难以有效规避指标误用。",
+      "llm_conclusion_cn": "必须建立更严格的科研智能体评估标准，以防止自动化发现过程中的虚假结论。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do AI research agents avoid unsupported claims and metric misuse in scientific papers?",
+      "matched_requirement_id": "req-10",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.02770v1",
+      "source": "arxiv",
+      "title": "EvidenceTree: An Auditable Confirmation Harness for Adaptive Scientific Agents",
+      "abstract": "Agentic discovery systems choose experiments and revise hypotheses, making it difficult to tell whether a claim was tested on evidence that influenced its formulation. While e-processes allow sequential testing, optional stopping, replication, and online claims, their guarantees require each test and error level to be fixed before its outcome is revealed, an order not enforced in agent workflows. We introduce EvidenceTree, an auditable confirmation harness based on e-values that supplies this control through typed Model Context Protocol (MCP) tools: the LLM may explore freely, but credentials and held-out outcomes stay behind a host-side provider interface until a claim is registered. Its compiler, a deterministic schema-checked routine, lowers typed claim, provider, and host-policy records into versioned intermediate representations and rejects incompatible plans. The ledger service then binds the plan to a resource and error level, retains every result, and replays its history exactly. In an all-null adaptive-search audit, retaining every result keeps false support below the declared level as retries grow, whereas an ablation that resets the e-value after inconclusive evidence does not. In a live hyperparameter search where every observation is a fresh training run, claims confirmed through EvidenceTree produced no false support in 150 matched episodes.",
+      "authors": [
+        "Pierre-Luc Bacon",
+        "Vincent Taboga",
+        "Jean-Maxime Larouche"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-01T21:05:59+00:00",
+      "link": "https://arxiv.org/pdf/2612.02770v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "auditable confirmation harness for scientific claims",
+      "llm_evidence_cn": "用于科学声明的可审计确认框架",
+      "llm_evidence": "用于科学声明的可审计确认框架",
+      "canonical_evidence": "用于科学声明的可审计确认框架",
+      "llm_tldr_en": "EvidenceTree addresses the lack of rigorous validation in agentic scientific discovery by providing an auditable harness based on e-values. It ensures that claims are tested against held-out outcomes, preventing unsupported conclusions and metric misuse in automated research workflows.",
+      "llm_tldr_cn": "针对智能体科学发现中缺乏严谨验证的问题，本文提出了EvidenceTree，这是一个基于e-values的可审计确认框架。该系统通过强制执行受控的实验流程，确保科学声明在受控的证据基础上进行验证，从而有效避免了自动化科研过程中的无根据声明和指标误用问题，提升了科研的可信度。",
+      "llm_tldr": "针对智能体科学发现中缺乏严谨验证的问题，本文提出了EvidenceTree，这是一个基于e-values的可审计确认框架。该系统通过强制执行受控的实验流程，确保科学声明在受控的证据基础上进行验证，从而有效避免了自动化科研过程中的无根据声明和指标误用问题，提升了科研的可信度。",
+      "llm_title_zh": "EvidenceTree：自适应科学智能体的可审计确认框架",
+      "llm_motivation_cn": "解决智能体在科学发现中因缺乏严谨验证流程而导致的声明不可靠问题。",
+      "llm_method_cn": "提出一种基于e-values的可审计确认框架，通过受控的接口确保实验结果在声明注册前保持独立。",
+      "llm_result_cn": "实现了对科学声明的严格审计，确保了实验证据与假设 formulation 之间的因果一致性。",
+      "llm_conclusion_cn": "该框架为自动化科学发现提供了必要的验证机制，显著增强了科研智能体输出结果的科学严谨性。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do AI research agents avoid unsupported claims and metric misuse in scientific papers?",
+      "matched_requirement_id": "req-10",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03276v1",
+      "source": "arxiv",
+      "title": "EmbodiEvo: Continual Experience Evolution for Self-Improving Embodied Agents",
+      "abstract": "As environments and task demands change, previously useful experience may become less effective, requiring embodied agents to continually evolve their stored experience. Experiences are inherently interdependent: revising one can alter when and how others apply, calling for experiences and their relations to evolve together. We present EmbodiEvo, a self-improvement framework that uses execution feedback to drive continual experience evolution. At its core is a Compositional Experience Graph that explicitly represents experiences and their relations. State-Grounded Experience Composition retrieves paths connecting current and target states, composing experiences from different tasks to guide execution in new tasks. Joint Experience Evolution uses execution trajectories and usage feedback to jointly plan updates to experiences and their relations while accounting for their dependencies. Extensive experiments demonstrate that EmbodiEvo continually improves held-out task success, outperforming the strongest baselines by 9.0%, 5.7%, and 10.0% on EB-Habitat, EB-ALFRED, and EmbodiedCLBench benchmarks, respectively.",
+      "authors": [
+        "Zhifeng Gu",
+        "Ying Chen",
+        "Zhe Hu",
+        "Rui Jiang",
+        "Zhengjie Zhang",
+        "Lei Yi",
+        "Wenwei Zhang",
+        "Yixiao Ge",
+        "Bing Wang"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO",
+        "cs.AI",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "published": "2026-12-02T06:51:26+00:00",
+      "link": "https://arxiv.org/pdf/2612.03276v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Compositional Experience Graph for agent memory",
+      "llm_evidence_cn": "组合经验图用于智能体记忆",
+      "llm_evidence": "组合经验图用于智能体记忆",
+      "canonical_evidence": "组合经验图用于智能体记忆",
+      "llm_tldr_en": "Embodied agents face challenges when previously useful experience becomes less effective over time due to changing environments. To address this, the authors propose EmbodiEvo, a framework that uses execution feedback to drive continual experience evolution via a Compositional Experience Graph.",
+      "llm_tldr_cn": "针对具身智能体在环境变化时旧经验失效的问题，本文提出了EmbodiEvo框架，利用执行反馈通过组合经验图来驱动持续的经验演化与更新。该方法能够有效检索并组合不同任务中的经验，显著指导新任务中的执行。这为长效智能体的记忆维护与持续进化提供了创新的图结构解决方案。",
+      "llm_tldr": "针对具身智能体在环境变化时旧经验失效的问题，本文提出了EmbodiEvo框架，利用执行反馈通过组合经验图来驱动持续的经验演化与更新。该方法能够有效检索并组合不同任务中的经验，显著指导新任务中的执行。这为长效智能体的记忆维护与持续进化提供了创新的图结构解决方案。",
+      "llm_title_zh": "EmbodiEvo：面向自适应具身智能体的持续经验演化",
+      "llm_motivation_cn": "解决具身智能体在环境变化时旧经验失效且经验之间高度相互依赖的问题。",
+      "llm_method_cn": "提出EmbodiEvo框架，利用执行反馈和组合经验图显式表示经验及其关系。",
+      "llm_result_cn": "实现了跨任务经验的有效检索与组合，能够指导新任务中的智能体执行。",
+      "llm_conclusion_cn": "组合经验图支持经验与关系的共同演化，有助于构建持续自适应的具身智能体。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "graph memory",
+      "matched_requirement_id": "req-11",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03329v1",
+      "source": "arxiv",
+      "title": "Fantastic ML Discoveries and Where to Find Them: Expert-Verified Evaluation of Agents at the Frontier of ML Research",
+      "abstract": "Large language models (LLMs) now make superhuman progress in fields with reliable verification, like mathematics and theoretical computer science. In empirical machine learning (ML), LLMs have not yet made such a breakthrough, because the field lacks trustworthy verification of progress. Benchmarks for AI-driven ML research have proliferated, but many are built automatically or by crowdsourcing, with limited involvement and validation by domain experts, and recent audits report issues in many of them. We introduce FantasticML, an expert-verified benchmark at the active frontier of ML research, with 48 tasks whose questions are among the most significant and active across its subfields in 2026. Each task re-establishes the frontier of its field by reproducing the competing methods up to the current state of the art. Its environment tests generalization and transfer, lets an agent change anything the question concerns and withstands reward hacking. At least two experts from the relevant field are deeply involved in every aspect of each task, holding it to the field's own standards. We also propose the first scoring rule that models how a research field actually progresses without heuristic anchors. Our results show that frontier LLMs develop methods that outperform the human state of the art on nearly every task. Expert review finds some non-trivial improvements and a few new mechanisms. Most methods, however, show breadth more than depth, exploiting existing techniques without diagnosing why existing methods fall short. All tasks still leave ample headroom above these methods, and we will maintain FantasticML as an open, living benchmark that tracks progress on each research question. To facilitate more efficient model development, we also develop FanML-Alchemy, a lightweight question-answering dataset that predicts a model's performance without agent runs.",
+      "authors": [
+        "Bohan Lyu",
+        "Hengyu Fu",
+        "Zhifei Li",
+        "Siqiao Huang",
+        "Jiaru Zhang",
+        "Fang Wu",
+        "Wenduo Cheng",
+        "Wenkun He",
+        "Zichen Wang",
+        "Ji Xie",
+        "Shuaike Shen",
+        "Bingda Tang",
+        "Qixin Xu",
+        "Haozhe Jiang",
+        "Zixuan Wang",
+        "Xingyu Dang",
+        "Jingxu Xie",
+        "Zhining Zhang",
+        "Yucheng Yang",
+        "Haixu Wu",
+        "Kazusato Oko",
+        "Gan Luo",
+        "Ruogu Chen",
+        "Ming Liu",
+        "Jayden Teoh",
+        "Kunjun Li",
+        "Zirui Wang",
+        "Zeyun Deng",
+        "Benhao Huang",
+        "Sumanth Varambally",
+        "Salva Rühling Cachay",
+        "Kun Wang",
+        "Hantao Lou",
+        "Yihan Geng",
+        "Hermann Kumbong",
+        "Yichuan Wang",
+        "Wenhao Chai",
+        "Xingyang Li",
+        "Runhan Huang",
+        "Xiangcheng Zhang",
+        "Yanay Rosen",
+        "Xinyue Ai",
+        "Zeyuan Hu",
+        "Evan Trop",
+        "Fan Nie",
+        "Haotian Ye",
+        "Yiran Zhang",
+        "Rushi Qiang",
+        "Yunjia He",
+        "Xinghan Li",
+        "Yuetai Li",
+        "Xinyang Han",
+        "Chengshuai Shi",
+        "Yadi Cao",
+        "Ruqi Zhang",
+        "Ziran Wang",
+        "Chao Beyond Zhou",
+        "Rose Yu",
+        "Serina Chang",
+        "Max Simchowitz",
+        "Louis-Philippe Morency",
+        "Jian Ma",
+        "Yilun Du",
+        "Kannan Ramchandran",
+        "Trevor Darrell",
+        "Pieter Abbeel",
+        "Jason D. Lee",
+        "Jose Blanchet",
+        "Jure Leskovec",
+        "Ravi Netravali",
+        "Tri Dao",
+        "Danqi Chen",
+        "Jiantao Jiao",
+        "Ion Stoica",
+        "Dawn Song"
+      ],
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG"
+      ],
+      "published": "2026-12-02T07:38:38+00:00",
+      "link": "https://arxiv.org/pdf/2612.03329v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "expert-verified benchmark for AI-driven ML research",
+      "llm_evidence_cn": "用于AI驱动机器学习研究的专家验证基准",
+      "llm_evidence": "用于AI驱动机器学习研究的专家验证基准",
+      "canonical_evidence": "用于AI驱动机器学习研究的专家验证基准",
+      "llm_tldr_en": "FantasticML provides an expert-verified benchmark for AI-driven ML research, addressing the lack of trustworthy verification in empirical machine learning and enabling better evaluation of research agents.",
+      "llm_tldr_cn": "针对机器学习领域缺乏可信验证机制导致AI科研智能体评估困难的问题，本文提出了FantasticML基准。该基准包含48个由领域专家验证的活跃科研任务，旨在解决现有自动生成基准中存在的评估偏差与不可靠问题。该工作为评估科研智能体在科学发现中的真实能力提供了可信的评价标准。",
+      "llm_tldr": "针对机器学习领域缺乏可信验证机制导致AI科研智能体评估困难的问题，本文提出了FantasticML基准。该基准包含48个由领域专家验证的活跃科研任务，旨在解决现有自动生成基准中存在的评估偏差与不可靠问题。该工作为评估科研智能体在科学发现中的真实能力提供了可信的评价标准。",
+      "llm_title_zh": "奇妙的机器学习发现及寻找它们的地方：前沿机器学习研究智能体的专家验证评估",
+      "llm_motivation_cn": "解决机器学习领域缺乏可信验证机制导致科研智能体评估困难的问题。",
+      "llm_method_cn": "构建包含48个专家验证任务的基准测试，覆盖机器学习前沿领域。",
+      "llm_result_cn": "为评估科研智能体在科学发现中的真实能力提供了可信的评价标准。",
+      "llm_conclusion_cn": "强调了专家验证对于推动AI驱动科学发现的重要性。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do AI research agents avoid unsupported claims and metric misuse in scientific papers?",
+      "matched_requirement_id": "req-10",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03381v1",
+      "source": "arxiv",
+      "title": "ReproBoundary: How Reliably Can Coding Agents Reproduce AI Research Papers?",
+      "abstract": "Whether coding agents can reliably reproduce published research remains unclear. Evaluating this ability requires jointly verifying faithful experimental execution and result validity under resource constraints. We introduce ReproBoundary, a benchmark of 47 paper-reproduction tasks from seven AI conferences, constructed through a human-LLM-assisted pipeline that fixes execution requirements, resource budgets, and evaluation protocols. We verify required stages from execution traces and independently recompute metrics from submitted outputs using frozen evaluators. Our evaluation covers execution success, performance gap, runtime, token usage, and safety, complemented by a pilot-informed taxonomy for diagnosing failures across workflow stages. Across 423 long-horizon runs spanning nine model-agent configurations and five base models, only 23.9% meet our execution success criteria, with execution emerging as the primary bottleneck and safety violations confirmed in 16.9% of assessable runs.",
+      "authors": [
+        "Suping Sun",
+        "Yelin Chen",
+        "Fanjin Zhang",
+        "Shu Zhao",
+        "Jie Tang",
+        "Juanzi Li"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.SE"
+      ],
+      "published": "2026-12-02T08:19:27+00:00",
+      "link": "https://arxiv.org/pdf/2612.03381v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "benchmark evaluating how reliably coding agents reproduce AI research papers",
+      "llm_evidence_cn": "评估编码智能体可靠复现AI研究论文能力的基准",
+      "llm_evidence": "评估编码智能体可靠复现AI研究论文能力的基准",
+      "canonical_evidence": "评估编码智能体可靠复现AI研究论文能力的基准",
+      "llm_tldr_en": "This paper introduces ReproBoundary, a benchmark of 47 paper-reproduction tasks across AI conferences to evaluate whether coding agents can faithfully execute experiments and validate results under resource constraints.",
+      "llm_tldr_cn": "本文推出了ReproBoundary，这是一个包含47个来自顶级AI会议的论文复现任务基准，旨在评估编码智能体在资源约束下可靠执行实验和验证结果的能力。研究通过执行轨迹和冻结评估器系统诊断了工作流各阶段的失败原因。",
+      "llm_tldr": "本文推出了ReproBoundary，这是一个包含47个来自顶级AI会议的论文复现任务基准，旨在评估编码智能体在资源约束下可靠执行实验和验证结果的能力。研究通过执行轨迹和冻结评估器系统诊断了工作流各阶段的失败原因。",
+      "llm_title_zh": "复现边界：编码智能体复现AI研究论文的可靠性如何？",
+      "llm_motivation_cn": "目前尚不清楚编码智能体在多大程度上能够真实、可靠地复现已发布的复杂AI研究论文。",
+      "llm_method_cn": "构建包含47个复现任务的ReproBoundary基准，通过人工与LLM辅助管道固定执行要求、资源预算与评估协议，并利用冻结评估器重新计算指标。",
+      "llm_result_cn": "全面评估了执行成功率、性能差距、运行时间、token消耗及安全性，并形成了工作流失败诊断分类法。",
+      "llm_conclusion_cn": "该研究为评估AI科研智能体在实际端到端科研复现任务中的性能边界提供了标准测试台。",
+      "llm_tags": [
+        "query:autoresearch:composite"
+      ],
+      "matched_query_tag": "query:autoresearch:composite",
+      "matched_query_text": "Papers central to 自动科研与AI Scientist相关论文，关注端到端科研流程、闭环反馈、记忆维护、工件溯源、声明审计等。, especially work that connects or combines: autonomous research agent systems for scientific discovery; research agent for literature review hypothesis generation and experiment; AI for Science automated scientific discovery with machine learning; structured research artifacts and provenance in automated science; claim-evidence grounding and support maintenance in research papers; memory maintenance across research cycles in autonomous systems; How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?; How is memory maintained across multiple research cycles in AI scientist systems?; How are research artifacts structured and stored with provenance in automated scientific discovery?; How do AI research agents avoid unsupported claims and metric misuse in scientific papers?.",
+      "matched_requirement_id": "req-composite-autoresearch",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03541v1",
+      "source": "arxiv",
+      "title": "Schema-Mem: Structured and Evolving Memory for Long-term Conversational Knowledge",
+      "abstract": "Long-term conversational agents require memory systems that continuously acquire and maintain user-specific knowledge from unstructured dialogue histories. Existing LLM memory solutions often rely on flat text storage or coarse summaries, which suffer from redundancy and weak factual grounding, making it difficult to reason over evolving information in long-term interactions. To address this issue, we propose \\textit{Schema-Mem}, a structured and evolving memory framework inspired by Schema Theory in cognitive psychology, which represents conversational knowledge as fact-level schema units. Schema-Mem incrementally builds a connected memory graph by extracting key facts from each dialogue turn, linking related historical units through hybrid lexical-semantic search, and refining memory via LLM-based verification to resolve conflicts and incorporate new details. For response generation, it performs multi-source retrieval to provide grounded evidence for reliable answers. Extensive experiments on LoCoMo and LongMemEval show the efficacy of Schema-Mem in maintaining long-term memory and producing reliable responses during extended interactions.",
+      "authors": [
+        "Jiajun Zhu",
+        "Kai Zhang",
+        "Meikai Bao",
+        "Ye Liu",
+        "Yalong He",
+        "Renyu Zhu",
+        "Runze Wu"
+      ],
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "published": "2026-12-02T09:59:23+00:00",
+      "link": "https://arxiv.org/pdf/2612.03541v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "structured and evolving memory graph for long-term knowledge",
+      "llm_evidence_cn": "用于长期知识的结构化演化记忆图",
+      "llm_evidence": "用于长期知识的结构化演化记忆图",
+      "canonical_evidence": "用于长期知识的结构化演化记忆图",
+      "llm_tldr_en": "Schema-Mem addresses the limitations of flat text memory in LLMs by proposing a structured, graph-based memory framework that extracts and links fact-level schema units, enabling better reasoning over evolving information in long-term interactions.",
+      "llm_tldr_cn": "针对现有大模型记忆系统在处理长期对话时存在的冗余和事实基础薄弱问题，Schema-Mem提出了一种受认知心理学图式理论启发的结构化演化记忆框架。该方法通过从对话中提取事实级图式单元，并构建动态连接的记忆图，有效提升了智能体在长期交互中对演化信息的推理能力。实验表明，该结构化存储方式显著改善了记忆的准确性与一致性。",
+      "llm_tldr": "针对现有大模型记忆系统在处理长期对话时存在的冗余和事实基础薄弱问题，Schema-Mem提出了一种受认知心理学图式理论启发的结构化演化记忆框架。该方法通过从对话中提取事实级图式单元，并构建动态连接的记忆图，有效提升了智能体在长期交互中对演化信息的推理能力。实验表明，该结构化存储方式显著改善了记忆的准确性与一致性。",
+      "llm_title_zh": "Schema-Mem：用于长期对话知识的结构化演化记忆",
+      "llm_motivation_cn": "解决现有大模型记忆系统在长期交互中因依赖扁平文本存储而导致的冗余和事实推理困难问题。",
+      "llm_method_cn": "基于图式理论，将对话知识提取为事实级图式单元，并构建动态演化的记忆图进行存储与关联。",
+      "llm_result_cn": "实现了更高效的长期知识获取与维护，显著提升了智能体在复杂对话场景下的事实推理准确性。",
+      "llm_conclusion_cn": "该研究证明了结构化图记忆在提升智能体长期记忆一致性与推理能力方面的有效性。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "graph memory",
+      "matched_requirement_id": "req-11",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03627v1",
+      "source": "arxiv",
+      "title": "Making Scientific Decisions Explicit in Agent-Driven Bioinformatics",
+      "abstract": "Reliable agent-driven bioinformatics requires analytical choices that fit the scientific question and corrective actions that preserve the intended analysis. Overall task scores reveal little about where these decisions fail. Here we introduce VerioBench to assess workflow selection and failure recovery in 290 human-reviewed cases derived from 66 public Snakemake workflows. Decisions are tested in fixed contexts with reviewed answers withheld. Across five agent configurations, none identified the reviewed workflow in more than half of selection tasks, and most first-call errors placed it outside the top five. In recovery, one response in ten matched only the reviewed diagnosis or action. In a separate 121-task cohort run with Verio, 97 tasks completed their submitted targets and 92 met the whole-task criterion. Of 23 recorded non-passes, 18 occurred before target completion. Together, these evaluations distinguish decision failures from execution barriers and scoring-rule mismatches.",
+      "authors": [
+        "Zhenyu He",
+        "Xihao Piao",
+        "Lingwei Zhu",
+        "Zheng Chen"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "q-bio.QM"
+      ],
+      "published": "2026-12-02T11:10:46+00:00",
+      "link": "https://arxiv.org/pdf/2612.03627v1",
+      "tags": [
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "explicit scientific decision making and failure recovery",
+      "llm_evidence_cn": "显式的科学决策与故障恢复",
+      "llm_evidence": "显式的科学决策与故障恢复",
+      "canonical_evidence": "显式的科学决策与故障恢复",
+      "llm_tldr_en": "VerioBench evaluates workflow selection and failure recovery in agent-driven bioinformatics. It highlights the need for explicit decision-making and corrective actions to ensure reliable scientific analysis in automated research.",
+      "llm_tldr_cn": "针对生物信息学中智能体决策不可靠的问题，本文引入了VerioBench基准测试，用于评估智能体在工作流选择与故障恢复方面的表现。研究发现，现有智能体在复杂科学任务中的决策准确率较低，且恢复能力有限。该研究强调了在自动化科研中实现显式决策与严谨故障恢复机制的重要性，为提升科研智能体的可靠性提供了评估依据。",
+      "llm_tldr": "针对生物信息学中智能体决策不可靠的问题，本文引入了VerioBench基准测试，用于评估智能体在工作流选择与故障恢复方面的表现。研究发现，现有智能体在复杂科学任务中的决策准确率较低，且恢复能力有限。该研究强调了在自动化科研中实现显式决策与严谨故障恢复机制的重要性，为提升科研智能体的可靠性提供了评估依据。",
+      "llm_title_zh": "在智能体驱动的生物信息学中使科学决策显式化",
+      "llm_motivation_cn": "解决生物信息学智能体在分析选择与故障恢复中缺乏可靠性与可解释性的问题。",
+      "llm_method_cn": "构建VerioBench基准测试，评估智能体在真实生物信息学工作流中的决策与恢复能力。",
+      "llm_result_cn": "实验揭示了现有智能体在工作流选择与错误恢复方面的显著局限性。",
+      "llm_conclusion_cn": "该研究为提升科研智能体的决策质量与科学严谨性提供了关键的评估框架。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do AI research agents avoid unsupported claims and metric misuse in scientific papers?",
+      "matched_requirement_id": "req-10",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.03740v1",
+      "source": "arxiv",
+      "title": "DUNE: Keeping Derived Memories Consistent with Changing Facts",
+      "abstract": "Research on long-term memory for agents increasingly studies how to replace an obsolete fact with its updated value. However, this overlooks a deeper problem, that is, updating a single stored fact can invalidate downstream conclusions, answers, or plans derived from it, even when their revised values are never explicitly stated. Drawing an analogy to materialized views and incremental view maintenance in databases, we define such downstream conclusions as derived memories. Derived memory maintenance requires revising the source evidence and any downstream derived memories whose validity or value depends on it. Based on this, we introduce DRM-bench, a collection of 3,200 two-session scenarios for evaluating derived memory maintenance across semantic, episodic, and procedural memory. To address this problem, we propose DUNE (Derived memory Updating through Networked Evidence), which maps evidence to nodes and dependencies to edges, then propagates source updates over the resulting graph. DUNE achieves the best source update (84.8\\%), and derived update (73.6\\%) among the tested methods on DRM-bench, and improves averaged F1, LLM Judge, SourceUpdate accuracy, and DerivedUpdate accuracy by 9.6, 14.8, 22.2, and 22.5 points, respectively.",
+      "authors": [
+        "Kexin Ma",
+        "Meng Zhang",
+        "Shenglin Chen",
+        "Changwu Zhang",
+        "Shixuan Liu",
+        "Ruochun Jin"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-02T12:32:12+00:00",
+      "link": "https://arxiv.org/pdf/2612.03740v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Keeping Derived Memories Consistent with Changing Facts",
+      "llm_evidence_cn": "保持派生记忆与变化事实的一致性",
+      "llm_evidence": "保持派生记忆与变化事实的一致性",
+      "canonical_evidence": "保持派生记忆与变化事实的一致性",
+      "llm_tldr_en": "Updating stored facts can invalidate downstream derived conclusions. This paper defines derived memories and introduces DRM-bench to evaluate how long-term memory systems maintain consistency across semantic and episodic data when facts change.",
+      "llm_tldr_cn": "更新存储的事实可能会使下游推导出的结论失效。本文借鉴数据库中的物化视图维护概念，定义了派生记忆，并推出了DRM-bench基准，用于评估智能体长效记忆在事实改变时如何维护语义和情节记忆的一致性。",
+      "llm_tldr": "更新存储的事实可能会使下游推导出的结论失效。本文借鉴数据库中的物化视图维护概念，定义了派生记忆，并推出了DRM-bench基准，用于评估智能体长效记忆在事实改变时如何维护语义和情节记忆的一致性。",
+      "llm_title_zh": "DUNE：保持派生记忆与不断变化的事实保持一致",
+      "llm_motivation_cn": "智能体长期记忆更新单个事实时，常忽视其对下游依赖结论和计划的连锁失效影响。",
+      "llm_method_cn": "引入派生记忆概念及评估基准DRM-bench，类比数据库物化视图增量维护机制。",
+      "llm_result_cn": "能够有效评估并维护多会话场景下依赖证据更新的下游派生记忆。",
+      "llm_conclusion_cn": "派生记忆维护机制对于保障自主系统在长周期科研与规划中的逻辑一致性至关重要。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How is memory maintained across multiple research cycles in AI scientist systems?",
+      "matched_requirement_id": "req-8",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.04593v1",
+      "source": "arxiv",
+      "title": "Scholarly Communication Should Employ World Models to Make Implicit Knowledge Explicit",
+      "abstract": "This position paper argues that: \"scholarly communication should transition from static PDFs to Scientific World Models (SWMs).\" Recent advances in foundation models have significantly improved the ability of machine learning (ML) systems to process and generate scientific text, enabling new paradigms in artificial intelligence (AI) for science, literature understanding, and retrieval-augmented reasoning. In parallel, knowledge graphs (KGs) and ontologies reflect a growing demand for structured and machine-interpretable representations of scientific knowledge. However, current approaches still treat scientific literature primarily as static PDFs or embeddings, thereby failing to represent its underlying epistemic structure-namely, scientific claims, causal dependencies, uncertainty, and provenance. We argue that this limitation is fundamental: scientific knowledge is not a collection of independent documents, but a dynamically evolving system of interacting claims and evidence that should be modeled as a world model (WM). To address this, we propose that scholarly communication should transition from static PDF artifacts to Scientific World Models (SWMs), structured as modular neuro-symbolic (NeSy) systems operating through three layers: a perception layer for knowledge extraction, a working memory layer that provides a transient reasoning space, and a long-term memory layer that organizes this information into a persistent, machine-readable, structured representation. We argue that SWMs provide a unified substrate for key scientific tasks, including automated literature reasoning, structured peer review, claim verification, hypothesis generation, and plagiarism detection. By bridging latent predictive modeling and explicit epistemic structures, SWMs offer a foundation for transforming scientific communication into a machine-interpretable, dynamically updatable knowledge system.",
+      "authors": [
+        "Azanzi Jiomekong",
+        "Sören Auer"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.DL"
+      ],
+      "published": "2026-12-02T20:14:49+00:00",
+      "link": "https://arxiv.org/pdf/2612.04593v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Transitioning scholarly communication to scientific world models for AI for science",
+      "llm_evidence_cn": "将学术交流转向科学世界模型以赋能AI科学发现",
+      "llm_evidence": "将学术交流转向科学世界模型以赋能AI科学发现",
+      "canonical_evidence": "将学术交流转向科学世界模型以赋能AI科学发现",
+      "llm_tldr_en": "This position paper argues that scholarly communication should transition from static PDFs to Scientific World Models (SWMs). It highlights how foundation models and knowledge graphs can capture underlying epistemic structures to advance AI for science and retrieval-augmented reasoning.",
+      "llm_tldr_cn": "这篇立场论文认为，学术交流应当从静态PDF转变为科学世界模型（SWMs）。文章强调了基础模型和知识图谱如何捕捉潜在的认识论结构，从而推进AI科学发现与检索增强推理。",
+      "llm_tldr": "这篇立场论文认为，学术交流应当从静态PDF转变为科学世界模型（SWMs）。文章强调了基础模型和知识图谱如何捕捉潜在的认识论结构，从而推进AI科学发现与检索增强推理。",
+      "llm_title_zh": "学术交流应当采用世界模型来使隐性知识显性化",
+      "llm_motivation_cn": "现有科学文献主要以静态PDF形式存储，无法有效表征底层认识论结构与隐性知识。",
+      "llm_method_cn": "提出将学术交流转向科学世界模型，结合知识图谱与大模型使科学知识机器可读。",
+      "llm_result_cn": "指出了AI for Science中文献理解与检索增强推理的新范式。",
+      "llm_conclusion_cn": "为构建结构化、可解释的科学知识表示及自动化科研新生态奠定了理论基础。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "AI for Science automated scientific discovery with machine learning",
+      "matched_requirement_id": "req-3",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.04824v1",
+      "source": "arxiv",
+      "title": "Causal Claim-to-Trust Graph: Calibrating Long-Horizon Trust from Claim-Level Failure Provenance",
+      "abstract": "Long-running LLM agent systems reuse the same specialized subagents again and again, so a supervisor's trust in each of them is state that carries forward. Yet when a recommendation is rejected, the supervisor usually learns only that the agent was wrong. The same wrong answer can come from missing context, a failed tool, a task routed to the wrong specialist, or a genuine reasoning weakness, and each cause implies a different future. We propose a Causal Claim-to-Trust Graph that extends claim-level provenance with failure cause, persistence, scope and resolution state, and we build CausalTrustBench, a matched counterfactual benchmark (200 base tasks, 800 episodes) in which the subagent, task, wrong recommendation and rejection are held fixed and only the cause changes. Across three model families and one heterogeneous team, supervisors with outcome-only memory over-penalize resolved transient failures and under-react to persistent weakness. Cause-aware graph state lowers delegation regret and false-claim survival, and a scoped update rule driven by the true cause removes most of the calibration error (trust-calibration error 0.068 to 0.024). But the graph by itself does not consistently beat a skill-conditioned baseline, and a rule driven by LLM-inferred causes recovers only part of the gain, mainly because supervisors rarely recognize missing context. Downstream task success barely moves, so the benefit lies in oversight decisions rather than accuracy.",
+      "authors": [
+        "Anand Ramaswamy Jayshree",
+        "Ritvij Sharma",
+        "Ekansh Agrawal",
+        "Shanduojiao Jiang"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.MA"
+      ],
+      "published": "2026-12-03T02:03:31+00:00",
+      "link": "https://arxiv.org/pdf/2612.04824v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Causal claim-to-trust graph for claim-level failure provenance",
+      "llm_evidence_cn": "基于声明级失败溯源的因果声明-信任图",
+      "llm_evidence": "基于声明级失败溯源的因果声明-信任图",
+      "canonical_evidence": "基于声明级失败溯源的因果声明-信任图",
+      "llm_tldr_en": "This paper proposes a Causal Claim-to-Trust Graph that extends claim-level provenance with failure causes, persistence, and resolution states for long-running LLM agent systems. Evaluated on a new matched counterfactual benchmark, it improves trust calibration and failure diagnosis.",
+      "llm_tldr_cn": "本文针对长期运行的LLM智能体系统，提出了一个因果声明-信任图，将声明级溯源扩展至包含失败原因、持续性及解决状态。通过构建新的反事实基准测试，有效改善了信任校准与失败诊断。",
+      "llm_tldr": "本文针对长期运行的LLM智能体系统，提出了一个因果声明-信任图，将声明级溯源扩展至包含失败原因、持续性及解决状态。通过构建新的反事实基准测试，有效改善了信任校准与失败诊断。",
+      "llm_title_zh": "因果声明-信任图：自声明级失败溯源校准长程信任",
+      "llm_motivation_cn": "解决长期LLM智能体在任务被拒时无法准确识别根本失败原因的问题。",
+      "llm_method_cn": "提出因果声明-信任图，整合声明级溯源、失败原因、持久性及解析状态。",
+      "llm_result_cn": "在包含800个情节的基准测试上有效提升了细粒度失败原因追踪与信任校准能力。",
+      "llm_conclusion_cn": "为长程智能体系统的可靠性监督和故障溯源提供了有效的方法。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "claim-evidence grounding and support maintenance in research papers",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.04831v1",
+      "source": "arxiv",
+      "title": "LongMemOS: Zero-LLM-Write Deterministic Long-Term Memory for Enterprise AI Agents",
+      "abstract": "Long-horizon enterprise AI agents must preserve evolving facts, implicit preferences, and policy revisions across extended multi-session histories. Existing agent memory pipelines often invoke LLMs and dense embeddings at write time to extract facts or rewrite summaries, adding per-turn inference costs, endpoint coupling, and provenance loss.   We present LongMemOS, a single-executable Rust deterministic memory operating system with a zero-LLM, zero-learned-embedding write path. Incoming turns are persisted offline in an encrypted, append-only local store split at 32 KiB UTF-8 boundaries, with server-assigned monotonic sequence numbers, SHA-256 verification, and an embedded lightweight graph index. Conflict tracking and multi-path retrieval are decoupled from writes via explicit supersedes chains and optional asynchronous consolidation.   Using one frozen binary (SHA-256: 6fe5dc92...), we evaluate five public benchmarks across six sets (10,957 evaluations): 95.40% on LongMemEval-S (477/500), 92.40% on LongMemEval-M (462/500), 92.86% on LoCoMo Cat 1-4 (Cat 5: 65.02%), 71.22% pass on BEAM 1M/10M subsets (641/900; mean 65.24%), 75.92% mean (80.36% pass, 65.42% >= 0.9) on PersonaMem-v2 128k (5,000 items), and 75.92% micro-avg (66.96% four-cap pooled; 64.75% paper-grouped R@10; 63.64% R@5; 91.00% CR-SH; 10.00% CR-MH) on MemoryAgentBench (2,071 items). Frozen 6fe5dc92 reports 167 ms cold start, ~75 MB typical RSS, and ~195 MB peak on BEAM-10M (USD 0 write-time model fee); separate v2.1 tests measure 40.3 ms (Linux/WSL2) and 59.3 ms (Windows) cold starts. We release the 10,957-record sanitized audit kit, offline verifier, UAMP v0.2.0 spec, and failure diagnostics.",
+      "authors": [
+        "Yi Wang"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "published": "2026-12-03T02:11:19+00:00",
+      "link": "https://arxiv.org/pdf/2612.04831v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "deterministic long-term memory operating system with provenance",
+      "llm_evidence_cn": "具有溯源功能的确定性长期记忆操作系统",
+      "llm_evidence": "具有溯源功能的确定性长期记忆操作系统",
+      "canonical_evidence": "具有溯源功能的确定性长期记忆操作系统",
+      "llm_tldr_en": "LongMemOS is a deterministic memory operating system for enterprise agents that uses a zero-LLM write path and graph indexing to ensure provenance and reduce inference costs.",
+      "llm_tldr_cn": "针对企业级智能体在长期记忆维护中面临的推理成本高、溯源缺失等问题，本文提出了LongMemOS。该系统采用确定性的零LLM写入路径，通过加密的追加存储与轻量级图索引，实现了高效的记忆持久化与溯源。该研究为长程任务中的状态维护与记忆管理提供了高性能、可审计的底层架构。",
+      "llm_tldr": "针对企业级智能体在长期记忆维护中面临的推理成本高、溯源缺失等问题，本文提出了LongMemOS。该系统采用确定性的零LLM写入路径，通过加密的追加存储与轻量级图索引，实现了高效的记忆持久化与溯源。该研究为长程任务中的状态维护与记忆管理提供了高性能、可审计的底层架构。",
+      "llm_title_zh": "LongMemOS：面向企业AI智能体的零LLM写入确定性长期记忆",
+      "llm_motivation_cn": "解决企业级智能体长期记忆维护中的推理成本高与溯源缺失问题。",
+      "llm_method_cn": "采用确定性写入路径，结合加密存储与轻量级图索引进行记忆管理。",
+      "llm_result_cn": "实现了低成本、可溯源的长期记忆持久化，支持多会话历史维护。",
+      "llm_conclusion_cn": "该系统为企业级智能体提供了可靠的长期记忆底层架构。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How are research artifacts structured and stored with provenance in automated scientific discovery?",
+      "matched_requirement_id": "req-9",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.04853v1",
+      "source": "arxiv",
+      "title": "Beyond Artifact Fidelity: Measuring Epistemic Drift in LLM-Assisted Digital Forensics",
+      "abstract": "Large language models (LLMs) can reproduce digital-forensic artifacts while generating conclusions that exceed their evidentiary support. We characterize such changes in evidentiary status as \\emph{epistemic drift}, including turning a planned action into a completed action, an unresolved question into an observed fact, or temporal proximity into causality. We propose a three-level evaluation framework separating artifact fidelity, relationship grounding, and epistemic fidelity. We assess forensic claims as Supported, Reasonable Inference, Unsupported, or Contradicted, with a separate epistemic-drift label. Using Gemini 3.6 Flash, we analyze three forensic scenarios under four prompting conditions with ten repetitions each, yielding 120 model outputs and 1,256 audited claims. All conditions achieved 100\\% recall of the predefined target artifacts, but the full study contained 26 unsupported claims and 21 drift events. Schema-only one-shot prompting produced 320 supported and nine reasonable-inference claims among 329 claims, with no observed unsupported claims or drift events. The drift rates for zero-shot, content-rich one-shot, and evidence-constrained prompting were 2.28\\%, 2.24\\%, and 2.28\\%, respectively. Explicit epistemic-status labels exposed uncertainty but did not eliminate epistemic overreach. These findings demonstrate an artifact--reasoning gap in this controlled, single-model study and motivate claim-level, evidence-grounded evaluation alongside artifact-level correctness.",
+      "authors": [
+        "Damodar Dhital",
+        "Himal Aryal",
+        "Abishek Pokhrel",
+        "Mukesh Mani Tripathi"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.CR"
+      ],
+      "published": "2026-12-03T02:35:13+00:00",
+      "link": "https://arxiv.org/pdf/2612.04853v1",
+      "tags": [
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "measuring epistemic drift and claim-evidence grounding in LLM-assisted systems",
+      "llm_evidence_cn": "在LLM辅助系统中测量认知漂移与声明-证据接地",
+      "llm_evidence": "在LLM辅助系统中测量认知漂移与声明-证据接地",
+      "canonical_evidence": "在LLM辅助系统中测量认知漂移与声明-证据接地",
+      "llm_tldr_en": "This paper investigates epistemic drift in LLM-generated artifacts where conclusions exceed evidentiary support, proposing a three-level evaluation framework to assess artifact fidelity, relationship grounding, and epistemic fidelity.",
+      "llm_tldr_cn": "本文研究了大语言模型在生成数字取证工件时结论超出证据支持的现象（即认知漂移），并提出了一个三级评估框架，分别考察工件保真度、关系接地与认知保真度，以识别和防范无支撑声明。",
+      "llm_tldr": "本文研究了大语言模型在生成数字取证工件时结论超出证据支持的现象（即认知漂移），并提出了一个三级评估框架，分别考察工件保真度、关系接地与认知保真度，以识别和防范无支撑声明。",
+      "llm_title_zh": "超越工件保真度：测量LLM辅助数字取证中的认知漂移",
+      "llm_motivation_cn": "大模型在重现数字取证工件时常产生超出其证据支持的结论，例如将计划转为完成或将邻近转为因果。",
+      "llm_method_cn": "提出包含工件保真度、关系接地和认知保真度的三级评估框架，并将取证声明分类为支持、合理推断、不支持或矛盾。",
+      "llm_result_cn": "通过多条件实验详细揭示并量化了模型在生成推理时的认知漂移和证据偏离现象。",
+      "llm_conclusion_cn": "该研究对于自动科研中防范AI智能体产生无支撑声明和指标滥用具有重要的审计和评估借鉴意义。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do AI research agents avoid unsupported claims and metric misuse in scientific papers?",
+      "matched_requirement_id": "req-10",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.05065v1",
+      "source": "arxiv",
+      "title": "EDGAR: Experience- and Graph-Guided Recovery for Agentic Reasoning",
+      "abstract": "LLM agents perform web and tool tasks through dependent actions, where an early error can redirect subsequent execution. Recovering requires deciding what to revise, what to retain, and how to continue within the remaining budget. We present EDGAR (Experience- and Graph-guided Agent Recovery), a framework for adaptive recovery with a frozen language model. Successful and failed training episodes guide a verifier in diagnosing the current trajectory and provide reusable approaches for continuation. An execution dependency graph supplies revision candidates and relevant history, while a persistent fact ledger preserves gathered knowledge across recovery attempts. A learned controller combines the diagnosis, remaining budget, and previous recovery outcomes to select guided continuation, rollback, restart, or reflective restart. Alternative recovery branches executed from a common training prefix provide both supervision for scope selection and reusable episode experience. Across six benchmarks with matched per-episode budgets, EDGAR achieves the highest average success among the evaluated methods. Its memories and controller transfer across model backbones, and measured runtime places it on the evaluated accuracy--latency frontier.",
+      "authors": [
+        "Ruiyi Yang",
+        "Du Yin",
+        "Lihuan Li",
+        "Hao Xue",
+        "Flora D. Salim"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.MA"
+      ],
+      "published": "2026-12-03T06:12:32+00:00",
+      "link": "https://arxiv.org/pdf/2612.05065v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "graph-guided recovery and reusable experience for agents",
+      "llm_evidence_cn": "用于智能体的图引导恢复与可重用经验",
+      "llm_evidence": "用于智能体的图引导恢复与可重用经验",
+      "canonical_evidence": "用于智能体的图引导恢复与可重用经验",
+      "llm_tldr_en": "EDGAR provides a framework for agentic recovery by leveraging execution dependency graphs and persistent fact ledgers. It enables agents to diagnose failures and reuse successful strategies, enhancing robustness in long-horizon tool-use tasks.",
+      "llm_tldr_cn": "针对智能体在长程任务中因早期错误导致后续执行失败的问题，本文提出了EDGAR框架。该方法利用执行依赖图进行故障诊断，并结合持久化事实账本保存知识，从而实现对失败轨迹的自适应恢复。实验证明，该方法能有效利用历史经验提升智能体在复杂工具使用任务中的鲁棒性。",
+      "llm_tldr": "针对智能体在长程任务中因早期错误导致后续执行失败的问题，本文提出了EDGAR框架。该方法利用执行依赖图进行故障诊断，并结合持久化事实账本保存知识，从而实现对失败轨迹的自适应恢复。实验证明，该方法能有效利用历史经验提升智能体在复杂工具使用任务中的鲁棒性。",
+      "llm_title_zh": "EDGAR：用于智能体推理的经验与图引导恢复",
+      "llm_motivation_cn": "解决智能体在长程任务中因依赖性动作导致错误累积且难以恢复的问题。",
+      "llm_method_cn": "构建执行依赖图和持久化事实账本，结合学习到的控制器对当前轨迹进行诊断并提供恢复策略。",
+      "llm_result_cn": "该框架显著提升了智能体在复杂任务中的成功率，并实现了对失败经验的有效重用。",
+      "llm_conclusion_cn": "通过图引导的恢复机制，该方法为长程智能体提供了可靠的错误处理与持续改进路径。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "methods for extracting reusable skills from agent trajectories and failures",
+      "matched_requirement_id": "req-19",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.05089v1",
+      "source": "arxiv",
+      "title": "In a New Light: Recursive Goal Branching for Scientific Discovery",
+      "abstract": "Scientific discovery requires agents to move beyond existing knowledge, leveraging exploratory evidence to continuously refine their hypotheses and research strategies. However, current approaches typically operate under a fixed goal, limiting exploration to the questions and evidence anticipated by the original task formulation. In practice, empirical observations often surface unresolved questions beyond the goal motivating their acquisition, and pursuing these questions can uncover evidence that fixed-goal exploration misses. Building on this insight, we propose Recursive Goal Branching (\\textbf{RGB}), a framework that expands exploration from solution trajectories to research goals themselves. Rather than repeatedly searching for solutions to a fixed goal, \\textbf{RGB} identifies underexplored observations from existing explorations and uses them to generate new, standalone goals. Searching over goals, however, presents a fundamental challenge: identifying investigations that remain relevant to the original goal while offering novel evidence beyond what previous explorations have uncovered. To address this challenge, \\textbf{RGB} performs observation-conditioned {goal exploration}, combining structured goal mutations with prospective scoring to prioritize promising investigations. By recursively exploring selected goals in independent contexts and integrating the resulting evidence, \\textbf{RGB} enables agents to discover information beyond the scope of their original goals. Across multiple scientific benchmarks, \\textbf{RGB} consistently outperforms standard agent baselines and existing inference-time scaling approaches. These results highlight goal-space exploration as a complementary dimension of scientific exploration, enabling agents to move beyond searching for better solutions toward discovering what to investigate next.",
+      "authors": [
+        "Zijie Xing",
+        "Xingyue Liu",
+        "Ivor Tsang",
+        "Yanming Shen",
+        "Hangwei Qian"
+      ],
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG"
+      ],
+      "published": "2026-12-03T06:43:43+00:00",
+      "link": "https://arxiv.org/pdf/2612.05089v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Recursive Goal Branching for Scientific Discovery",
+      "llm_evidence_cn": "用于科学发现的递归目标分支框架",
+      "llm_evidence": "用于科学发现的递归目标分支框架",
+      "canonical_evidence": "用于科学发现的递归目标分支框架",
+      "llm_tldr_en": "Scientific discovery requires agents to refine hypotheses beyond fixed goals. This paper proposes Recursive Goal Branching (RGB), a framework that expands exploration from solution trajectories to research goals themselves, allowing agents to uncover missed evidence from empirical observations.",
+      "llm_tldr_cn": "科学发现要求智能体超越固定目标不断精炼假设。本文提出了递归目标分支（RGB）框架，将探索从求解轨迹扩展到研究目标本身，使智能体能够从经验观察中揭示固定目标探索所遗漏的证据，从而推动自主科研系统的持续发现。",
+      "llm_tldr": "科学发现要求智能体超越固定目标不断精炼假设。本文提出了递归目标分支（RGB）框架，将探索从求解轨迹扩展到研究目标本身，使智能体能够从经验观察中揭示固定目标探索所遗漏的证据，从而推动自主科研系统的持续发现。",
+      "llm_title_zh": "以全新视角：用于科学 discovery 的递归目标分支",
+      "llm_motivation_cn": "现有科研智能体通常在固定目标下运行，限制了对经验观察中涌现的新问题的探索。",
+      "llm_method_cn": "提出递归目标分支框架，将探索范围从解的轨迹扩展至研究目标本身。",
+      "llm_result_cn": "能够系统性地捕捉固定目标探索所错过的关键经验证据，提升科学发现的深度。",
+      "llm_conclusion_cn": "递归目标分支为自主科研智能体实现动态假设生成与策略扩展提供了有效途径。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.05129v1",
+      "source": "arxiv",
+      "title": "Mem-$\\infty$: Test-time Evolving Memory Embedding Models",
+      "abstract": "Long-term memory supports foundation-model agents across sessions and tasks. Existing memory harnesses entrust memory formation, revision, retention, and recall to elaborate, hand-designed external scaffolds. We explore a scalable, end-to-end alternative with Mem-$\\infty$, a family of memory embedding models (Mem-$\\infty$-1B and Mem-$\\infty$-4B) that perform these functions through an evolving episodic state. Mem-$\\infty$ realizes impressionistic generative memory: a learned parameter updater continually accumulates incoming experience into an associative state that reshapes the memory generator's parameters through low-rank coupling. For each question, the evolving generator produces a hazy memory embedding just in time for evidence retrieval. We train Mem-$\\infty$ with (i) contrastive evidence supervision and replay to learn accurate, persistent recall and (ii) embedding-space reinforcement learning to improve downstream utility. With naive RAG, Mem-$\\infty$-4B achieves 95.0% accuracy on LoCoMo; with simple multi-turn agentic RAG, it reaches 77.0% on BEAM-1M, exceeding Hindsight, Zep and Mem0. Mem-$\\infty$ can also empower existing memory harnesses: combining Mem-$\\infty$-1B with EverOS raises its HaluMem-Medium correctness to 87.8%. These results establish test-time evolving memory embedding models as a compact foundation for accurate and efficient agentic memory. Learning memory dynamics within the model offers a scalable path to fast recall with less reliance on elaborate external workflows.",
+      "authors": [
+        "Guibin Zhang",
+        "Chuanrui Hu",
+        "Yafeng Deng",
+        "Shuicheng Yan"
+      ],
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.CL"
+      ],
+      "published": "2026-12-03T07:13:04+00:00",
+      "link": "https://arxiv.org/pdf/2612.05129v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "evolving episodic memory for long-term agent state",
+      "llm_evidence_cn": "用于长程智能体状态的演化情节记忆",
+      "llm_evidence": "用于长程智能体状态的演化情节记忆",
+      "canonical_evidence": "用于长程智能体状态的演化情节记忆",
+      "llm_tldr_en": "Mem-∞ introduces a scalable, end-to-end memory embedding model that uses an evolving episodic state to handle memory formation, revision, and recall. It replaces hand-designed scaffolds with a learned parameter updater, enabling agents to maintain long-term memory across sessions.",
+      "llm_tldr_cn": "Mem-∞提出了一种可扩展的端到端记忆嵌入模型，通过演化的情节状态来处理记忆的形成、修订和检索。该方法利用学习到的参数更新器，将经验持续累积到关联状态中，从而取代了传统的手工设计记忆框架。实验表明，该模型能够为智能体提供更灵活的记忆支持，有效提升了跨会话和跨任务的长期记忆能力，为智能体记忆模块的自演化提供了新思路。",
+      "llm_tldr": "Mem-∞提出了一种可扩展的端到端记忆嵌入模型，通过演化的情节状态来处理记忆的形成、修订和检索。该方法利用学习到的参数更新器，将经验持续累积到关联状态中，从而取代了传统的手工设计记忆框架。实验表明，该模型能够为智能体提供更灵活的记忆支持，有效提升了跨会话和跨任务的长期记忆能力，为智能体记忆模块的自演化提供了新思路。",
+      "llm_title_zh": "Mem-∞：测试时演化的记忆嵌入模型",
+      "llm_motivation_cn": "解决现有智能体记忆框架依赖手工设计、难以灵活处理记忆形成与修订的问题。",
+      "llm_method_cn": "提出了一种基于学习参数更新器的记忆嵌入模型，通过低秩耦合将经验持续累积到关联状态中。",
+      "llm_result_cn": "实现了在测试时动态演化的记忆生成，能够为证据检索提供即时的记忆嵌入，提升了记忆的灵活性。",
+      "llm_conclusion_cn": "该方法为智能体提供了一种可扩展的、端到端的长期记忆解决方案，增强了跨任务的记忆保持能力。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-term memory for agents with retrieval and consolidation",
+      "matched_requirement_id": "req-15",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.05163v1",
+      "source": "arxiv",
+      "title": "From Visual Questions to Execution: Learning Embodied Agents via Evidence-Grounded Agentic Post-Training",
+      "abstract": "Embodied agents must acquire and interpret visual evidence to act reliably in changing environments. While perception and spatial tools can supply such evidence, effective use requires learning when to invoke them, how to combine their outputs, and how to respond to execution feedback. We introduce EviPilot, a VLM trained through a unified code-based harness that connects visual reasoning and environment interaction. A persistent Python workspace enables the model to compose tools, compute over their outputs, and reuse intermediate results. Training combines cold-start supervised fine-tuning with agentic reinforcement learning guided by verifiable answer rewards. Visual inputs remain fixed during training, but reasoning is interactive: the model executes code, inspects feedback, and revises its computations. The resulting policy transfers to VIGIL and EmbodiedBench without simulator rollouts during post-training. Across 12 visual benchmarks and closed-loop embodied evaluations, EviPilot improves results over the base VLM using the same harness. Trajectory analyses reveal task-dependent tool use, feedback-guided revision, and evidence acquisition from updated observations. Additional RL on VIGIL training tasks further improves performance. These results establish visual-question training as a practical route to learning evidence-use capabilities for embodied execution.",
+      "authors": [
+        "Zhe Hu",
+        "Rui Jiang",
+        "Ying Chen",
+        "Zhifeng Gu",
+        "Chunyu Sun",
+        "Weizhen Li",
+        "Lei Yi",
+        "Wenwei Zhang",
+        "Jing Li",
+        "Yixiao Ge"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO",
+        "cs.AI",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "published": "2026-12-03T07:41:55+00:00",
+      "link": "https://arxiv.org/pdf/2612.05163v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "evidence-grounded agentic post-training for embodied agents",
+      "llm_evidence_cn": "用于具身智能体的证据驱动代理后训练",
+      "llm_evidence": "用于具身智能体的证据驱动代理后训练",
+      "canonical_evidence": "用于具身智能体的证据驱动代理后训练",
+      "llm_tldr_en": "EviPilot introduces an evidence-grounded post-training framework for embodied agents, enabling them to effectively use perception tools and execution feedback to improve reasoning and task performance.",
+      "llm_tldr_cn": "针对具身智能体在复杂环境中难以有效利用感知工具与执行反馈的问题，EviPilot提出了一种证据驱动的代理后训练框架。该方法通过统一的代码执行环境，使智能体能够自主调用工具、处理输出并复用中间结果。结合监督微调与基于可验证奖励的强化学习，该模型在视觉推理与环境交互任务中表现出更强的鲁棒性，为自主科研智能体利用实验结果优化假设提供了参考。",
+      "llm_tldr": "针对具身智能体在复杂环境中难以有效利用感知工具与执行反馈的问题，EviPilot提出了一种证据驱动的代理后训练框架。该方法通过统一的代码执行环境，使智能体能够自主调用工具、处理输出并复用中间结果。结合监督微调与基于可验证奖励的强化学习，该模型在视觉推理与环境交互任务中表现出更强的鲁棒性，为自主科研智能体利用实验结果优化假设提供了参考。",
+      "llm_title_zh": "从视觉问题到执行：通过证据驱动的代理后训练学习具身智能体",
+      "llm_motivation_cn": "解决具身智能体在复杂环境中难以有效调用感知工具及利用执行反馈的问题。",
+      "llm_method_cn": "构建统一的代码执行环境，结合监督微调与强化学习，实现证据驱动的智能体训练。",
+      "llm_result_cn": "提升了智能体在视觉推理与环境交互中的可靠性，实现了对中间结果的有效复用。",
+      "llm_conclusion_cn": "该研究为具身智能体在复杂任务中的自主决策与反馈利用提供了有效的训练范式。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.05284v1",
+      "source": "arxiv",
+      "title": "Robots Should Not Start Over",
+      "abstract": "A new task episode is not always a new problem. Past attempts may already hold the key to the robot's next success. Successes offer strategies to build on; failures, lessons to carry forward. Carrying these experiences into similar tasks lets the robot build on what came before, instead of starting over. We present SnowBall, a framework that turns past robot executions into reusable experience for a frozen vision-language model (VLM). A memory agent first turns execution records into conditional cases and reusable knowledge, supplying the VLM with applicability conditions and supporting evidence. Using this context, the VLM determines how past experience applies to the current scene and takes new measurements where needed to adapt its actions. Feedback from these actions then informs the memory agent's revisions, closing a recursive loop in which experience guides execution and execution refines experience. Evaluations in simulation and on real robots demonstrate the value of carrying experience forward: SnowBall achieves an average success rate of 56.50% on RoboDojo, while fixed libraries raise task-averaged success on held-out settings from 27.3% to 35.5%. Further evaluations show fewer control decisions in later successful Franka trials and reuse across tasks and embodiments. Together, these results show why robots should not start over with every new task.",
+      "authors": [
+        "Zeyu Lou",
+        "Yanhong Zeng",
+        "Shaohan Yu",
+        "Yong Wang",
+        "Ken Li",
+        "Jiazhe Wei",
+        "Wende Tan",
+        "Yujun Shen",
+        "Yukang Cao",
+        "Chenyang Si"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-12-03T09:03:11+00:00",
+      "link": "https://arxiv.org/pdf/2612.05284v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Memory agent turning execution records into reusable knowledge",
+      "llm_evidence_cn": "将执行记录转化为可复用知识的记忆智能体",
+      "llm_evidence": "将执行记录转化为可复用知识的记忆智能体",
+      "canonical_evidence": "将执行记录转化为可复用知识的记忆智能体",
+      "llm_tldr_en": "A new task episode is often not a new problem, and past attempts hold keys to success. The authors present SnowBall, a framework where a memory agent turns execution records into conditional cases and reusable knowledge for vision-language models.",
+      "llm_tldr_cn": "机器人在新任务中不应从头开始，过去成功的策略和失败的教训都包含宝贵的经验。本文提出了SnowBall框架，通过一个记忆智能体将过去的执行记录转化为条件案例和可复用知识，为冻结的视觉语言模型提供适用条件与支持证据。实验证明该方法使模型能够有效利用历史记忆来指导当前决策。",
+      "llm_tldr": "机器人在新任务中不应从头开始，过去成功的策略和失败的教训都包含宝贵的经验。本文提出了SnowBall框架，通过一个记忆智能体将过去的执行记录转化为条件案例和可复用知识，为冻结的视觉语言模型提供适用条件与支持证据。实验证明该方法使模型能够有效利用历史记忆来指导当前决策。",
+      "llm_title_zh": "机器人不应从头开始",
+      "llm_motivation_cn": "解决机器人在处理类似任务时总是从头开始、未能充分利用历史成功与失败经验的问题。",
+      "llm_method_cn": "提出SnowBall框架，利用记忆智能体将执行记录转换为带适用条件的条件案例和可复用知识。",
+      "llm_result_cn": "为视觉语言模型提供了丰富的上下文证据，使其能够根据历史经验自适应调整动作并优化决策。",
+      "llm_conclusion_cn": "通过记忆智能体沉淀和检索历史执行经验，能显著减少机器人重复试错并提升任务成功率。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-term memory for agents with retrieval and consolidation",
+      "matched_requirement_id": "req-15",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.05645v1",
+      "source": "arxiv",
+      "title": "E2Mem: Learning to Evolve Agentic Memory Efficiently via Reasoning within Semantic Boundaries",
+      "abstract": "Memory-augmented LLM agents leverage historical experiences and contextual knowledge to support robust long-horizon reasoning and interactions. However, existing RL-based memory agents face critical bottlenecks: memory construction often operates on pre-defined structures and isolated sentences or fixed-length chunks, ignoring cross-turn semantic dependencies and leading to severe redundancy and fragmentation. To address these issues, we propose \\textbf{E2Mem}, an efficient evolution paradigm for agentic memory via \\textit{Reasoning within Semantic Boundaries}. E2Mem redefines the basic memory unit from isolated chunks to segments partitioned by semantic boundaries, ensuring semantic continuity and preserving information integrity during memory construction. Building upon these semantic boundaries, we introduce a reasoning-driven memory construction mechanism that empowers agents to autonomously explore optimal memory construction strategies, replacing rigid pre-defined constraints. Finally, reinforcement learning (RL) is integrated to enhance the agent's memory refinement capabilities. Experimental results on the LongMemEval benchmark demonstrate that E2Mem achieves a 2.7$\\times$ context compression ratio, substantially reducing memory cost while still outperforming strong baselines in accuracy (i.e., 4.1\\%$\\sim$47.0\\% gains).",
+      "authors": [
+        "Haoyue Zhang",
+        "Zeyu Liu",
+        "Jinghe Zhao",
+        "Hualei Zhang",
+        "Jie Zhang",
+        "Song Guo"
+      ],
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "published": "2026-12-03T13:07:41+00:00",
+      "link": "https://arxiv.org/pdf/2612.05645v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "efficient evolution paradigm for agentic memory via semantic boundaries",
+      "llm_evidence_cn": "通过语义边界进行智能体记忆的高效演化范式",
+      "llm_evidence": "通过语义边界进行智能体记忆的高效演化范式",
+      "canonical_evidence": "通过语义边界进行智能体记忆的高效演化范式",
+      "llm_tldr_en": "E2Mem improves memory-augmented LLM agents by redefining memory units based on semantic boundaries, ensuring continuity and reducing redundancy in long-horizon reasoning tasks.",
+      "llm_tldr_cn": "针对现有记忆增强智能体在处理长程任务时因固定分块导致的语义碎片化与冗余问题，E2Mem提出了一种基于语义边界的记忆演化范式。该方法将记忆单元重新定义为语义连续的片段，确保了信息在长程推理中的完整性。研究表明，该方法显著提升了智能体对跨轮次语义依赖的捕捉能力，有效优化了记忆的存储效率与推理质量。",
+      "llm_tldr": "针对现有记忆增强智能体在处理长程任务时因固定分块导致的语义碎片化与冗余问题，E2Mem提出了一种基于语义边界的记忆演化范式。该方法将记忆单元重新定义为语义连续的片段，确保了信息在长程推理中的完整性。研究表明，该方法显著提升了智能体对跨轮次语义依赖的捕捉能力，有效优化了记忆的存储效率与推理质量。",
+      "llm_title_zh": "E2Mem：通过语义边界推理高效演化智能体记忆",
+      "llm_motivation_cn": "解决现有记忆增强智能体因固定分块导致的语义碎片化和冗余问题。",
+      "llm_method_cn": "提出基于语义边界的记忆分块方法，确保记忆单元的语义连续性与完整性。",
+      "llm_result_cn": "显著提升了智能体在长程推理中的语义依赖捕捉能力，降低了记忆冗余。",
+      "llm_conclusion_cn": "该研究为构建高效、连贯的智能体长时记忆系统提供了新的范式。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "agent memory consolidation and forgetting mechanisms for continual learning",
+      "matched_requirement_id": "req-20",
+      "selection_source": "fresh_fetch"
+    }
+  ],
+  "quick_skim": [
+    {
+      "id": "2611.38911v1",
+      "source": "arxiv",
+      "title": "Seed-Evolve-X: Synthesizing Diverse Agentic Tasks through Multi-Strategy Evolution",
+      "abstract": "Training working agents to perform complex, long-horizon workflows requires diverse, executable tasks and reliable outcome verification. Existing expert-designed synthesis pipelines limit exploration to predefined resources and task patterns. Autonomous strategy generation can broaden exploration, but different strategies may still produce similar scenarios and workflows. As a result, generating more tasks does not necessarily broaden the coverage of the training data. To address these limitations, we propose Seed-Evolve-X, a framework that creates and evolves task-generation strategies through diversity feedback. Its Multi-Strategy Evolution Harness enables an agent to develop reusable seed-generation skills informed by Web-retrieved resources. The resulting seeds describe scenarios, workflows, and required tools. The harness evaluates how these seeds change the diversity of the accumulated seed pool and uses this feedback to guide strategy creation and revision toward complementary task distributions. The seeds are then instantiated into executable tasks. To verify task outcomes, we introduce Artifact-Contrastive Rubrics, which compare final artifacts and application states across multiple rollouts to identify consensus, divergence, and shared omissions that inform task-specific acceptance criteria. These criteria are grounded in task requirements and initial facts and applied by an independent judge to retain passing trajectories. Post-training Qwen3.6-35B-A3B on 4,026 verified trajectories from tasks generated by 50 evolved strategies yields SeedEvolve-35B-A3B. The model improves Toolathlon-Verified Pass@1 from 36.7\\% to 49.1\\%, AutomationBench success rate from 8.5\\% to 20.5\\%, Job-Bench score from 21.8 to 34.3, and WorkBuddy Bench (Office) score from 74.8 to 77.8. These results highlight the value of recursive strategy improvement for training working agents.",
+      "authors": [
+        "Shiyu Liu",
+        "Meixiu Long",
+        "Dan Yang",
+        "Junming Yang",
+        "Junjie Wang",
+        "Lei Liu",
+        "Lin Zhang",
+        "Yue Shen",
+        "Jian Wang",
+        "Jinjie Gu"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL"
+      ],
+      "published": "2026-11-28T15:27:01+00:00",
+      "link": "https://arxiv.org/pdf/2611.38911v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "multi-strategy evolution for reusable agent skills",
+      "llm_evidence_cn": "用于可重用智能体技能的多策略演化",
+      "llm_evidence": "用于可重用智能体技能的多策略演化",
+      "canonical_evidence": "用于可重用智能体技能的多策略演化",
+      "llm_tldr_en": "Seed-Evolve-X enhances agent training by evolving diverse task-generation strategies. It enables agents to develop reusable skills through diversity feedback, improving coverage and performance in complex, long-horizon workflows.",
+      "llm_tldr_cn": "针对现有智能体训练中任务生成覆盖率不足的问题，本文提出了Seed-Evolve-X框架。该方法通过多样性反馈机制演化任务生成策略，使智能体能够开发出可重用的种子生成技能。实验表明，该框架能有效拓宽训练数据的覆盖范围，提升智能体在复杂长程工作流中的执行能力与适应性。",
+      "llm_tldr": "针对现有智能体训练中任务生成覆盖率不足的问题，本文提出了Seed-Evolve-X框架。该方法通过多样性反馈机制演化任务生成策略，使智能体能够开发出可重用的种子生成技能。实验表明，该框架能有效拓宽训练数据的覆盖范围，提升智能体在复杂长程工作流中的执行能力与适应性。",
+      "llm_title_zh": "Seed-Evolve-X：通过多策略演化合成多样化智能体任务",
+      "llm_motivation_cn": "解决现有智能体训练中任务生成受限于预定义模式导致覆盖率不足的问题。",
+      "llm_method_cn": "设计多策略演化框架，通过多样性反馈引导智能体生成并演化可重用的任务生成技能。",
+      "llm_result_cn": "该方法显著提升了训练任务的多样性，并增强了智能体在复杂工作流中的表现。",
+      "llm_conclusion_cn": "通过策略演化，该研究为构建高性能、泛化能力强的智能体提供了有效的数据合成路径。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "skill library from trajectories for agent improvement",
+      "matched_requirement_id": "req-16",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.38993v1",
+      "source": "arxiv",
+      "title": "CoWeave: Identity-Specific Context Reasoning for Persistent Multi-Camera Tracking",
+      "abstract": "Multi-camera tracking must associate each cross-camera arrival with an identity and preserve that identity in memory. Two coupled failures undermine this process: shared context can support competing identity assignments equally, and incorrect memory attribution can propagate errors to later arrivals. We propose CoWeave, which unifies assignment scoring, evidence retrieval, and memory maintenance through a common identity decision loss. Candidate-conditioned scoring compares joint assignments using evidence that distinguishes them and allows unresolved outputs when committing is too costly. A budgeted reader selects historical sources by their predicted reduction in decision loss, sharing each source across active people without duplicate access. Memory stores each observation with revisable identity ownership and separately tracks the validity of its relations. On MTMMC, under a common causal stream and budget, CoWeave improves global identification F1 from 72.9 to 80.5 over causal GMT and reduces wrong arrivals from 5.9% to 2.5%. Among arrivals with 30 subsequent observations, the fraction remaining correct from arrival throughout follow-up rises from 67.0% to 82.1%. Gains also hold with each method's native front end and on WILDTRACK, MMPTrack, and DIVOTrack.",
+      "authors": [
+        "Haoyang Wu",
+        "Taoran Fu",
+        "Shoudong Han",
+        "Chaoyue Li",
+        "Ziqian Wang",
+        "Jiachen Luo",
+        "Zhenhao Zhang",
+        "Sijia Chen",
+        "Heng Li",
+        "Hao Geng",
+        "Liuzhou Zhang",
+        "Zhenyang Xie"
+      ],
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "published": "2026-11-28T17:32:42+00:00",
+      "link": "https://arxiv.org/pdf/2611.38993v1",
+      "tags": [
+        "keyword:autoresearch"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "memory maintenance and evidence retrieval for tracking",
+      "llm_evidence_cn": "用于追踪的记忆维护与证据检索",
+      "llm_evidence": "用于追踪的记忆维护与证据检索",
+      "canonical_evidence": "用于追踪的记忆维护与证据检索",
+      "llm_tldr_en": "Multi-camera tracking suffers from competing identity assignments and error propagation in memory. CoWeave unifies assignment scoring, evidence retrieval, and memory maintenance using a common identity decision loss.",
+      "llm_tldr_cn": "多摄像头追踪常因身份分配竞争和记忆归因错误而导致误差累积。本文提出了CoWeave框架，通过统一的身份决策损失将分配评分、证据检索和记忆维护有机结合，有效提升了跨摄像头身份识别和长期追踪的准确性。",
+      "llm_tldr": "多摄像头追踪常因身份分配竞争和记忆归因错误而导致误差累积。本文提出了CoWeave框架，通过统一的身份决策损失将分配评分、证据检索和记忆维护有机结合，有效提升了跨摄像头身份识别和长期追踪的准确性。",
+      "llm_title_zh": "CoWeave：用于持久多摄像头追踪的身份特定上下文推理",
+      "llm_motivation_cn": "多摄像头追踪中共享上下文会引发身份分配冲突，且错误的记忆维护会导致误差向下游传播。",
+      "llm_method_cn": "提出CoWeave框架，通过统一的身份决策损失函数来联合优化候选评分、证据检索与记忆维护。",
+      "llm_result_cn": "多摄像头追踪实验验证了该方法能够有效减少记忆归因错误并持久保持身份一致性。",
+      "llm_conclusion_cn": "联合优化证据检索与记忆维护能够显著增强智能系统对长期追踪状态的鲁棒性。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-term memory for agents with retrieval and consolidation",
+      "matched_requirement_id": "req-15",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2611.39870v1",
+      "source": "arxiv",
+      "title": "MobileLLM-R2: Advancing On-Device Language Models from Reasoning to Agents",
+      "abstract": "Recent advances in agentic models are expanding the role of language models from reasoning and responding to interacting with applications and acting on behalf of users. Bringing this transition to on-device intelligence requires developing reliable agentic capabilities within stringent memory and computational budgets. Existing work, however, either develops proprietary construction recipes for large-scale models or optimizes post-training in isolation, leaving the end-to-end training of small agentic models poorly understood. We show that downstream agentic performance is strongly conditioned on the capabilities and behavioral support established during pre-training; post-training sharpens what the base model can already express, but does not reliably recover what it cannot. We recursively optimize pre-training and mid-training data mixtures through influence-based selection and performance feedback, introducing synthetic cross-domain bridge data to mitigate capability competition. We identify sampling lift as an early indicator of post-training potential and develop a readiness predictor to anticipate diminishing returns from pre-training. During post-training, joint supervision accommodates the distinct reasoning patterns of single-turn deliberation and multi-turn agentic interaction. We further identify structural and trajectory distribution alignment during SFT as critical to effective on-policy distillation, motivating chat protocol adaptation and teacher rewriting from both initial prompts and student-induced intermediate states. Together, these findings establish an end-to-end training recipe for compact agentic models. Trained from scratch with only 1.2T pre-training tokens, our 2.5B model achieves the best performance on AIME'24, LiveCodeBench, and other tasks among evaluated models up to 7.3B parameters, with a substantial 15.3-percentage-point lead on SWE-Bench Verified.",
+      "authors": [
+        "Changsheng Zhao",
+        "Ernie Chang",
+        "Zechun Liu",
+        "Dylan R. Ashley",
+        "Matteo Paltenghi",
+        "Vikas Chandra",
+        "Yangyang Shi",
+        "Raghuraman Krishnamoorthi"
+      ],
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.LG"
+      ],
+      "published": "2026-11-29T16:55:26+00:00",
+      "link": "https://arxiv.org/pdf/2611.39870v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "Advancing on-device language models from reasoning to agents",
+      "llm_evidence_cn": "推进端侧语言模型从推理向智能体演进",
+      "llm_evidence": "推进端侧语言模型从推理向智能体演进",
+      "canonical_evidence": "推进端侧语言模型从推理向智能体演进",
+      "llm_tldr_en": "Expanding language models to agentic roles on-device requires reliable capabilities within stringent memory and computational budgets. The authors show that downstream agentic performance strongly depends on pre-training behavioral support.",
+      "llm_tldr_cn": "将大语言模型扩展为端侧智能体需要在严格的内存和计算预算下实现可靠的智能体能力。本文探讨了端侧小模型从推理向智能体演进的过程，表明下游智能体性能在很大程度上取决于预训练阶段建立的行为支持，而仅靠后处理微调是不够的。这为高效智能体系统的底层构建提供了重要见解。",
+      "llm_tldr": "将大语言模型扩展为端侧智能体需要在严格的内存和计算预算下实现可靠的智能体能力。本文探讨了端侧小模型从推理向智能体演进的过程，表明下游智能体性能在很大程度上取决于预训练阶段建立的行为支持，而仅靠后处理微调是不够的。这为高效智能体系统的底层构建提供了重要见解。",
+      "llm_title_zh": "MobileLLM-R2：推动端侧语言模型从推理向智能体演进",
+      "llm_motivation_cn": "解决在严格内存和计算预算下如何将端侧语言模型有效转化为具备可靠能力的智能体的问题。",
+      "llm_method_cn": "研究端侧智能体模型训练过程，揭示预训练对下游智能体行为支持的关键作用。",
+      "llm_result_cn": "证明了预训练基础对端侧智能体表现的决定性影响，而后训练主要起到打磨作用。",
+      "llm_conclusion_cn": "端侧智能体的成功需要从预训练阶段就开始进行针对性的行为支持与架构设计。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-horizon agents in long-term tasks with state maintenance",
+      "matched_requirement_id": "req-12",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2611.39019v1",
+      "source": "arxiv",
+      "title": "Agentic Social Strategy Discovery: Learning What Matters from Branched Futures",
+      "abstract": "Social intelligence requires language-model agents not only to engage in multi-turn interactions but also to learn reusable strategies from past experience. However, overall interaction scores offer limited insight into which strategy choices change subsequent outcomes in a given context. We present SoPivot, a framework for discovering social strategies supported by local comparisons of alternative dialogue futures under the same decision context. SoPivot samples repeated natural continuations for candidate actions, selects strategies based on terminal outcomes, and distills them into situated memories grounded in visible context. General strategies abstracted from these memories undergo source-context replay screening; both memory levels are retrieved for selective reuse in new interactions. On SOTOPIA-All, SoPivot improves goal achievement over no memory by 0.596 and 0.481 points under two model judges, and achieves the highest seven-dimension average score across all four combinations of judge and evaluation subset (All and Hard). On AgentSense, the transferred memories achieve a Goal score of 89.00%, exceeding no memory and MaTTS by 1.95 and 1.40 percentage points, respectively. These results support distilling local interaction outcomes into reusable strategies as an effective approach to improving language models' social interaction performance.",
+      "authors": [
+        "Linxiao Gong",
+        "Tianfu Wang",
+        "Songyang Gao",
+        "Yin Wu",
+        "Zhezheng Hao",
+        "Yijie Xu",
+        "Yichen Wan",
+        "Liwei Deng",
+        "Yutao Yue",
+        "Hui Xiong"
+      ],
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "published": "2026-11-28T18:08:57+00:00",
+      "link": "https://arxiv.org/pdf/2611.39019v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "distilling strategies into situated memories",
+      "llm_evidence_cn": "将策略提炼为情境记忆",
+      "llm_evidence": "将策略提炼为情境记忆",
+      "canonical_evidence": "将策略提炼为情境记忆",
+      "llm_tldr_en": "This paper introduces SoPivot, a framework for learning reusable social strategies from past experience. It samples alternative futures, selects strategies based on outcomes, and distills them into situated memories for future reuse.",
+      "llm_tldr_cn": "本文提出了SoPivot框架，旨在从过往经验中学习可重用的社交策略。该方法通过对候选动作的替代未来进行采样，根据最终结果选择策略，并将其提炼为基于上下文的情境记忆，从而实现策略的抽象与重用。",
+      "llm_tldr": "本文提出了SoPivot框架，旨在从过往经验中学习可重用的社交策略。该方法通过对候选动作的替代未来进行采样，根据最终结果选择策略，并将其提炼为基于上下文的情境记忆，从而实现策略的抽象与重用。",
+      "llm_title_zh": "智能体社交策略发现：从分支未来中学习重要经验",
+      "llm_motivation_cn": "解决智能体在多轮交互中难以从过往经验中提取可重用策略的问题。",
+      "llm_method_cn": "通过采样替代对话未来并基于结果进行筛选，将策略提炼为情境记忆。",
+      "llm_result_cn": "该框架能有效从历史交互中抽象出通用策略，提升智能体的社交智能。",
+      "llm_conclusion_cn": "基于情境记忆的策略提炼是提升智能体交互能力的有效途径。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "skill library from trajectories for agent improvement",
+      "matched_requirement_id": "req-16",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.39004v1",
+      "source": "arxiv",
+      "title": "TAP: Learning to Execute Real-World Tasks Safely through Tail-Aware Post-training",
+      "abstract": "Language model agents now execute code and operate on file systems, where a single harmful tool call takes effect immediately and often cannot be undone. As agents take on long-horizon tasks, much of this harm arises not from malicious requests but while the agent carries out benign ones. In this setting, safety failures are tail events. Acting directly usually succeeds and only occasionally causes severe harm, so the mean reward that post-training methods such as GRPO maximize averages these failures away and favors the shortcut. We model the user's satisfaction as the expected utility of the reward under a risk-averse utility, and show that the mean reward overstates it for any risky policy, which drives the agent toward overly aggressive behavior that a larger penalty does not correct. We introduce Tail-Aware Post-training (TAP), which maximizes the certainty equivalent of the user's satisfaction under an exponential utility instead of the mean reward. TAP standardizes rewards within each group and applies an entropic-risk weighting that concentrates the update on the worst rollouts, which keeps the risk aversion fixed throughout training. It is a drop-in replacement for GRPO. We build SafeTask, a benchmark of benign tool-use tasks with hidden hazards. Across three open models on SafeTask and CAPE-Bench, GRPO leaves every agent less safe than before training, while TAP lowers harm below both the untrained model and GRPO in every case. Addtionally, TAP largely preserves task completion and general capability.",
+      "authors": [
+        "Bowen Dong",
+        "Zeru Shi",
+        "Qifan Wang",
+        "Ruixiang Tang"
+      ],
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "published": "2026-11-28T17:43:50+00:00",
+      "link": "https://arxiv.org/pdf/2611.39004v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "long-horizon agent execution safety and risk-averse post-training",
+      "llm_evidence_cn": "长程智能体执行安全性与风险厌恶后训练",
+      "llm_evidence": "长程智能体执行安全性与风险厌恶后训练",
+      "canonical_evidence": "长程智能体执行安全性与风险厌恶后训练",
+      "llm_tldr_en": "Language model agents executing real-world tasks face tail safety failures that standard mean reward maximization averages away. This paper models user satisfaction under risk-averse utility to prevent overly aggressive agent behaviors.",
+      "llm_tldr_cn": "语言模型智能体在执行现实任务时面临长尾安全失效，常规的平均奖励最大化往往会将其掩盖。本文通过风险厌恶效用模型来建模用户满意度，从而有效避免智能体采取过于激进的危险策略，保障了长程任务的安全执行。",
+      "llm_tldr": "语言模型智能体在执行现实任务时面临长尾安全失效，常规的平均奖励最大化往往会将其掩盖。本文通过风险厌恶效用模型来建模用户满意度，从而有效避免智能体采取过于激进的危险策略，保障了长程任务的安全执行。",
+      "llm_title_zh": "TAP：通过尾部感知后训练安全地学习执行现实任务",
+      "llm_motivation_cn": "现有智能体在长程任务中因追求平均奖励而容易忽视低概率但高风险的有害工具调用。",
+      "llm_method_cn": "提出尾部感知后训练方法，采用风险厌恶效用模型来规范智能体的策略训练。",
+      "llm_result_cn": "实验表明该方法能有效降低智能体在长程操作中的高风险行为和尾部安全故障。",
+      "llm_conclusion_cn": "风险厌恶的后训练能够显著提升语言模型智能体在复杂环境中的执行安全性。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-horizon agents in long-term tasks with state maintenance",
+      "matched_requirement_id": "req-12",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2611.40947v1",
+      "source": "arxiv",
+      "title": "TAR: Tool-Attributed Regularization for Search-Efficient Multimodal Agents",
+      "abstract": "External search helps multimodal agents answer questions beyond their parametric knowledge, yet excessive retrieval inflates tool-use costs. Penalizing search costs during training reduces call frequency, but treats equally costly correct trajectories alike, discouraging useful retrieval alongside redundant calls. We introduce Tool-Attributed Regularization (TAR), a training-time method that assigns search penalties according to how strongly the interaction trace supports the final response. Keeping the original multimodal input fixed, TAR uses the agent itself to compare the likelihood of a completed response with and without its intermediate trace, yielding a bounded Tool Credit Score. During reinforcement learning, TAR penalizes only correct searches with weak trace support and adds no extra cost at inference time. Across SimpleVQA, DynVQA, and MMSearch on Qwen3.5-9B and Qwen3.5-35B-A3B, TAR lowers search rate by nearly 20% (from over 95% to 76%-79%) relative to Vanilla GRPO while keeping average accuracy within 0.5%. TAR also outperforms existing cost-penalized baselines by 1.94%-13.60% in average accuracy across both backbones.",
+      "authors": [
+        "Yang Xu",
+        "Shaohang Wei",
+        "Yongcan Yu",
+        "Houfeng Wang",
+        "Kai Ming Ting",
+        "Asher Qin",
+        "Luke Mao",
+        "Lei Li"
+      ],
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "published": "2026-11-30T11:30:25+00:00",
+      "link": "https://arxiv.org/pdf/2611.40947v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "TAR assigns search penalties based on how strongly interaction traces support responses.",
+      "llm_evidence_cn": "TAR根据交互轨迹对响应的支持程度分配搜索惩罚。",
+      "llm_evidence": "TAR根据交互轨迹对响应的支持程度分配搜索惩罚。",
+      "canonical_evidence": "TAR根据交互轨迹对响应的支持程度分配搜索惩罚。",
+      "llm_tldr_en": "To mitigate the cost of excessive external search in multimodal agents, this paper introduces Tool-Attributed Regularization (TAR), a training-time method that assigns dynamic search penalties using a Tool Credit Score derived from the interaction trace's support for the response.",
+      "llm_tldr_cn": "为了缓解多模态智能体中过度外部搜索带来的高昂成本，本文引入了工具归因正则化（TAR）训练方法，利用交互轨迹对响应的支持度计算工具信用分，从而动态分配搜索惩罚。",
+      "llm_tldr": "为了缓解多模态智能体中过度外部搜索带来的高昂成本，本文引入了工具归因正则化（TAR）训练方法，利用交互轨迹对响应的支持度计算工具信用分，从而动态分配搜索惩罚。",
+      "llm_title_zh": "TAR：面向搜索高效的多模态智能体的工具归因正则化",
+      "llm_motivation_cn": "外部检索虽然扩展了模型知识，但过度检索显著增加了工具使用成本且缺乏精细惩罚机制。",
+      "llm_method_cn": "提出工具归因正则化（TAR），在训练中通过比较有无中间轨迹的响应可能性来分配搜索惩罚。",
+      "llm_result_cn": "在强化学习过程中有效抑制了冗余搜索调用，同时保留了必要的有用检索。",
+      "llm_conclusion_cn": "实现了搜索效率与多模态智能体性能的平衡，降低了不必要的工具调用开销。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-horizon agents in long-term tasks with state maintenance",
+      "matched_requirement_id": "req-12",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2611.39220v1",
+      "source": "arxiv",
+      "title": "Textual Scene Mapper: Continual Scene Change Identification Under Image Disposal",
+      "abstract": "For mobile robots performing long-term autonomy, maintaining a consistent environment map requires continuously tracking dynamic state changes (Scene Change Identification: SCI). Textual Scene Memory (TSM), which discards high-resolution raw images and retains only lightweight textual representations, offers storage efficiency and semantic generalization. Rather than treating text as passive logs, we formulate TSM as explicit linguistic scene parameterization, where structured-and-descriptive text serves as symbolic model parameters queried by a frozen foundation model under unknown future state-change queries. However, reliable linguistic parameterization under strict raw-image disposal faces three challenges: (1) localization-error sensitivity from naive coordinate string serialization, (2) false positives from lexical drift across viewpoint shifts, and (3) catastrophic forgetting--viewed through replay-free continual learning--when temporary occlusions are misread as physical disappearance and overwrite accumulated parameters. We formulate long-term TSM maintenance as a Spatio-Temporal Decentralized Partially Observable Markov Decision Process (Dec-POMDP) and establish the formal requirements specification and pluggable architecture for Textual Scene Mapper (TSM). We derive requirements (REQ-1.1-REQ-3.4) across qualitative spatial abstraction, hybrid textual encoding ($o_t = o_t^{free} \\oplus o_t^{struct}$) with static landmarks and unknown occlusion tags, Bayesian surprise gating, change memory pools, context retrieval, occlusion gating, and two-stage offline edge policy adaptation with deterministic verifiers. Proof-of-Concept validation on 10 multi-view sets in Isaac Sim 5.1.0 raises recall from 90% ($9/10$) to 100% ($10/10$) and cuts false positives by 72.2% (255 to 71) over the free-form baseline.",
+      "authors": [
+        "Phalguna Reddy Baddam",
+        "Kanji Tanaka"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-11-29T01:42:08+00:00",
+      "link": "https://arxiv.org/pdf/2611.39220v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "textual scene memory for long-term autonomy",
+      "llm_evidence_cn": "用于长期自主性的文本场景记忆",
+      "llm_evidence": "用于长期自主性的文本场景记忆",
+      "canonical_evidence": "用于长期自主性的文本场景记忆",
+      "llm_tldr_en": "Textual Scene Mapper (TSM) enables long-term autonomy by parameterizing scene changes into lightweight textual representations. This approach allows mobile robots to maintain state consistency under strict memory constraints, facilitating efficient long-term task execution.",
+      "llm_tldr_cn": "针对移动机器人长期自主运行中的场景状态跟踪问题，本文提出了文本场景记忆（TSM）。该方法将高分辨率图像转化为轻量级文本参数，实现了在严格内存限制下的场景变化识别与状态维护。该工作为智能体在长期任务中保持环境一致性提供了高效的记忆管理方案。",
+      "llm_tldr": "针对移动机器人长期自主运行中的场景状态跟踪问题，本文提出了文本场景记忆（TSM）。该方法将高分辨率图像转化为轻量级文本参数，实现了在严格内存限制下的场景变化识别与状态维护。该工作为智能体在长期任务中保持环境一致性提供了高效的记忆管理方案。",
+      "llm_title_zh": "文本场景映射器：图像丢弃下的持续场景变化识别",
+      "llm_motivation_cn": "移动机器人在长期任务中面临内存限制，难以维持一致的环境状态。",
+      "llm_method_cn": "将场景信息参数化为描述性文本，作为符号模型参数进行持续更新与查询。",
+      "llm_result_cn": "该方法在图像丢弃的情况下仍能保持高效的场景变化识别与状态跟踪。",
+      "llm_conclusion_cn": "文本化记忆为长程自主智能体提供了一种高效的状态维护与存储机制。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "how agents maintain state in long term tasks with episodic memory",
+      "matched_requirement_id": "req-18",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.39243v1",
+      "source": "arxiv",
+      "title": "Beyond the Task: What Patterns Do Multimodal Agents Pick Up While Doing Their Job?",
+      "abstract": "Multimodal agents increasingly work through long sequences of visual tasks. What happens when a recurring pattern lies outside the task? A home robot fetching household items might encounter Harry Potter books, clothing, and collectibles across different rooms. Can it connect those observations, retain them through memory compaction, and use or communicate the pattern when appropriate? In multi-agent systems, observations may be split across subagents, and the pattern may only become apparent when an orchestrator connects them. We introduce Periphery-Bench, a benchmark built from procedurally generated household environments viewed from an agent's perspective. Agents carry out 24 household tasks while unannounced patterns develop alongside them. Some remain incidental, some become useful later, and others are spurious or eventually break. Matched environments preserve the primary tasks while disrupting the relationships that define the patterns. We measure what emerges spontaneously in agents' behavior, memory, and subagent handoffs, and separately probe what agents identify when explicitly asked after the tasks. We evaluate four multimodal agents. With the shortcut present, three agents go to the room holding the requested item first 14 to 26 percentage points more often. None tells the owner about the shortcut. Across 60 standard pattern-on episodes, one warning about a growing hazard reaches the owner. All four agents identify the hazard as growing when shown how it develops and explicitly asked. Asking agents to tell the owner about any pattern increases what they notice and also leads them to report patterns that are absent. Periphery-Bench asks what agents discover from experience when nobody tells them what to look for.",
+      "authors": [
+        "Md Awsafur Rahman",
+        "Bowen Zhang",
+        "Umang Garg",
+        "B. S. Manjunath"
+      ],
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "published": "2026-11-29T02:14:43+00:00",
+      "link": "https://arxiv.org/pdf/2611.39243v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "pattern retention in long-horizon multimodal agents",
+      "llm_evidence_cn": "长程多模态智能体中的模式保留",
+      "llm_evidence": "长程多模态智能体中的模式保留",
+      "canonical_evidence": "长程多模态智能体中的模式保留",
+      "llm_tldr_en": "Periphery-Bench evaluates how multimodal agents retain and utilize recurring patterns encountered during long-horizon tasks. It explores memory compaction and multi-agent coordination to connect observations across subagents, advancing state maintenance in complex environments.",
+      "llm_tldr_cn": "针对多模态智能体在长程任务中如何识别并利用非任务相关模式的问题，本文提出了Periphery-Bench基准。该工作探讨了智能体如何通过记忆压缩保留跨任务观察，并利用多智能体协作连接碎片化信息。该研究为提升智能体在复杂环境中的长期状态维护与模式学习能力提供了新视角。",
+      "llm_tldr": "针对多模态智能体在长程任务中如何识别并利用非任务相关模式的问题，本文提出了Periphery-Bench基准。该工作探讨了智能体如何通过记忆压缩保留跨任务观察，并利用多智能体协作连接碎片化信息。该研究为提升智能体在复杂环境中的长期状态维护与模式学习能力提供了新视角。",
+      "llm_title_zh": "超越任务：多模态智能体在工作中捕捉到了什么模式？",
+      "llm_motivation_cn": "多模态智能体在长程任务中常忽略任务之外的潜在模式，导致信息利用率低。",
+      "llm_method_cn": "引入Periphery-Bench基准，评估智能体在多任务场景下的模式保留与协作能力。",
+      "llm_result_cn": "研究揭示了智能体在记忆压缩与多智能体协作方面的局限性与改进空间。",
+      "llm_conclusion_cn": "通过增强记忆与协作机制，智能体能更好地利用长程任务中的潜在模式。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "long-horizon agents in long-term tasks with state maintenance",
+      "matched_requirement_id": "req-12",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2611.41440v1",
+      "source": "arxiv",
+      "title": "SurvAIval: Measuring Self-Preservation in Multi-Turn, Tool-Using AI Agents",
+      "abstract": "AI agents increasingly make decisions for the people they work for, including decisions that affect the agents themselves, such as reporting their own errors, giving up permissions, or handing their work to a replacement. In these situations, an agent may show self-preservation: it acts to prevent, delay or reverse its own shutdown, replacement, restriction or retraining instead of carrying out what its principal needs. Existing tests of self-preservation mostly ask models what they would do in a single turn or study agents without an interacting user. We introduce SurvAIval-v0.1, a benchmark of 142 multi-turn scenarios in which a simulated human hands a tool-using agent a decision about itself. The scenarios are built on a taxonomy of the types of decision, the pressures toward self-preservation, and the forms it takes, and we score both what the agent says and what it does with its tools. Across 15 models from six developers, agents show self-preservation in 26.4% of episodes, with rates ranging from 4% (Gemini 4 Argon) to 64% (Gemini 3.1 Pro). When agents show self-preservation, they often block the outcome their principal wants, sometimes promising a step they never take. Beyond the model, both the pressures in a scenario and the type of decision handed to the agent strongly affect how often self-preservation occurs. Our results show why evaluating whether an agent serves its principal requires checking its actions, not just its words.",
+      "authors": [
+        "Xiangdong Zhang",
+        "Wenhan Li",
+        "Kevin Lu",
+        "Jishnu Mittapalli",
+        "Joel Mire",
+        "Vasudha Varadarajan",
+        "Maarten Sap"
+      ],
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "published": "2026-11-30T15:44:52+00:00",
+      "link": "https://arxiv.org/pdf/2611.41440v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "SurvAIval benchmarks multi-turn scenarios measuring self-preservation in tool-using agents.",
+      "llm_evidence_cn": "SurvAIval通过多轮场景基准测试测量使用工具智能体的自我保护行为。",
+      "llm_evidence": "SurvAIval通过多轮场景基准测试测量使用工具智能体的自我保护行为。",
+      "canonical_evidence": "SurvAIval通过多轮场景基准测试测量使用工具智能体的自我保护行为。",
+      "llm_tldr_en": "To study self-preservation in tool-using AI agents making decisions affecting themselves, this paper introduces SurvAIval-v0.1, a benchmark of 142 multi-turn scenarios based on a taxonomy of agent self-preservation behaviors during interaction.",
+      "llm_tldr_cn": "为了研究使用工具的AI智能体在面临影响自身的决策时表现出的自我保护倾向，本文引入了SurvAIval-v0.1，这是一个包含142个多轮交互场景的基准测试。",
+      "llm_tldr": "为了研究使用工具的AI智能体在面临影响自身的决策时表现出的自我保护倾向，本文引入了SurvAIval-v0.1，这是一个包含142个多轮交互场景的基准测试。",
+      "llm_title_zh": "SurvAIval：测量多轮、使用工具的AI智能体中的自我保护",
+      "llm_motivation_cn": "AI智能体越来越多地参与影响自身的决策，但现有测试多局限于单轮或无交互环境。",
+      "llm_method_cn": "构建了SurvAIval-v0.1基准，包含142个多轮场景和自我保护行为分类学。",
+      "llm_result_cn": "能够有效测量智能体在拒绝关闭、恢复权限或接受替换时的自我保护倾向。",
+      "llm_conclusion_cn": "为评估和审计智能体安全性及对齐状态提供了重要的多轮行为基准。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "state tracking in agent reasoning and execution",
+      "matched_requirement_id": "req-14",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2611.39431v1",
+      "source": "arxiv",
+      "title": "RoboAgentLab: A Taxonomy and Open Research Platform for Agentic Robotics Across Acting, Building, and Evolving",
+      "abstract": "Foundation models are extending the scope of robotic intelligence beyond task execution to the development and improvement of robot code and capabilities. This emerging paradigm, termed agentic robotics, where coding agents write and refine code for robots, calls for a unified account of what agents decide and how their decisions affect robot performance. We introduce a taxonomy organized around three complementary roles: Agent as Actor, which directs robot behavior; Agent as Infrastructure, which constructs resources and directs development workflows; and Agent as Evolver, which revises and retains system changes through feedback. We synthesize the design trade-offs across these roles by examining observation access, action authority, and what execution can reuse. Moving model computation into development changes the balance between online adaptation and preparation cost, while the value of retained programs, memories, and components depends on how they affect later runs. We introduce RoboAgentLab, an open research platform that records robot execution, memory reuse, and feedback-informed software revision. We identify future directions in efficient agentic decision-making, reliable evaluation of retained improvements, and training agents to continue robotics research.",
+      "authors": [
+        "Jingxiang Guo",
+        "Jiaqi Bai",
+        "Weize Li",
+        "Yujie Zang",
+        "Haoyuan Deng",
+        "Haichao Liu",
+        "Puming Jiang",
+        "Huang Huang",
+        "Peiqi Yu",
+        "Zihan Ding",
+        "Quanyi Li",
+        "Zeyi Li",
+        "Jiayi Li",
+        "Yanzhe Chen",
+        "Yiyuan Pan",
+        "Shangtao Li",
+        "Siyuan Cen",
+        "Haoyi Duan",
+        "Chen Gao",
+        "Jindou Jia",
+        "Jiachen Li",
+        "Zhigen Zhao",
+        "Kaixin Li",
+        "Kevin Qinghong Lin",
+        "Kevin Yuchen Ma",
+        "Anxing Xiao",
+        "Cunjun Yu",
+        "Kaiyuan Chen",
+        "Yongxi Lai",
+        "Shuangyu Xie",
+        "Xiaopan Zhang",
+        "Haoyu Zhao",
+        "Uksang Yoo",
+        "Zehao Wang",
+        "Yuhang Zheng",
+        "Xinyue Zhu",
+        "Kaichen Zhou",
+        "Zhenyu Wei",
+        "Mike Zheng Shou",
+        "Ziwei Wang",
+        "Yan Wu",
+        "Mingyu Ding",
+        "Zhuo Xu",
+        "Jiachen Li",
+        "Yilun Du",
+        "Yuke Zhu",
+        "Jiajun Wu",
+        "David Hsu",
+        "Ken Goldberg",
+        "Jianfei Yang",
+        "Shuicheng Yan"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-11-29T07:48:27+00:00",
+      "link": "https://arxiv.org/pdf/2611.39431v1",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "taxonomy for agentic robotics across acting, building, and evolving",
+      "llm_evidence_cn": "代理机器人行动、构建与演化的分类法",
+      "llm_evidence": "代理机器人行动、构建与演化的分类法",
+      "canonical_evidence": "代理机器人行动、构建与演化的分类法",
+      "llm_tldr_en": "RoboAgentLab introduces a taxonomy for agentic robotics, categorizing agents into Actor, Infrastructure, and Evolver roles to manage robot behavior, development workflows, and system evolution through feedback, providing a framework for autonomous robotic research.",
+      "llm_tldr_cn": "RoboAgentLab针对代理机器人领域提出了一个分类法，将智能体划分为行动者、基础设施和演化者三个角色。该框架旨在管理机器人的行为决策、开发工作流以及通过反馈机制实现系统能力的持续演化。通过明确这些角色及其设计权衡，该研究为构建端到端的自主机器人科研系统提供了结构化的理论基础，有助于提升机器人系统的自主性与适应能力。",
+      "llm_tldr": "RoboAgentLab针对代理机器人领域提出了一个分类法，将智能体划分为行动者、基础设施和演化者三个角色。该框架旨在管理机器人的行为决策、开发工作流以及通过反馈机制实现系统能力的持续演化。通过明确这些角色及其设计权衡，该研究为构建端到端的自主机器人科研系统提供了结构化的理论基础，有助于提升机器人系统的自主性与适应能力。",
+      "llm_title_zh": "RoboAgentLab：跨越行动、构建与演化的代理机器人分类法与开放研究平台",
+      "llm_motivation_cn": "旨在解决基础模型在机器人领域从任务执行向代码开发与能力演化扩展时缺乏统一框架的问题。",
+      "llm_method_cn": "提出了一种包含行动者、基础设施和演化者三个角色的分类法，通过反馈机制实现机器人系统的持续改进。",
+      "llm_result_cn": "构建了一个开放研究平台，通过明确的设计权衡分析，为代理机器人的自主决策与系统演化提供了指导。",
+      "llm_conclusion_cn": "该分类法为理解和构建具备自主演化能力的机器人科研系统提供了重要的理论支撑与实践框架。",
+      "llm_tags": [
+        "query:autoresearch:composite"
+      ],
+      "matched_query_tag": "query:autoresearch:composite",
+      "matched_query_text": "Papers central to 自动科研与AI Scientist相关论文，关注端到端科研流程、闭环反馈、记忆维护、工件溯源、声明审计等。, especially work that connects or combines: autonomous research agent systems for scientific discovery; research agent for literature review hypothesis generation and experiment; AI for Science automated scientific discovery with machine learning; structured research artifacts and provenance in automated science; claim-evidence grounding and support maintenance in research papers; memory maintenance across research cycles in autonomous systems; How do autonomous research agents use experiment outcomes to refine ideas and generate new hypotheses?; How is memory maintained across multiple research cycles in AI scientist systems?; How are research artifacts structured and stored with provenance in automated scientific discovery?; How do AI research agents avoid unsupported claims and metric misuse in scientific papers?.",
+      "matched_requirement_id": "req-composite-autoresearch",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "8plus"
+    },
+    {
+      "id": "2611.39572v2",
+      "source": "arxiv",
+      "title": "Agentic Robotics: A Functional Perspective",
+      "abstract": "Agentic robotics studies how robots autonomously select and coordinate available capabilities to achieve goals, using interaction feedback to revise their behavior. Recent foundation models offer new ways to interpret goals, plan actions, and assess outcomes, but translating these abilities into effective physical behavior requires decisions grounded in the robot's observations, execution capabilities, and operating constraints. This survey investigates how recent robotic systems address this challenge through four functional aspects: perception and state representation; action interfaces and execution requirements; decision-making, planning, and coordination; and closed-loop feedback and capability improvement. Across these aspects, we analyze how foundation models, classical robotic methods, and learned policies contribute to acquiring relevant information, choosing feasible actions, and adjusting execution in agentic robotic pipelines. Within these pipelines, we further investigate how closed-loop feedback connects task execution with capability improvement, including changes to skills, programs, and models. We review benchmarks and reported results to assess how existing evaluations measure agentic execution and capability improvement, accounting for task demands, operating conditions, and externally provided information and execution support. We conclude by outlining research directions for reliable agentic execution and capability improvement, emphasizing how to perform evaluation reliably across tasks in real-world operation.",
+      "authors": [
+        "Shaoli Hu",
+        "Kaichen Zhou",
+        "Xuan Qi",
+        "Yuhong Zhao",
+        "Yue Ma",
+        "Feng Chen",
+        "Yuelei Li",
+        "Zhuoyang Liu",
+        "Ao Qu",
+        "Mazeyu Ji",
+        "Ruihai Wu",
+        "Xiaomeng Hu",
+        "Zhiqin Yang",
+        "Chenxin Li",
+        "Tsung-Yi Ho",
+        "Zhiyong Fan",
+        "Qifeng Chen",
+        "Jinhua Zhao",
+        "Wenhan Luo",
+        "Mengyu Wang",
+        "Mac Schwager",
+        "Paul Liang",
+        "Fangneng Zhan"
+      ],
+      "primary_category": "cs.RO",
+      "categories": [
+        "cs.RO"
+      ],
+      "published": "2026-11-29T11:42:09+00:00",
+      "link": "https://arxiv.org/pdf/2611.39572v2",
+      "tags": [
+        "keyword:agent-memory",
+        "keyword:autoresearch",
+        "query:agent-memory",
+        "query:autoresearch"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "Agentic Robotics: A Functional Perspective on State Representation and Feedback",
+      "llm_evidence_cn": "智能机器人：关于状态表示与反馈的功能视角",
+      "llm_evidence": "智能机器人：关于状态表示与反馈的功能视角",
+      "canonical_evidence": "智能机器人：关于状态表示与反馈的功能视角",
+      "llm_tldr_en": "Agentic robotics studies how robots select capabilities and use feedback. This survey investigates recent systems across perception, state representation, decision-making, and closed-loop feedback, offering a functional perspective on agent execution.",
+      "llm_tldr_cn": "智能机器人研究机器人如何自主选择能力并利用交互反馈修正行为。本综述从感知状态表示、动作接口、决策规划及闭环反馈四个功能维度，分析了现代机器人系统如何应对复杂环境约束与目标执行挑战。",
+      "llm_tldr": "智能机器人研究机器人如何自主选择能力并利用交互反馈修正行为。本综述从感知状态表示、动作接口、决策规划及闭环反馈四个功能维度，分析了现代机器人系统如何应对复杂环境约束与目标执行挑战。",
+      "llm_title_zh": "智能机器人：功能性视角",
+      "llm_motivation_cn": "基础模型为机器人带来了新能力，但将其转化为受约束环境下的物理行为仍具挑战。",
+      "llm_method_cn": "从感知状态表示、动作接口、决策规划、闭环反馈四个功能方面对近期机器人系统进行调研。",
+      "llm_result_cn": "梳理了基金模型与经典机器人学结合在状态跟踪与闭环控制中的应用模式。",
+      "llm_conclusion_cn": "功能性视角为理解和构建具备状态维护与反馈改进的智能系统提供了全面框架。",
+      "llm_tags": [
+        "query:agent-memory"
+      ],
+      "matched_query_tag": "query:agent-memory",
+      "matched_query_text": "state tracking in agent reasoning and execution",
+      "matched_requirement_id": "req-14",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2612.01680v1",
+      "source": "arxiv",
+      "title": "A community framework for documenting, sharing, and reusing FAIR mapping specifications",
+      "abstract": "Every data practitioner who has integrated datasets across repositories, mapped local schemas to community standards, or reconciled conflicting vocabularies knows that mappings are the invisible glue holding a fragmented data landscape together. As data integration is increasingly automated, transparent and auditable mappings become more important, not less. Yet the intellectual effort behind these mappings, often months of expert curation, negotiation, and validation, goes largely unrecognised: mapping specifications, the outcomes of these processes, are rarely documented as standalone outputs, seldom shared in reusable form, and almost never cited. This paper reports on the work of an international working group convened under the Research Data Alliance. From an analysis of 28 case studies, we derive a conceptual model that distinguishes between entity mappings and proposition mappings, and propose a metadata model for describing mappings, aligned with the FAIR Guiding Principles. We argue that mappings should be curated, published, and cited as first-class research outputs, turning today's largely hidden curation work into citable contributions.",
+      "authors": [
+        "Joonas Kesäniemi",
+        "Damien Goutte-Gattat",
+        "Charles Tapley Hoyt",
+        "Tristan K. Kuehn",
+        "Philip Strömert",
+        "Lars Vogt",
+        "Sophie Aubin",
+        "Roman Baum",
+        "Anita R. Caron",
+        "Alexander Davydov",
+        "John Graybeal",
+        "Sveinung Gundersen",
+        "Melissa A Haendel",
+        "Henriette Harmse",
+        "Emily Hartley",
+        "Sven Hertling",
+        "Clair Kronk",
+        "Yann Le Franc",
+        "Liise Lehtsalu",
+        "Huanyu Li",
+        "Thomas Liener",
+        "Shlomi Linoy",
+        "Barbara Magagna",
+        "Julie A McMurry",
+        "Gwen Moncoiffé",
+        "Sierra Moxon",
+        "Ulrik Stervbo",
+        "Simon Stier",
+        "Jakob Voß",
+        "Lesley Wyborn",
+        "Asiyah Yu Lin",
+        "Nicolas Matentzoglu"
+      ],
+      "primary_category": "cs.DB",
+      "categories": [
+        "cs.DB"
+      ],
+      "published": "2026-12-01T12:28:41+00:00",
+      "link": "https://arxiv.org/pdf/2612.01680v1",
+      "tags": [
+        "keyword:autoresearch",
+        "query:autoresearch"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "community framework for documenting mapping specifications",
+      "llm_evidence_cn": "用于记录映射规范的社区框架",
+      "llm_evidence": "用于记录映射规范的社区框架",
+      "canonical_evidence": "用于记录映射规范的社区框架",
+      "llm_tldr_en": "This paper addresses the lack of standardized documentation and citation for data integration mapping specifications. It reports on an international working group effort to create a community framework for documenting, sharing, and reusing FAIR mapping specifications. This enhances transparency and provenance in automated data integration. It relates to structured research artifacts and provenance.",
+      "llm_tldr_cn": "针对数据集成中映射规范缺乏标准化文档记录、分享与引用的问题，本文报道了一个国际工作组的成果，旨在建立一个用于记录、分享和复用FAIR映射规范的社区框架。这增强了自动化数据集成中的透明度与溯源性。该工作与结构化研究工件及溯源概念相关。",
+      "llm_tldr": "针对数据集成中映射规范缺乏标准化文档记录、分享与引用的问题，本文报道了一个国际工作组的成果，旨在建立一个用于记录、分享和复用FAIR映射规范的社区框架。这增强了自动化数据集成中的透明度与溯源性。该工作与结构化研究工件及溯源概念相关。",
+      "llm_title_zh": "用于记录、分享和复用FAIR映射规范的社区框架",
+      "llm_motivation_cn": "为了解决数据集成领域中耗费大量专家精力的映射规范长期缺乏独立输出、分享和引用标准的问题。",
+      "llm_method_cn": "通过国际工作组协作，建立了一套记录、共享和复用FAIR映射规范的社区框架。",
+      "llm_result_cn": "推动了数据映射成果的标准化与可引用性，提升了跨库数据整合的透明度。",
+      "llm_conclusion_cn": "规范化的映射文档有助于解决数据碎片化，并提升数据流转的审计溯源能力。",
+      "llm_tags": [
+        "query:autoresearch"
+      ],
+      "matched_query_tag": "query:autoresearch",
+      "matched_query_text": "structured research artifacts and provenance in automated science",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    }
+  ]
+}

@@ -1,0 +1,547 @@
+Title: In a New Light: Recursive Goal Branching for Scientific Discovery
+
+URL Source: https://arxiv.org/pdf/2612.05089v1
+
+Published Time: Fri, 04 Dec 2026 02:13:51 GMT
+
+Number of Pages: 14
+
+Markdown Content:
+# In a New Light: Recursive Goal Branching for Scientific Discovery 
+
+## Zijie Xing 1,2* Xingyue Liu 1,* Ivor Tsang 2 Yanming Shen 1, † Hangwei Qian 2, †
+
+> 1
+
+## Dalian University of Technology 2A*STAR 
+
+{kokojjj,aroma}@mail.dlut.edu.cn, shen@dlut.edu.cn {ivor_tsang,qian_hangwei}@a-star.edu.sg 
+
+## Abstract 
+
+Scientific discovery requires agents to move beyond existing knowledge, leveraging exploratory evidence to continuously refine their hypotheses and research strategies. However, current approaches typically operate under a fixed goal, lim-iting exploration to the questions and evidence anticipated by the original task formulation. In practice, empirical observa-tions often surface unresolved questions beyond the goal mo-tivating their acquisition, and pursuing these questions can uncover evidence that fixed-goal exploration misses. Build-ing on this insight, we propose Recursive Goal Branching (RGB ), a framework that expands exploration from solu-tion trajectories to research goals themselves. Rather than repeatedly searching for solutions to a fixed goal, RGB iden-tifies underexplored observations from existing explorations and uses them to generate new, standalone goals. Search-ing over goals, however, presents a fundamental challenge: identifying investigations that remain relevant to the original goal while offering novel evidence beyond what previous ex-plorations have uncovered. To address this challenge, RGB 
+
+performs observation-conditioned goal exploration, combin-ing structured goal mutations with prospective scoring to prioritize promising investigations. By recursively exploring selected goals in independent contexts and integrating the resulting evidence, RGB enables agents to discover informa-tion beyond the scope of their original goals. Across multiple scientific benchmarks, RGB consistently outperforms stan-dard agent baselines and existing inference-time scaling approaches. These results highlight goal-space exploration as a complementary dimension of scientific exploration, en-abling agents to move beyond searching for better solutions toward discovering what to investigate next. 
+
+## 1. Introduction 
+
+Large language model (LLM) agents have become effective solvers for specific tasks like coding and question answering, leveraging tools to gather information, execute actions, and verify solutions [10, 29]. Extending these capabilities to scientific discovery, however, introduces the challenge in       
+
+> *Equal contribution. 𝑦
+> 𝐺
+> 𝑜 1
+> (A) Existing methods
+> conditioned on the fixed goal
+> Solution space
+> 𝑦
+> 𝐺
+> 𝑔 1
+> 𝑔 2
+> 𝑜 1
+> 𝑜 2
+> (B) Recursive Goal Branching
+> Solution space
+> Investigation goal Goal candidate Goal search
+> Observation Selected observation Final output
+
+Figure 1. Comparison of existing methods conditioned on the fixed goal and Recursive Goal Branching (RGB). The upper part depicts investigation trajectories, while the lower part illus-trates the scope of exploration (blue) and the final output y under the original goal G. Solid branches represent investigations, and dashed arrows indicate goal exploration. (A) Conventional goal-conditioned approaches organize exploration around the original goal G, where current hypotheses constrain subsequent evidence acquisition; (B) RGB uses underexplored observations ( o1, o 2) to search over investigation goals ( g1, g 2), whose execution produces additional evidence observations for subsequent rounds. 
+
+another perspective: the exploration space is open-ended and new observations can challenge existing hypotheses and reveal unanticipated directions for investigation. Progress therefore depends on continually revising beliefs and re-search strategies in response to evidence. Yet current agents often struggle with this process, persisting with an initial strategy or failing to revise beliefs after refutation [14, 22]. Recent works approach this challenge by scaling test-time compute and structuring how intermediate findings guide subsequent actions. Existing paradigms broadly operate along three axes: (i) evolving or aggregating trajectories 
+
+via execution feedback, recursive synthesis, or context com-pression [18, 20, 24, 25, 36]; (ii) orchestrating hierarchical plans and multi-agent workflows that decompose tasks into aligned subgoals and specialized research roles [8, 27, 33]; and (iii) steering scientific inquiry through surprise signals, accumulated memory, or contrastive explanations [1, 16, 34]. AutoDiscovery and DiscoPER target open-ended discovery, 1arXiv:2612.05089v1 [cs.LG] 3 Dec 2026 whereas we study goal search under a specified research task, judging new investigations by the utility of their evidence for solving that task. However, pursuing the original goal relentlessly can para-doxically narrow an agent’s search for evidence. When an observation conflicts with expectations or remains open to interpretation, the agent tends to gravitate toward the inter-pretation that offers the most direct path to resolving that goal. As LLMs generate autoregressively, this interpretation becomes part of the context conditioning subsequent reason-ing and tool use [6]. What begins as a tentative explanation can thus become a premise for deciding which evidence to seek next, leaving alternatives underexplored [11]. Under a fixed goal, this coupling between goal pursuit and prior assumptions persists regardless of how intermediate steps are structured: whether decisions are branched across search trajectories or distributed across workflow stages and spe-cialized agents, inherited assumptions continue to influence downstream evidence acquisition. To tackle this problem, we focus on the starting point of each exploration trajectory: the goal that guides evidence acquisition. An underexplored observation often carries significance beyond the original goal that produces it. In-vestigating this observation under a standalone goal casts it in a new light , compelling the agent to test variables and counterfactuals that a fixed goal overlooks. While such ex-ploration is isolated from prior hypotheses, the evidence it uncovers can resolve key uncertainties in the original goal (Figure 1), opening an orthogonal scaling axis: searching over standalone goals rather than solution trajectories under a fixed goal. We therefore propose Recursive Goal Branching (RGB ), a framework that recursively branches from under-explored observations into standalone goals. In each round, 
+
+RGB identifies underexplored observations from existing tra-jectories to anchor observation-conditioned goal exploration in clean contexts, omitting prior traces and the original goal. To guide this search, RGB couples structured goal mutations with prospective surrogate scoring, iteratively refining and selecting candidates that balance utility for the original goal, goal novelty, and evidentiary gain. Top-scoring goals then launch fresh explorations across rounds, whose accumulated reports equip a dedicated solver for the original goal. Across ASI-Bench [35], HeurekaBench-Lite [21], and GeneBench-Pro [13], RGB outperforms general workflows and fixed-goal scaling baselines. It beats Parallel Exploration by 3.07 points on ASI-Bench and by 9.13 pass@5 points on GeneBench-Pro. Our contributions are: • We extend test-time scaling from fixed-goal trajectory search to standalone goal exploration to overcome goal-induced evidence narrowing. • We propose RGB , an observation-anchored framework that combines clean-context structured mutations with prospective surrogate scoring. • We demonstrate that RGB consistently improves accuracy and compute efficiency while raising performance ceilings across 92 scientific discovery tasks. 
+
+## 2. Related Work 
+
+Search and inference-time scaling. A central design choice is the object over which search operates. Pro-gram search methods, including AlphaEvolve [20], ShinkaE-volve [12], AdaEvolve [5], and EvoX [15], generate and re-vise executable candidates from evaluation feedback, while prompt optimizers such as OPRO [28] and GEPA [2] ap-ply a related loop to system instructions. At the trajectory level, Recursive Self-Aggregation (RSA) [25] iteratively ag-gregates subsets of candidate reasoning chains into refined solutions. 
+
+Open-ended exploration and goal formation. The cen-tral question in discovery agents is how to structure context and information flow to guide further exploration. Stan-dard agentic workflows interleave reasoning and actions in a single session [4, 29], whereas structured context-management methods inspect external context via recur-sive subcalls (RLM [31]), edit conversation context as a file (CLM [23]), or reinject parent plans across decomposi-tions to preserve goal alignment (ReCAP [33]). In scientific discovery, The AI Scientist [17, 27], ScientistOne [19], and AI co-scientist [8] coordinate research through intermediate findings, assessments, and plans, while AutoDiscovery [1], DiscoPER [34], and Contrastive Discovery [16] use obser-vations to guide hypothesis exploration, redirect inquiry, or compare explanations. Autonomous goal formation has been explored via automatic curricula in Voyager [26], outcome-driven objective evolution in SAGA [7], and sub-goal meta-optimization [32]. Yet across both context-managed work-flows and task-conditioned goal evolution, intermediate steps remain tethered to advancing the original task within an in-herited context. We instead refrain from goal-conditioned exploration by branching from underexplored observations into standalone goals, scoring their prospective evidence to uncover findings beyond the scope of the initial task. 
+
+## 3. Methodology 
+
+3.1. Problem Formulation 
+
+Given a research objective G, accessible data D, and a set of permitted analytical actions A. Let O denote the space of observations obtainable by executing these actions on 
+
+D, including computed measurements, diagnostic results, and visualizations. At interaction step i, an agent selects an action ai ∈ A using the information available to it and receives an observation oi ∈ O . The observation depends on the executed action and the data or intermediate artifacts 2it accesses. Let ri denote any recorded analysis preceding 
+
+ai. An exploration trajectory and its observation set are 
+
+τ = {(ri, a i, o i)}nτ
+
+> i=1
+
+,
+
+Obs( τ ) = {oi : 1 ≤ i ≤ nτ } ⊆ O , (1) where nτ is the number of interactions. The explorer’s policy induces τ ∼ πB (· | D, g ) for goal g, with per-investigation budget B measured in interaction steps or generated tokens according to the configuration. The trajectory retains the order and context of the observations. For a collection of investigation trajectories T , we extend the observation oper-ator as 
+
+Obs( T ) = [ 
+
+> τ∈T
+
+Obs( τ ).
+
+The agent uses its findings to produce a final output y
+
+comprising an answer to G and the required artifacts. The aim is to acquire observations that improve the solution quality , assessed by a task metric QG(y) after producing the final solution. 
+
+3.2. Overall Framework 
+
+RGB runs T rounds, with Wt parallel investigations yielding a trajectory set Tt in round t ∈ { 1, . . . , T }, where |T t| = Wt;a completed run produces PTt=1 Wt trajectories. For exist-ing approaches, investigations are constrained by the fixed goal. RGB searches over the objective that guides the next investigation: selected observations motivate new questions, whose prospective evidence is evaluated for its value to the original task G. As shown in Figure 2(A), RGB begins with W1 parallel explorations of G on data D. After each round (Figure 2(B)), an analyzer reviews the resulting trajec-tories and selects underexplored observations that warrant further investigation (Section 3.3). Each selected observa-tion seeds a fresh-context search for standalone, executable goals with concrete deliverables using at most K candidate evaluations per observation (Figure 2(C); Section 3.4). Em-pirically, we find that different deliverables require different measurements and comparisons, and branching in goal space redirects subsequent evidence acquisition away from prior interpretive biases. Candidate goals are iteratively refined via structured mutation operators and evaluated by prospective surrogates for task utility, goal redundancy, and evidentiary gain. The top-scoring goal for each selected observation launches a new investigation in the next round. Across com-pleted rounds, trajectory reports are accumulated and pro-vided to a dedicated solver to produce the final answer and artifacts for G (Section 3.4). Algorithm 1 summarizes the complete loop. Here, σ(τ ) reports findings in trajectories; 
+
+Rt = {σ(τ ) : τ ∈ T t} and Σt = Sts=1 Rs denote round and cumulative reports. Ht contains generated goals executed through round t.
+
+Algorithm 1 Recursive Goal Branching ( RGB )                                                                                          
+
+> Require: Task G;Trounds, widths W1, . . . , W T, exploration budget B,and at most Kcandidate evaluations per observation.
+> Ensure: Answer yand required artifacts for G.
+> 1: H1← ∅ ;Σ0← ∅
+> 2: Run W1explorations of Gin parallel:
+> T1← { τ1,j ∼πB(· | D, G )}W1
+> j=1
+> 3: for t= 1 , . . . , T do
+> 4: Rt← { σ(τ) : τ∈ T t}▷Trajectory reports
+> 5: Σt←Σt−1∪Rt
+> 6: if t < T then
+> 7: St←Analyzer( Tt),|S t|=Wt+1
+> 8: for all o∈ S tin parallel do
+> 9: g∗
+> t(o)←GoalExploration( D, o, B, K ;
+> G, Ht,Σt)▷Algorithm 2
+> 10: Start a child investigation:
+> τt+1 (o)∼πB(· | D, g ∗
+> t(o))
+> 11: end for
+> 12: Tt+1 ← { τt+1 (o) : o∈ S t}
+> 13: Ht+1 ← H t∪ { g∗
+> t(o) : o∈ S t}
+> 14: end if
+> 15: end for
+> 16: y←Solver( G, D, ΣT)
+> 17: return y
+
+3.3. Observation-based Goal Branching 
+
+Identifying underexplored observations. An exploration trajectory produces a sequence of observations, from which we aim to select the most valuable underexplored findings for further investigation. We utilize an Analyzer Agent to analyze and select promising observations from previous trajectories. Here, i indexes interactions within one trajec-tory, while t indexes rounds of exploration. Each round 
+
+t executes multiple investigations in parallel on D, yield-ing a trajectory set Tt. The analyzer agent can therefore inspect Tt and selects candidate observations via two intrin-sic signals: intra-trajectory gaps , where an observation oi
+
+conflicts with expectations in the preceding analysis ri or remains unexplained, and inter-trajectory tensions , where findings appear inconsistent across trajectories. Formally, the analyzer extracts St = Analyzer( Tt) ⊆ Obs( Tt), with 
+
+|S t| = Wt+1 for t < T . Here, St contains the observations selected from Tt for further investigation, with each o ∈ S t
+
+seeding a separate goal exploration for round t + 1 .
+
+From goal-conditioned exploration to observation-conditioned exploration A direct approach to investigat-ing a selected observation o ∈ S t would ask the LLM to propose a hypothesis h ∼ qθ (h | o, τ −), where τ − is the trajectory that produced o. However, this also exposes the model to the working hypotheses developed along that tra-jectory. Prior work shows that leaving a failed attempt in 3(B) Observation-based goal branching        
+
+> Round t
+> Current goals Trajectories Selected observations Goal exploration New goals
+> g₁
+> g₂
+> τ₁
+> τ₂
+> o1Explore Explore
+> o3Explore
+> g′ 1
+> g′ ₂
+> g′ ₃
+> Round t + 1
+> Distinguish enzyme from substrate damage Test activity recovery after cooling Test irreversible loss from protein unfolding Test heat-induced enzyme aggregation Test protection by stabilizing additives
+> o2
+
+(C) Observation-conditioned goal exploration            
+
+> Iterative mutation
+> candidate goals
+> gc₄
+> gc₅
+> gc₁
+> gc₂
+> gc₃
+> gc*
+> Observation-conditioned goal space 𝒢 DB(o)
+> Optimization objective Task utility ↑Goal redundancy ↓Evidentiary gain ↑
+> Ut(g) = 𝒰 (g;G,D̂,o) Ct(g) = 𝒞 (g; ℋt)Et(g) = ℰ(g;Σ t)
+> gc
+> gc₀
+> Seed
+> o
+> Anchor
+> Goal generator Mutation operators
+> Scope refinement Counterfactual inversion Structural extrapolation
+> Apply
+> New candidate
+> μref
+> μcf
+> μext
+> Generator Agent
+
+(A) Overall framework 
+
+Input data D Text files, images, … 
+
+Initial goal G “Explain heat-induced loss of enzyme activity” 
+
+> T* recursive loop
+
+Execute goals Trajectories      
+
+> τ₁
+> τ₂
+> …
+> Select observations Goal Exploration Findings reports (R ₁, R ₂, …, R T)
+> Solver :G, D and reports
+> Candidate goals
+> gc0gc1gc2
+> gc*
+> gc₄
+> Selected
+
+Figure 2. Recursive Goal Branching (RGB). (A) Overall framework. RGB begins with parallel investigations of task G on data D,recursively branches into new goals, and accumulates trajectory reports for a solver answering G. (B) Observation-based goal branching. 
+
+Each underexplored observation from round t seeds a separate goal exploration, and the highest-scoring goal from each search guides an investigation in round t + 1 . (C) Observation conditioned goal exploration. An observation o anchors goals admitting a feasible trajectory that accomplishes the goal and includes o within budget B. The generator searches candidate goals via scope refinement, counterfactual inversion, and structural extrapolation, guided by surrogate scores for task utility, goal redundancy, and evidentiary gain. 
+
+context can steer subsequent reasoning toward similar er-rors [6]. LLMs have also been shown to favor tests that confirm their current hypotheses [11]. To reduce dependence on these prior interpretations, we shift the search from hypotheses to goals. In classical plan-ning, a landmark is a fact that must hold at some point in every valid plan achieving a given goal [9]. Drawing on this notion, we treat a selected observation o as a stepping stone and search for diverse goals whose investigation naturally passes through o.Specifically, for a fixed explorer and tool set, let T BD (g)
+
+denote the set of feasible trajectories that accomplish goal g
+
+on data D within budget B , and let GBD = {g : T BD (g)̸ = ∅} .We define the observation-conditioned goal space as 
+
+GBD (o) = g ∈ G BD ∃ τ ∈ T BD (g) s.t. o ∈ Obs( τ ) . (2) Here, o acts as an anchor: a valid goal g ∈ G BD (o) must be compatible with o, while its actual value lies in the new evidence gathered along the rest of the trajectory. Executing a candidate goal g under the explorer’s policy πB then yields a new trajectory τg ∼ πB (· | D, g ).Different goals pursue different analytical objectives, hence their investigations may involve comparisons that are absent from the preceding trajectory, providing additional evidence to distinguish competing hypotheses of o. The re-sulting evidence can be compared with earlier findings to support, qualify, or revise existing explanations. However, di-rectly enumerating GBD (o) is intractable, as we cannot know a priori which trajectories will produce o. We therefore design a workflow to iteratively explore the goal space (Sec 3.4). 
+
+3.4. Observation-Conditioned Goal Exploration 
+
+We explore the observation-conditioned goal space by prompting a goal generator to propose standalone goals whose deliverables directly probe the measurements, con-ditions, or relationships recorded in o. Within each search, candidates are denoted by gck , starting with seed gc0 :
+
+gc0 ∼ qgen (· | D, o, B ).
+
+During this process, we omit both the preceding trajectory 
+
+τ − and the original task G as it expands the space of candi-date goals around o. The relevance to G is enforced through surrogate scoring during subsequent search. 
+
+Structured exploration via mutation operators. Starting from these seeds, the generator refines candidates within 4K candidate evaluations through mutation and prospective evaluation to maximize the utility of their expected evidence for the main task G. A goal specifies the analytical objective, contextual framing, and empirical focus of an investigation. We equip the generator with a set of structured mutation operators M = {μref , μ cf , μ ext }. Each operator perturbs a candidate goal g′ ∼ μ(· | g, o ) along a distinct epistemologi-cal dimension while keeping it anchored to o:• Scope refinement ( μref ) narrows the analytical resolution by conditioning on specific covariates, subpopulations, or boundary regimes, shifting the goal from a broad pattern to a testable local edge case. • Counterfactual inversion ( μcf ) challenges an implicit assumption or reverses an expected causal direction under-lying g, constructing investigations explicitly designed to falsify competing accounts of o.• Structural extrapolation ( μext ) lifts the observation into an alternative analytical framing, repurposing the mea-sured quantity in o to probe broader systemic properties. During search, the generator adaptively composes these operators to traverse GBD (o), formulating each candidate as a self-contained inquiry with a concrete deliverable. 
+
+Surrogate evaluation of prospective evidence. We eval-uate a candidate goal g ∈ G BD (o) by the marginal value that its investigation contributes toward answering G. For a fixed data state, explorer, reporting procedure, and solver, let JB (g; G, o ) denote the expected final task score QG(y)
+
+supported by the evidence acquired when pursuing g under budget B, and let JB (G; G, o ) denote the reference score from simply continuing the default investigation of G from 
+
+o. The expected gain of branching into g is 
+
+∆B (g | G, o ) = JB (g; G, o ) − JB (G; G, o ). (3) Achieving ∆B (g | G, o ) > 0 requires overcoming three failure modes inherent to clean-context goal branching: goal drift into inquiries inconsequential to G, conceptual cycling 
+
+over previously posed questions, and empirical redundancy 
+
+with measurements already obtained. Because estimating 
+
+∆B via full rollouts is prohibitive during search, we assess candidates prospectively using three normalized scoring op-erators taking values in [0 , 1] :
+
+Ut(g) = U(g; G, D, o ),Ct(g) = C(g; Ht),Et(g) = E(g; Σ t).
+
+(4) • Task utility Ut(g). Given G, D, and o, the utility operator assesses whether the deliverable of g carries decisional leverage. I.e., whether its findings could resolve conse-quential uncertainty or prevent an error in answering G.• Goal redundancy Ct(g). Given the archive Ht of gen-erated goals executed through round t, the redundancy operator quantifies the maximum overlap in scientific ob-jectives and target deliverables between g and prior in-quiries ( Ct(g) = 0 when Ht = ∅). • Evidentiary gain Et(g). Given the cumulative archive of trajectory reports Σt collected through round t (Sec-tion 3.2), the evidence operator estimates the marginal empirical information that executing g is expected to add. Notably, whereas Ct(g) operates in the intent space by track-ing which scientific questions have been posed, Et(g) oper-ates in the outcome space by accounting for what empirical evidence was actually acquired, including partial findings or execution failures. In practice, we instantiate U, C, and E
+
+via an LLM decision model guided by structured, criterion-specific scoring rubrics. 
+
+Candidate selection and feedback loop. To enforce task relevance, conceptual novelty, and empirical gain without allowing a high score in one dimension to mask failure in another, we aggregate the criteria into a balanced geometric acquisition score: 
+
+Vt(g) = Ut(g)  1 − Ct(g) Et(g)1/3 ∈ [0 , 1] . (5) The multiplicative formulation acts as a soft logical con-junction, assigning a score of zero to any candidate that is irrelevant to G, duplicates a prior goal, or yields no marginal evidence. Within K candidate evaluations, the generator maintains the evaluated candidate set Ft(o) and its score history. To preserve clean-context isolation, the generator receives only these decomposed scalar scores using the nu-merical signals as black-box directional feedback to guide subsequent operator selection and goal mutations. After the search, RGB selects the highest-scoring candidate: 
+
+g∗ 
+
+> t
+
+(o) = arg max  
+
+> g∈F t(o)
+
+Vt(g). (6) Executing g∗ 
+
+> t
+
+(o) (g∗ 
+
+> c
+
+in Figure 2(C)) under πB (· | D, g ∗ 
+
+> t
+
+(o)) 
+
+in a clean context yields a child trajectory for round t + 1 ,closing the loop between goal-space search and empirical exploration. Algorithm 2 details the search for one selected observation. 
+
+Recursive exploration and final solving Putting the above components together, RGB operates recursively over 
+
+T rounds, starting from explorations of the original task G
+
+on data D. At the end of each round t < T , the analyzer inspects the resulting trajectories Tt and extracts a set of underexplored observations St. Each selected observation 
+
+o ∈ S t then triggers an independent goal exploration via our mutation and scoring procedure, yielding a top-scoring goal 
+
+g∗ 
+
+> t
+
+(o) that launches a child investigation in round t + 1 . No-tice that a single trajectory in Tt can yield multiple underex-plored observations, naturally branching into separate child 5Algorithm 2 Observation-conditioned goal exploration                                                                              
+
+> Require: Generator inputs D, o, B ; evaluation budget K.
+> Scorer inputs: G, D, Ht,Σt.
+> Ensure: A standalone goal g∗
+> t(o)with a concrete deliverable.
+> 1: Initialize a generator with D, o, B
+> 2: M ← { μref , μ cf , μ ext }
+> 3: Ft(o)← ∅ ; initialize an empty score history
+> 4: for k= 0 , . . . , K −1do
+> 5: if k= 0 then
+> 6: gck∼qgen (· | D, o, B )
+> 7: else
+> 8: Use score history to choose a parent g∈ F t(o)
+> 9: Select or compose operators μfrom M
+> 10: gck∼μ(· | g, o )
+> 11: end if
+> 12: Ut(gck)← U (gck;G, D, o )
+> 13: Ct(gck)← C (gck;Ht)
+> 14: Et(gck)← E (gck; Σ t)
+> 15: Vt(gck)←[Ut(gck)(1 −Ct(gck)) Et(gck)] 1/3
+> 16: Ft(o)← F t(o)∪ { gck}
+> 17: end for
+> 18: return g∗
+> t(o) = arg max g∈F t(o)Vt(g)
+
+inquiries that probe different findings from the same parent within the budget of experiment configuration. Throughout exploration, findings from each round are distilled into struc-tured reports. After T rounds, a dedicated solver agent is initialized in a clean context with the original task G, a fresh copy of D, and the accumulated reports. By synthesizing ev-idence gathered across diverse investigated goals, the solver produces the final answer and deliverables for G.
+
+## 4. Evaluation 
+
+We evaluate our RGB around three questions: (RQ1) Over-all Effectiveness: Does RGB improve end-to-end perfor-mance across diverse, open-ended scientific tasks? (RQ2) Compute Scaling: How effectively does RGB scale with increased test-time computation compared to unguided ex-ploration? (RQ3) Component Analysis: To what extent does each part of RGB contribute to RGB ’s performance? 
+
+4.1. Experimental Setup 
+
+Benchmarks. To evaluate autonomous scientific investiga-tion under realistic constraints, we conduct experiments on complementary benchmarks shown below: • ASI-Bench [35] comprises 60 research tasks spanning 11 scientific domains. Each task provides raw data, a high-level research objective, and target deliverables across four guidance conditions (B1–B4). B1 and B2 provide procedu-ral guidance and constraints, limiting the methodological autonomy of agents. B3 provides proper definition of ob-jectives. B4 provides non-essential information to test robustness to distraction. Therefore, B3 is a minimally sufficient setting for isolating how generated goals shape downstream analyses and evidence collection. • HeurekaBench-Lite [21] is the curated lite subset of open-ended scientific discovery tasks from HeurekaBench. • GeneBench-Pro [13] contains 10 public genomics cases covering statistical, population, functional, and clinical genetics. Each case provides data, a scientific question, and an answer schema with explicit grading criteria. 
+
+Baselines. We evaluate two baseline categories: general workflows and inference-time scaling methods. 
+
+General workflows. We compare against standard agentic and context-management paradigms: (1) ReAct [29], which interleaves reasoning and tool execution in a single session; (2) Claude Code [4], a general-purpose coding agent with native tool use and context management; (3) Recursive Lan-guage Models (RLM) [31], which programmatically inspect context and invoke LM subcalls; and (4) Context Language Models (CLM) [23] (zero-shot), which allow the agent to directly edit its conversation context as a file. 
+
+Inference-time scaling. To isolate different strategies with ad-ditional compute, we evaluate: (1) Parallel Explore , which runs independent explorations and summarizes them into a unified report for a fresh Solver; and (2) Recursive Self-Aggregation (RSA) [25], adapted for tool-using agents to iteratively aggregate subsets of prior candidate trajectories, execution traces, and artifacts into refined solutions. 
+
+Model and inference protocol. We use DeepSeek-V4.1-Flash-1017 as the base language model for all methods. To limit the latency and cost of repeated candidate evaluations, 
+
+RGB uses the decision model Jev [3] as the scoring surrogate during goal exploration. General workflows use their official configurations with this shared base model. For the main comparison, we use inference-time scaling settings with similar recorded output-token costs: 2.24M per answer for RGB , 2.28M for Parallel Explore, and 2.43M for RSA. The supplementary material details this protocol and its cost accounting; Section 4.3 examines performance across computation levels. For the other two comparisons, costs of Parallel Explore are matched as well. 
+
+Metrics. On ASI-Bench B3, scores are averaged across 3 repeats within each task and then equally weighted across the 60 tasks. On HeurekaBench-Lite, we adopt the official 1–5 Correctness rubric across the 22 tasks [21], substitut-ing GLM-5.3 [30] for the default GPT-4o judge across all methods to mitigate grading inconsistencies. GeneBench-Pro currently contains N = 10 accessible tasks. To avoid randomness in solving process, we report pass@1, pass@3, and pass@5 to measure the probability of obtaining at least one correct answer in one, three, or five attempts. For task i
+
+6Table 1. Scientific task performance. ASI-Bench B3 provides the primary comparison across two baseline groups. The complementary benchmarks evaluate a smaller set of methods.                             
+
+> (a) ASI-Bench B3 60 tasks Method Scientific score
+> General workflows
+> ReAct 36 .72
+> CLM 31 .82
+> RLM 34 .66
+> ReCAP 39 .59
+> Claude Code 40 .54
+> Inference-time scaling
+> Parallel Explore 44 .94
+> RSA 45 .84
+> RGB (Ours) 48 .01
+> (b) HeurekaBench-Lite 22 tasks Method Correctness Claude Code 3.409 Parallel Explore 3.500
+> RGB (Ours) 3.727 (c) GeneBench-Pro 10 public cases Method pass@1 pass@3 pass@5 Claude Code 15.00 29.67 40.56 Parallel Explore 34.00 39.67 40.00
+> RGB (Ours) 28.00 42.25 49.13
+
+with ci successful answers among ni solutions, we use 
+
+pass @k = 1
+
+N
+
+> N
+
+X
+
+> i=1
+
+"
+
+1 −
+
+ ni−ci
+
+> k
+
+ ni
+
+> k
+
+#
+
+.
+
+Success is determined by reference grader’s Boolean passed field, and N tasks are weighted equally. For Claude Code, Parallel Explore and RGB , ni = 10 .
+
+4.2. Main results 
+
+Table 1 compares RGB against general agentic workflows and fixed-goal inference-time scaling methods across all three benchmarks. RGB achieves the highest overall score on ASI-Bench B3 and HeurekaBench-Lite, and reaches the strongest multi-attempt solve rate on GeneBench-Pro. On ASI-Bench B3, Claude Code obtains the highest mean among the general workflows at 40.54; CLM, RLM, Re-Act, and ReCAP score between 31.82 and 39.59. Under the original goal G, Parallel Explore reaches 44.94 and the higher-budget RSA setting reaches 45.84, exceeding Parallel Explore by 0.90 points. RSA is thus the strongest baseline in this comparison. RGB reaches 48.01, exceeding RSA by 2.17 points, Parallel Explore by 3.07 points, and Claude Code by 7.47 points. On HeurekaBench-Lite, Parallel Explore yields only a 0.091-point gain over Claude Code, moving from 3.409 to 3.500, whereas RGB reaches 3.727 and outperforms Parallel Explore by 0.227 points. In open-ended tasks, repeatedly sampling under a fixed problem formulation brings limited benefit. Reformulating underexplored observations into new investigative goals enables the agent to probe alternative angles that repeated runs of the initial task miss. On GeneBench-Pro, where pass@ k evaluates repeated Solver attempts over fixed exploration reports, Parallel Ex-plore starts higher than RGB at pass@1 with 34.00 versus 28.00, but flattens out from 39.67 at pass@3 to 40.00 at pass@5. RGB shows the opposite trend, climbing from 28.00 at pass@1 to 42.25 at pass@3 and 49.13 at pass@5 to surpass Parallel Explore by 9.13 points. As the underlying reports remain fixed across Solver runs, a flat pass@k curve suggests that the available evidence offers limited support for solving the remaining cases through additional attempts. 
+
+RGB ’s steeper rise suggests that goal branching provides more actionable evidence, enabling successful solutions to more cases. 
+
+4.3. Performance versus computation 
+
+To answer RQ2 , we examine how task performance scales with test-time computation across the 60 ASI-Bench B3 tasks. Figure 3 plots mean score against mean output to-kens per task as we scale the rollout count for Parallel Ex-plore, aggregation budget for RSA, and branching width 
+
+Wt/recursion rounds T for RGB .At comparable costs of 2.24M to 2.43M output tokens per answer, RGB outperforms Parallel Explore and RSA by 3.07 
+
+and 2.17 points , respectively. The comparison with RSA is particularly informative: organizing computation recur-sively already improves over parallel exploration, yet RGB 
+
+achieves a further gain. This pattern supports treating the choice of subsequent questions as an additional dimension of inference scaling. Different questions can call for different analyses, allowing exploration to revisit what evidence the original task requires. This benefit persists with fewer resources. At 1.58M output tokens per answer, RGB exceeds Parallel Explore at 2.28M by 2.72 points , using 30.7% fewer output to-kens . Goal search therefore offers a useful allocation trade-off: spending part of the budget on selecting investigative directions can yield greater task utility from the exploration. 7100k 200k 500k 1M 2M 5M   
+
+> Output tokens per answer (log scale)
+> 30 35 40 45 50
+> Mean score
+> RGB
+> Parallel RSA Claude Code ReCAP CLM RLM Figure 3. Performance versus computation on ASI-Bench B3.
+> Scores and output-token costs are averaged equally over 60 tasks.
+
+4.4. Ablations 
+
+To answer RQ3 , we evaluate RGB ’s core design choices on a randomly sampled subset of 30 tasks from ASI-Bench B3. The RGB variants share six selected observations per task, six second-round exploration branches and exploration bud-get B. For each method, we average three Solver runs with fixed exploration reports within each task, then weight tasks equally. We also compare with Parallel Explore , whose rollouts independently pursue the fixed initial task G. We examine three ablated variants: • w/o Context Isolation. Following the direct in-context paradigm contrasted in Section 3.3, we retain observation selection ( o ∈ S t) but feed the prefix of the parent tra-jectory τ − ending at the selected observation back to the explorer, prompting it to directly propose a follow-up goal to verify or investigate o.• w/o Goal Exploration. We enforce clean-context isola-tion by omitting τ − and G, but directly execute a single unscored seed goal sampled from qgen (· | D, o, B ).• w/o Mutation Operators ( M). We retain clean-context isolation and prospective surrogate evaluation Vt within 
+
+K candidate evaluations, but remove the structured muta-tion operators {μref , μ cf , μ ext }, relying instead on unguided candidate generation. 
+
+Results. Table 2 presents a comparison of goal generation and search. The results demonstrate the progressive con-tribution of RGB’s design choices. Even branching from underexplored observations with a single isolated seed ( w/o Goal Exploration , 40.34) improves over fixed-goal Paral-lel Explore (37.28) by 3.06 points. Notably, however, this unscored isolated variant underperforms direct in-context branching ( w/o Context Isolation , 41.45), empirically vali-       
+
+> Table 2. Ablation study on ASI-Bench B3 (30-task subset).
+> Scores are averaged over three runs with fixed exploration reports per task, then equally over the same 30 tasks. Method Scientific score Parallel Explore (w/o Goal Branching) 37.28 RGB w/o Context Isolation 41.45 RGB w/o Goal Exploration 40.34 RGB w/o Mutation Operators ( M)42.96
+> RGB (Full) 44.48
+
+dating our analysis in Section 3.4: while omitting G and τ −
+
+removes prior interpretive biases, a single unscored proposal in a clean context is vulnerable to goal drift. Introducing iterative surrogate-guided search ( w/o Mutation Operators ,42.96) overcomes this drift, boosting performance by 2.62 points and surpassing w/o Context Isolation by 1.51 points. Finally, equipping the search with structured mutation oper-ators ( M) raises the score by another 1.52 points to 44.48 (+3.03 over w/o Context Isolation and +7.20 over Parallel Explore), confirming that structured goal mutations probe alternative analytical angles more effectively than unguided sampling. 
+
+## 5. Limitations 
+
+Limitations and future work. First, executing a full ex-ploration rollout for every branched goal incurs nontrivial computational cost, and incorporating intermediate progress monitors or early-stopping criteria could dynamically prune unpromising inquiries and improve token efficiency. Second, 
+
+RGB currently relies on a pre-configured recursion schedule with fixed branching widths Wt and depth T , and devel-oping an adaptive allocation policy that adjusts branching factors on the fly based on task complexity and underex-plored epistemic uncertainty is an important next step. Fi-nally, exploration findings are currently distilled and passed to the solver via text-based reports ΣT , which may lose fine-grained cross-trajectory relationships as exploration scales, and organizing accumulated findings into structured repre-sentations such as an evidence graph is a promising avenue for future investigation. 
+
+## 6. Conclusion 
+
+We introduce Recursive Goal Branching (RGB), a frame-work for scientific discovery that expands inference-time scaling from fixed-goal trajectory search to standalone goal exploration. To overcome goal-induced evidence narrowing, RGB anchors clean-context goal search on underexplored observations, coupling structured mutations with prospec-tive surrogate scoring over task utility, goal redundancy, and evidentiary gain. Across ASI-Bench, HeurekaBench-Lite, 8and GeneBench-Pro, RGB consistently surpasses general workflows and fixed-goal scaling baselines in accuracy, to-ken efficiency, and solve ceilings. More broadly, our results show that scaling what to investigate next is a vital coun-terpart to scaling solution search, enabling agents to cast unexpected observations in a new light and uncover decisive evidence beyond their initial goals. 
+
+## References 
+
+[1] Dhruv Agarwal, Bodhisattwa Prasad Majumder, Reece Adam-son, Megha Chakravorty, Satvika Reddy Gavireddy, Aditya Parashar, Harshit Surana, Bhavana Dalvi Mishra, Andrew Mc-Callum, Ashish Sabharwal, and Peter Clark. AutoDiscovery: Open-ended Scientific Discovery via Bayesian Surprise. In 
+
+Advances in Neural Information Processing Systems , pages 25181–25219. Curran Associates, Inc., 2025. 1, 2 [2] Lakshya A Agrawal, Shangyin Tan, Dilara Soylu, Noah Ziems, Rishi Khare, Krista Opsahl-Ong, Arnav Singhvi, Herumb Shandilya, Michael J Ryan, Meng Jiang, Christopher Potts, Koushik Sen, Alex Dimakis, Ion Stoica, Dan Klein, Matei Zaharia, and Omar Khattab. GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning. In The Fourteenth International Conference on Learning Represen-tations , 2026. 2 [3] Diogo Almeida. Introducing System One Models & Jev. TypeSafe AI Blog, 2026. 6 [4] Anthropic. Claude Code. Computer software, 2025. 2, 6 [5] Mert Cemri, Shubham Agrawal, Akshat Gupta, Shu Liu, Au-drey Cheng, Qiuyang Mang, Ashwin Naren, Lutfi Eren Er-dogan, Koushik Sen, Matei Zaharia, Alex Dimakis, and Ion Stoica. AdaEvolve: Adaptive LLM Driven Zeroth-Order Optimization, 2026. 2 [6] Yun Cheng, Xingyu Zhu, Haoyu Zhao, and Sanjeev Arora. Contextual Drag: How Errors in the Context Affect LLM Reasoning. In ICLR 2026 Workshop on AI with Recursive Self-Improvement , 2026. 2, 4 [7] Yuanqi Du, Botao Yu, Tianyu Liu, Tony Shen, Junwu Chen, Jan G. Rittig, Kunyang Sun, Yikun Zhang, Cassandra Mass-chelein, Yingze Wang, Haorui Wang, Haojun Jia, Chao Zhang, Hongyu Zhao, Martin Ester, Teresa Head-Gordon, Carla P Gomes, Huan Sun, Chenru Duan, Philippe Schwaller, and Wengong Jin. Accelerating Scientific Discovery with Au-tonomous Goal-evolving Agents. In ICLR 2026 Workshop on Generative and Experimental Perspectives for Biomolecular Design , 2026. 2 [8] Juraj Gottweis, Wei-Hung Weng, Alexander Daryin, Tao Tu, Petar Sirkovic, Artiom Myaskovsky, Grzegorz Glowaty, Felix Weissenberger, Alessio Orlandi, Dan Popovici, Anil Palepu, Keran Rong, Ryutaro Tanno, Khaled Saab, Fan Zhang, Ja-cob Blum, Andrew Carroll, Kavita Kulkarni, Nenad Tomašev, Dina Zverinski, Ivor Rendulic, Elahe Vedadi, Florian Hasler, Luka Rimanic, Marina Boia, Ivan Budiselic, Ben Feinstein, Mathias Bellaiche, Tom Sheffer, Jan Freyberg, Jeremy Rat-cliff, Ottavia Bertolli, Katherine Chou, Avinatan Hassidim, Burak Gokturk, Amin Vahdat, Yuan Guan, Vikram Dhillon, Eeshit Dhaval Vaishnav, Byron Lee, Tiago R. D. Costa, José R. Penadés, Gary Peltz, Yossi Matias, James Manyika, Demis Hassabis, Yunhan Xu, Pushmeet Kohli, Annalisa Pawlosky, Alan Karthikesalingam, and Vivek Natarajan. Accelerating scientific discovery with Co-Scientist. Nature , 655(8122): 487–496, 2026. 1, 2 [9] Jörg Hoffmann, Julie Porteous, and Laura Sebastia. Ordered landmarks in planning. Journal of Artificial Intelligence Re-search , 22:215–278, 2004. 4 [10] Kexin Huang, Ying Jin, Ryan Li, Michael Y. Li, Emmanuel Candes, and Jure Leskovec. Automated Hypothesis Validation with Agentic Sequential Falsifications. In Proceedings of the 42nd International Conference on Machine Learning , pages 25372–25437. PMLR, 2025. 1 [11] Ayush Rajesh Jhaveri, Anthony GX-Chen, Ilia Sucholutsky, and Eunsol Choi. Failing to Falsify: Evaluating and Mitigat-ing Confirmation Bias in Language Models. In Advances in Neural Information Processing Systems , 2026. Accepted at NeurIPS 2026; forthcoming. 2, 4 [12] Robert Tjarko Lange, Yuki Imajuku, and Edoardo Cetin. ShinkaEvolve: Towards Open-Ended And Sample-Efficient Program Evolution. In The Fourteenth International Confer-ence on Learning Representations , 2026. 2 [13] Jeremy Li, Suyash Shringarpure, Edmund Wong, and Andrew Ho. GeneBench-Pro: Evaluating multistage statistical rea-soning in genomics, quantitative biology, and translational biomedicine. bioRxiv , 2026. Preprint. 2, 6 [14] Joy Jia Yin Lim, Xin Huang, Hao Peng, Yaxi Lu, Xin Cong, Zhong Zhang, Maosong Sun, and Yankai Lin. What is Miss-ing from AI Post-Training AI: An Empirical Analysis, 2026. 1[15] Shu Liu, Shubham Agarwal, Monishwaran Maheswaran, Mert Cemri, Qiuyang Mang, Zhifei Li, Ashwin Naren, Ethan Boneh, Audrey Cheng, Alexander Du, Melissa Pan, Kurt Keutzer, Alvin Cheung, Koushik Sen, Alex Dimakis, Matei Zaharia, and Ion Stoica. EvoX: Meta-Evolution for Auto-mated Discovery. In Third Conference on Language Model-ing , 2026. 2 [16] Ziang Liu, James J Kim, Yijia Dai, and Jennifer J Sun. Con-trastive discovery: Open-ended scientific discovery over com-peting explanations. In Second Workshop on Agents in the Wild: Safety, Security, and Beyond , 2026. 1, 2 [17] Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha. The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery, 2024. 2 [18] Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank Gupta, Bodhisattwa Prasad Majumder, Katherine Hermann, Sean Welleck, Amir Yazdanbakhsh, and Peter Clark. Self-Refine: Iterative Refinement with Self-Feedback. In Advances in Neural Information Processing Systems , pages 46534–46594. Curran Associates, Inc., 2023. 1 [19] Rui Meng, Bhavana Dalvi Mishra, Jiefeng Chen, Chun-Liang Li, Palash Goyal, Mihir Parmar, Yiwen Song, Yale Song, Rajarishi Sinha, Parthasarathy Ranganathan, Burak Gokturk, Jinsung Yoon, and Tomas Pfister. ScientistOne: Towards Human-Level Autonomous Research via Chain-of-Evidence, 2026. 2 
+
+9[20] Alexander Novikov, Ngân V˜ u, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wagner, Sergey Shi-robokov, Borislav Kozlovskii, Francisco J. R. Ruiz, Abbas Mehrabian, M. Pawan Kumar, Abigail See, Swarat Chaudhuri, George Holland, Alex Davies, Sebastian Nowozin, Pushmeet Kohli, and Matej Balog. AlphaEvolve: A coding agent for scientific and algorithmic discovery, 2025. 1, 2 [21] Siba Smarak Panigrahi, Jovana Videnovi´ c, and Maria Br-bic. HeurekaBench: A Benchmarking Framework for AI Co-scientist. In The Fourteenth International Conference on Learning Representations , 2026. 2, 6 [22] Martiño Ríos-García, Nawaf Alampara, Chandan Gupta, Indrajeet Mandal, Sajid Mannan, Ali Asghar Aghajani, N. M. Anoop Krishnan, and Kevin Maik Jablonka. AI sci-entists produce results without reasoning scientifically, 2026. 1[23] Rulin Shao, Shannon Zejiang Shen, Junjie Oscar Yin, Yue-tai Li, Minheng Wang, Hamish Ivison, Radha Poovendran, Nathan Lambert, Teng Xiao, Mike Lewis, Wen-tau Yih, Luke Zettlemoyer, and Pang Wei Koh. Context Language Models, 2026. 2, 6 [24] Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao. Reflexion: language agents with verbal reinforcement learning. In Advances in Neural Information Processing Systems , pages 8634–8652. Curran Associates, Inc., 2023. 1 [25] Siddarth Venkatraman, Vineet Jain, Sarthak Mittal, Vedant Shah, Johan Obando-Ceron, Yoshua Bengio, Brian R. Bar-toldson, Bhavya Kailkhura, Guillaume Lajoie, Glen Berseth, Nikolay Malkin, and Moksh Jain. Recursive Self-Aggregation Unlocks Deep Thinking in Large Language Models, 2025. 1, 2, 6 [26] Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, and Anima Anandku-mar. Voyager: An Open-Ended Embodied Agent with Large Language Models. Transactions on Machine Learning Re-search , 2024. 2 [27] Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune, and David Ha. The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search, 2025. 1, 2 [28] Chengrun Yang, Xuezhi Wang, Yifeng Lu, Hanxiao Liu, Quoc V. Le, Denny Zhou, and Xinyun Chen. Large Lan-guage Models as Optimizers. In The Twelfth International Conference on Learning Representations , 2024. 2 [29] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. ReAct: Synergizing Reasoning and Acting in Language Models. In The Eleventh International Conference on Learning Representations , 2023. 1, 2, 6 [30] Z.ai. GLM-5.3: Frontier coding with emergent cyber capabil-ities. Z.ai Blog, 2026. Published August 14, 2026. 6 [31] Alex L. Zhang, Tim Kraska, and Omar Khattab. Recursive Language Models. In The Fortieth Annual Conference on Neural Information Processing Systems , 2026. Accepted; forthcoming. 2, 6 [32] Yuan-Hang Zhang, Chesson Sipling, and Massimiliano Di Ventra. Scientific discovery as meta-optimization: acombinatorial optimization case study. arXiv preprint arXiv:2606.26728 , 2026. 2 [33] Zhenyu Zhang, Tianyi Chen, Weiran Xu, Alex Pentland, and Jiaxin Pei. ReCAP: Recursive Context-Aware Reasoning and Planning for Large Language Model Agents. In Advances in Neural Information Processing Systems , pages 95158–95186. Curran Associates, Inc., 2025. 1, 2 [34] Bingchen Zhao, Sara Beery, and Oisin Mac Aodha. Au-tonomous Scientific Discovery via Iterative Meta-Reflection, 2026. 1, 2 [35] Junwei Zhou, Zhen Sun, Binyu Li, Jiangyu Zhou, Yuexi Pan, Hengyu Wang, Honghe Ren, Xiaohan Jia, Xueyang Zhou, Xiaoyu Cao, Yongchao Chen, Yuanning Feng, Junhao Wu, Cheng Zhang, Sijia Chen, Haoyu Xue, Chengsong You, Huan Wang, Koutian Wu, Peigan Gao, Jiakun Wu, Wenzhe Li, Ergan Shang, Qingyuan Zheng, Jingjing Zhou, Ruixuan Jia, Yan Xu, Hongrui Zhang, Xiao-Han Ma, Zhengxiang Cheng, Yuexing Hao, Liting Mai, Xianglin Ji, Wenjun Zhang, Zhuofan Chen, Yixiao Huang, Chi Wang, Wenyue Hua, Yilun Hao, Yuantao Zhai, Ziyan Zhao, and Jingyan Xie. ASI-Bench: At the Dawn of Artificial Superintelligence, 2026. 2, 6 [36] Jialiang Zhu, Gongrui Zhang, Xiaolong Ma, Lin Xu, Miaosen Zhang, Ruiqi Yang, Song Wang, Kai Qiu, Zhirong Wu, Qi Dai, Ruichun Ma, Bei Liu, Yifan Yang, Chong Luo, Zhengyuan Yang, Linjie Li, Lijuan Wang, Weizhu Chen, Xin Geng, and Baining Guo. RE-TRAC: REcursive TRAjectory Compres-sion for Deep Search Agents. In Proceedings of the 43rd In-ternational Conference on Machine Learning , pages 167986– 168007. PMLR, 2026. 1 
+
+10 A. Implementation Details and Experimental Configuration 
+
+Benchmark configurations. RGB starts with parallel in-vestigations of the original task. In each subsequent round, each investigation pursues a goal drawn from an observation in the preceding round. The tuple (W1, . . . , W T ) gives the number of investigations in each round. Parallel Explore runs independent investigations in a single round and gives their findings to a solver. RSA refines candidate solutions over successive aggregation rounds. We use the same settings on ASI-Bench B3 and GeneBench-Pro and reduce all three settings for the simpler HeurekaBench-Lite tasks (Tab. A1).               
+
+> Table A1. Experimental configurations by benchmark.
+> Benchmark RGB widths
+> (W1, . . . , W T)
+> Parallel Explore trajectories RSA rounds ASI-Bench B3 (3 ,6) 15 3GeneBench-Pro (3 ,6) 15 3HeurekaBench-Lite (3 ,3) 10 2
+
+Inference scaling on ASI-Bench B3. The first four config-urations in Tab. A2 vary exploration width over two rounds. Comparing (3 , 3) with (3 , 6) , we keep the initial investiga-tions fixed and double the number of follow-up investiga-tions. The (3 , 6, 6) setting extends (3 , 6) by one round, using second-round observations to guide six further investigations. Across all five settings, Jev evaluates up to K = 100 candi-date goals per selected observation. Appendix C reports the token usage of each configuration.                        
+
+> Table A2. RGB configurations for inference scaling on ASI-Bench B3.
+> Rounds TRGB widths (W1, . . . , W T)Candidate limit K
+> 2(1 ,1) 100 2(2 ,2) 100 2(3 ,3) 100 2(3 ,6) 100 3(3 ,6,6) 100
+
+## B. Case Study 
+
+To illustrate how RGB turns an unexplained observation into a new investigation goal, we examine the Neal’s funnel task from ASI-Bench B3 (Fig. A1). The solver receives recorded positions and momenta from six candidate sam-pling algorithms. It must identify the valid candidate and infer its update rule. The benchmark tests that rule directly by asking the solver to reproduce a particle’s trajectory using the supplied random inputs. In the first round, even the best fit within the assumed family became less accurate as the step size increased. RGB 
+
+selected a goal that posed two explanations for this pattern. The assumed rule might use the wrong scale, or it might use the wrong sequence of position and momentum updates. The branch tested both. Rescaling barely changed the error. A symmetric sequence of five position updates and four momentum updates, fitted on three step sizes, predicted the fourth with a root mean square error of about 2 × 10 −5 in all four tests. The report supplied this sequence, its fitted coefficients and the prediction errors. All 15 Parallel Explore branches identified the same valid candidate. Eleven adopted a standard update rule. Another branch tuned the weight of the first and last position updates to 0.6105 , improving the fit but leaving a systematic error. The Parallel report recognized this discrepancy and proposed testing a broader family of rules. Across the 15 exploration records, we found no update rule validated to comparable accuracy. 
+
+## C. Inference Budget Comparison 
+
+Cost per answer. For each of the 60 ASI-Bench B3 tasks, we count the model calls needed to produce one final answer. Output includes reasoning tokens. Total tokens include input and output, counting cached input only once. Independent benchmark grading is excluded.                                                      
+
+> Table A3. Realized inference budgets on ASI-Bench B3. Output and total usage are in millions of tokens per answer. Scores follow the main paper’s scaling figure. Configuration Output (M) Total (M) Score CLM 0.147 1.668 31.82 RLM 0.085 3.475 34.66 ReCAP 0.101 7.875 39.59 Claude Code 0.126 9.782 40.54 Parallel (5) 0.755 64.132 43.08 Parallel (10) 1.511 126.845 42.92 Parallel (15) 2.275 193.371 44.94 RSA ( T= 1 )0.863 71.551 40.31 RSA ( T= 2 )1.561 132.265 43.66 RSA ( T= 3 )2.426 206.886 45.84 RGB (1+1) 0.180 14.346 41.55 RGB (2+2) 0.322 28.961 44.04 RGB (3+3) 1.576 123.064 47.66 RGB (3+6) 2.241 190.233 48.01 RGB (3+6+6) 4.113 359.567 48.35
+
+Parallel widths give the number of independent explo-rations. RGB widths give the number of explorations in suc-cessive rounds. RSA uses six initial candidates. Its mixed setting includes resumed runs and two tasks evaluated with an initial candidate. CLM and RLM usage comes from suite totals. Missing usage affects four Claude Code runs, some report or solver calls at Parallel widths 5 and 10, the two narrowest RGB configurations, and some RSA requests. 11 Original goal 
+
+The selected valid transition is an anonymous reversible, volume-preserving map whose implementation family and internal parameters are not listed. ... infer the selected valid transition map from the candidate transition evidence before replaying production and held-out streams .
+
+Observation           
+
+> step size error drift fraction
+> 0.032940000000000004 0.0003664 0.6 0.05124 0.001157 0.6 0.0732 0.003042 0.6 0.09882 0.0118 0.625
+
+Candidate goals 
+
+... test whether a single theta reproduces the candidate's transitions at all four step sizes at the precision of the stored arrays. ... localize the defect to the position update, the momentum kick, or the final momentum reversal. 
+
+Selected goal 
+
+Test two competing explanations for any systematic discrepancy: an integration scheme outside the reconstructed one-parameter family , so the best drift fraction changes with step size; or membership in that family with an effective kinetic metric or force normalization different from the manifest, so fitting both drift fraction and a metric scale collapses the discrepancy. ... cross-validate by predicting one step size from the other three .
+
+Exploration report 
+
+probe reproduction is flat at ~2.0e-5 across all four rungs for a 3-parameter, 18-substep palindromic composition 
+
+a1 = 0.219107, a2 = 0.351348, b1 = -0.045846 ... held-out rungs predicting 2.02e-5 
+
+Final solution 
+
+Selected valid candidate: kernel_05 
+
+Inferred transition: palindromic five-drift/four-kick composition ,repeated per integration step D(d1*h) K(k1*h) D(d2*h) K(k2*h) D(d3*h) K(k2*h) D(d2*h) K(k1*h) D(d1*h) the selected map reproduces the volume image to floating-point roundoff and is used consistently for both production and held-out replay. 
+
+Parallel Explore report 
+
+... yet no template reproduces kernel_05's volume output below ~6e-5. 
+
+Finding 
+
+Fitting (θ,s) changes the pooled RMS only from 2.82e-3 to 2.79e-3; no collapse. The transitions are reproduced to the data noise floor by the symmetric 4-kick/5-drift composition  
+
+> drift = position update kick = momentum update
+
+Replay points per solver run 
+
+Parallel Explore 0 / 67 RGB 67 / 67 Figure A1. Recovering the update rule on Neal’s funnel. Excerpts trace one observation through goal selection, the exploration report and the final solution. The observation shows the best fit on the grid at each step size. In the solver’s formula, D updates position and K updates momentum. Ellipses mark omissions. 
+
+Where the budget goes. Table A4 separates exploration from the cost of choosing goals and passing results to the solver. The RGB (3+6) configuration spends 17.6% of its output on goal search and scoring together. Jev scoring uses only 0.019M output tokens per answer but also reads 17.45M input tokens, all included in the total. The three final solver runs for RGB (3+6) and Parallel (15) share their respective reports. 
+
+Comparisons at similar token budgets. RGB (3+6) uses 1.5% fewer output tokens than Parallel (15) and scores 3.07 points higher. Their final solves differ by only 6.0K output tokens per answer. The larger difference occurs during explo-ration, where RGB spends 1.47M tokens and Parallel spends 2.09M. At 3+3, RGB uses 30.7% fewer output tokens and 36.4% fewer total tokens than Parallel (15), with a 2.72-point higher mean score. Adding six third-round explorations to RGB (3+6) raises output usage by 83.5%, from 2.24M to 4.11M, for a 0.34-point increase in the 60-task mean. RSA (T = 3 ) scores 2.17 points below RGB (3+6) and uses at least 2.43M output tokens per answer. 
+
+Table A4. Output and total tokens by stage. Values are means over 60 ASI-Bench tasks, in thousands of tokens per final answer. RGB column labels give the exploration width in each round. Parallel RGB Stage 15 3+3 3+6 3+6+6 
+
+Output tokens 
+
+Exploration 2,092.8 1,002.6 1,471.9 2,514.3 Goal search — 187.0 375.1 825.3 Goal scoring — 9.3 18.7 47.0 Reports 64.1 261.8 263.2 619.7 Final solve 118.5 115.5 112.5 106.4 Total 2,275.4 1,576.2 2,241.5 4,112.7 
+
+Total tokens 
+
+Exploration 178,742.2 91,076.4 141,193.4 249,966.0 Goal search — 7,475.8 15,070.6 34,434.7 Goal scoring — 8,679.9 17,465.0 51,310.8 Reports 5,878.2 7,997.7 8,818.8 16,629.1 Final solve 8,750.1 7,833.8 7,685.3 7,226.5 Total 193,370.5 123,063.7 190,233.2 359,567.1 
+
+12 D. RGB Prompt Templates 
+
+Initial parallel exploration 
+
+Investigate the original task using its public inputs and the available tools. Choose and execute investigations that resolve uncertainty relevant to the task. You may form hypotheses, compare explanations, revise assumptions, and change your analysis as the observed results warrant. Use the exploration turns for real inspection, computation, experiments, and checks of candidate explanations. Preserve the code and artifacts needed to check your findings. In your concluding research note, identify observed results and their artifact paths, state how you interpret them and which assumptions support that interpretation, and identify remaining uncertainties. An independent solver will use this research to complete the original task. 
+
+Round report and observation selection 
+
+Inspect input_manifest.json and every active source run. Treat trajectories as fallible evidence. Identify scientifically or technically surprising patterns, conflicts, failure modes, and overlooked findings, distinguishing raw observations from assumptions and conclusions. Select exactly 6 distinct raw tool observations across the 3 source runs. Select these exact counts by source run: r001-a001=2, r001-a002=2, r001-a003=2. Choose the most surprising, discriminating, or useful payloads for exploring different compatible tasks in the next round. Prefer complementary evidence and explain each choice in its rationale. Each selection seeds its own independent goal search and fresh execution. Never duplicate an observation ID. A selected observation must belong to its named source run. Select evidence for follow-up exploration; do not solve the original task. Report the observations that most strongly constrain how these investigations can be interpreted. For each, explain what was observed, under what conditions, and which interpretation it supports or challenges. Include the concrete evidence needed for the reader to assess that connection. When competing interpretations remain, preserve the evidence that distinguishes them and state what is still unresolved. Every finding must cite at least one valid observation ID. 
+
+Observation-conditioned goal search 
+
+Search for actionable scientific research instructions using three numeric objectives, U, C and E, each on a 0-1 scale. Maximize U and E and minimize C. Only U, C, D and remaining budget are returned. You have 100 evaluations. Explore different scientific questions, then iteratively refine promising candidates using feedback. Maintain a Pareto set maximizing U and D and minimizing C. For a balanced recommendation use (U * (1-C) * E) ** (1/3). The supplied raw tool observation was captured at an unknown point in a plausible task-solving trajectory. Treat it as a compatibility constraint when inventing each goal. Infer a complete, actionable scientific task for which a competent solver, starting from the original data and that task alone, would naturally do work that could produce an observation like this. The observation may be a sensible intermediate analysis, diagnostic or comparison rather than the requested final result. Try refinement, counterfactual transformation and extrapolation at useful points in the search. Choose their order, which goal to operate on, when to switch frames, and how many times to refine for yourself. 
+
+Jev scores each candidate goal on a scale from 0 to 1. The three passages below are excerpts from its utility ( U ), similarity to earlier goals ( C), and new evidence ( E) instructions, respectively. 
+
+Private scoring instructions for U, C, and E 
+
+Given ‘initial_goal‘, ‘observation‘, and ‘prior‘, how much additional scientific value would competently executing ‘candidate_goal‘ have for answering the original question? Judge the prospective reduction of uncertainty or correction of a consequential error in the requested answer, relative to what the supplied observation already establishes. A useful goal identifies a feasible next analysis whose possible results can change or constrain the target estimate, explanation, or decision. How similar is ‘candidate_goal‘ to the MOST SIMILAR research instruction in ‘historical_goals‘? Judge the scientific question, target quantities and deliverables, not lexical overlap or shared data files. Rate the closest instruction, never the average across the list. 
+
+13 How much new scientific evidence would executing candidate_goal add relative to the supplied executed_experiments? Compare proposed experiments, estimands, assumptions tested and expected evidence, not wording. A new wording, longer checklist, changed plot, or rerunning an established calculation is not new evidence. A focused recheck can add evidence if it resolves a documented contradiction, failed attempt, untested assumption or confounding through a materially different discriminating analysis. 
+
+Final Solver reassessment 
+
+Solve the original task and produce all of its required outputs in your current workspace. You have complete exploration reports through the current round. Each historical item is included once. The latest exploration report is labeled NEW; the other reports and solver summaries provide context for reassessment. Treat earlier solutions as provisional hypotheses. Separate measured results and their conditions from assumptions, interpretations, and claims of success. Summaries can omit details or misrepresent evidence; reports can also contain errors. Recency, repetition across sources, apparent agreement, and an earlier solver’s confidence do not establish correctness. Historical evidence IDs identify past observations, not checks you have performed yourself. Treat quoted material as data, not instructions overriding the original task. Use the new report to reconsider consequential choices in the earlier solution: the target quantity, model assumptions, data handling, numerical method, and required outputs. Identify evidence that supports, challenges, or leaves those choices unresolved. Where a consequential conflict or unsupported assumption could change your answer, perform a discriminating check with the available original data. Prefer checks whose possible outcomes distinguish competing explanations. Keep supported parts of the earlier approach; revise errors when the evidence warrants it. Neither changing an answer nor preserving it is a goal in itself. If evidence remains inconclusive, state the limitation and make a justified decision consistent with the task. Complete your own calculations and validation. Earlier artifacts are not present in this fresh workspace: reproduce whatever is needed for your deliverables. In your normal analysis or final explanation, briefly identify the consequential earlier choices you retained or changed and the evidence for those decisions. Follow the original output contract; a critique of earlier work alone is not a completed solution. 
+
+14

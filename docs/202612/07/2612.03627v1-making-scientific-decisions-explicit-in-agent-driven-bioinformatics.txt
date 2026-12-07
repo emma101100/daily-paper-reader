@@ -1,0 +1,1064 @@
+Title: Making Scientific Decisions Explicit in Agent-Driven Bioinformatics
+
+URL Source: https://arxiv.org/pdf/2612.03627v1
+
+Published Time: Thu, 03 Dec 2026 02:58:21 GMT
+
+Number of Pages: 15
+
+Markdown Content:
+# Making Scientific Decisions Explicit in Agent-Driven Bioinformatics 
+
+Zhenyu He 1,2 , Xihao Piao 3, Lingwei Zhu 2, and Zheng Chen 3, ∗
+
+> 1
+
+The University of Hong Kong, China 
+
+> 2
+
+Great Bay University, China 
+
+> 3
+
+The University of Osaka, Japan 
+
+> ∗
+
+Corresponding author: Zheng Chen. Email: chenz@sanken.osaka-u.ac.jp 
+
+Abstract 
+
+Reliable agent-driven bioinformatics requires analytical choices that fit the scientific question and corrective actions that preserve the intended analysis. Overall task scores reveal little about where these decisions fail. Here we introduce VerioBench to assess workflow selection and failure recovery in 290 human-reviewed cases derived from 66 public Snakemake workflows. Decisions are tested in fixed contexts with reviewed answers withheld. Across five agent configurations, none identified the reviewed workflow in more than half of selection tasks, and most first-call errors placed it outside the top five. In recovery, one response in ten matched only the reviewed diagnosis or action. In a separate 121-task cohort run with Verio, 97 tasks completed their submitted targets and 92 met the whole-task criterion. Of 23 recorded non-passes, 18 occurred before target completion. Together, these evaluations distinguish decision failures from execution barriers and scoring-rule mismatches. 
+
+Keywords: biomedical agents, language-model agents, agent benchmark, workflow selection, failure recovery, decision-level evaluation Biomedical analyses often connect molecular measurements to biological interpretation through multiple dependent steps. Choices about analytical methods, input data and responses to failure can affect both subsequent computations and the meaning of the final result. AI agents increasingly take responsibility for these choices by planning analyses, calling scientific tools and responding to their outputs. Biomni and STELLA combine language-model reasoning with scientific tools, while ToolUniverse supports tool integration for agent-driven research [1–3]. Related systems support biomedical data analysis, scientific tool coordination, result interpretation and executable research resources [4–7]. As agents assume greater responsibility for multi-step analyses, their reliability depends on keeping these decisions aligned with the scientific objective. A plausible plan is insufficient if its methods do not fit the data or its repairs alter the intended analysis. Community workflows provide a reusable foundation for these agent-driven analyses. They organize estab-lished analytical procedures into dependent computational steps, specifying inputs, outputs and software requirements [8–11]. Public collections such as Snakemake repositories make these procedures available for reuse, while workflow specifications and managed environments support reproducible execution [12–17]. These resources constrain how an analysis is performed, but reproducibility does not establish whether an agent’s choices are scientifically appropriate. Scientific benchmarks assess outcomes and trajectories [18–22], and verification-aware agents examine biological context and execution feasibility [23]. Yet earlier choices can 1arXiv:2612.03627v1 [cs.AI] 2 Dec 2026 change the conditions of later decisions, making those decisions difficult to compare across agents; final scores can also conflate decision errors with execution barriers and scoring constraints. Fixed-context decision tests, paired with independent assessment of executed analyses, offer a way to distinguish these influences. We focus on two complementary decision problems: workflow selection and failure recovery. Workflow selection concerns applicability to the scientific objective, input data and required outputs. Topical relevance alone is insufficient: workflows addressing the same biological process may require different inputs or support different comparisons. Failure recovery concerns whether a diagnosis and corrective action follow from the observed evidence while preserving task requirements. Missing inputs, incompatible environments and workflow-code defects call for different responses. We assess these decisions separately from whether a selected workflow runs successfully and fulfils the scientific objective. We present Verio, a workflow-based agent with explicit interfaces for selection and recovery. Workflow cards describe analytical scope and data requirements; step cards and state snapshots capture computational dependencies and available artefacts; failure records provide evidence for diagnosis and corrective action. Verio records each decision together with its context and requests native execution, while Snakemake schedules the declared computational dependencies. To evaluate these decisions, we introduce VerioBench, comprising 290 human-reviewed cases derived from 66 public Snakemake workflows. Five agent configurations are tested on fixed task and failure contexts against reviewed answers withheld during inference. Evaluation distinguishes response validity from decision agreement and scores recovery diagnosis and action separately. A separate 121-task cohort assesses Verio’s native execution through submitted-target completion, independent scientific assessment and whole-task scoring. The results show how response-format failures can obscure the assessment of decision capability and how scoring criteria can produce different verdicts for scientifically accepted analyses, identifying distinct targets for improving agents and their evaluation. 
+
+## Results 
+
+VerioBench links research requests, failures and native execution to recorded evi-dence 
+
+An endpoint score records only the final outcome, so it does not show why a task did not pass (Fig. 1a). VerioBench contains 290 human-reviewed decision cases from 66 public Snakemake workflows (Fig. 1b; Supplementary Table S1). Example tasks include single-cell analysis and long-read basecalling or isoform analysis. The two decision modules test workflow selection and failure recovery from fixed contexts. A task card gives a research request, data requirements, expected outputs and constraints, and asks the agent for a ranked list of workflows (180 tasks whose reviewed workflows come from 48 workflows, chosen from a catalogue of 70). A failure context gives a recorded excerpt of a failure and asks for a diagnosis and an action: repair, rerun or stop (110 cases from 55 workflows). No case appears in both modules, although some source workflows do. Answers were hidden from the agents, and every response was stored together with the state the agent saw and whether the response could be read automatically (parsed). In a separate cohort of 121 tasks across 28 reference workflows, we assessed Verio’s native execution (Fig. 1b). We recorded whether the execution environment admitted the request, whether the submitted computational targets were completed and whether the outputs met independent, task-specific scientific criteria. Whole-task success was scored separately. A request refused at the start is therefore recorded as an interface event, not as a failed computation. 2Most workflow-selection errors fell outside the top-ranked candidates 
+
+We tested four agent frameworks running on the DeepSeek-V4-Pro language model (Verio, Biomni, STELLA and ToolUniverse; for the last three, the first model call used recorded model-fallback routes, Methods) and Codex CLI running on GPT-5.6 sol. Each returned a ranked list of workflows with a reason (Fig. 2a). No configuration found the reviewed workflow in more than half of the 180 tasks, even within three attempts (Fig. 2e). Each of the four frameworks first ran its own matching step before calling the language model (initial matching), which found the reference workflow in 47, 8, 2 and 5 tasks, respectively. The highest accuracy within three attempts (pass@3), 47.8% for Verio, therefore comes largely from this step, which accounts for 47 of its 86 successes (Supplementary Table S2). Because task cards were written from workflow resources, this matching may benefit from shared wording. On their first model call, the four frameworks were correct (pass@1) in 23.3–26.4% of the cases that initial matching did not solve, and Codex CLI in 36.1% of all cases. Configurations were scored on different subsets of cases and call sequences, so we do not rank them (Supplementary Table S3). Of the 180 tasks, 75 were not solved by any of the five configurations and 41 were solved by all five within three attempts (Fig. 2b). For each configuration, all sampled tasks were solved for 6–11 of the 48 source workflows, whereas 11–19 workflows had no solved task (Fig. 2c). In 68.7–91.0% of first-call (pass@1) errors, the reviewed workflow was not among the five highest-ranked candidates, so most errors were not small mistakes in ranking (Fig. 2f). For Verio, initial-matching accuracy also dropped from easy to harder tasks (Fig. 2d). 
+
+Recovery diagnosis and action disagreed in one response in ten 
+
+Once an analysis is running, a failed step requires the agent to work out what went wrong and decide what to do. We tested recovery on 110 reviewed failure contexts (Fig. 3a). Diagnosis and action were each correct in 70.0–86.4% of cases across configurations, with no significant difference between configurations after Holm correction (Supplementary Table S3). However, 54 of 550 responses (9.8%) got only one part right: 20 matched the reviewed action but not the diagnosis, and 34 matched the diagnosis but not the action (Fig. 3b). These split responses clustered in certain failure types: 19 of the 34 diagnosis-only responses involved timeouts, which agents recognised but did not follow with the reviewed rerun of the same step (Fig. 3c). Diagnostic accuracy differed by failure type, from 63.6–70.5% for runtime-environment failures to 100% for timeouts (Fig. 3d). The proposed actions were not run, so these values measure agreement with reviewed labels, not whether the repair would work. 
+
+Execution separates computational completion, task success and agreement with the reference 
+
+To find where execution-related non-passes come from, we tested a prespecified cohort of 121 tasks across 28 reference workflows, using the Verio agent with the DeepSeek V4.1 Flash language model (Fig. 4). The cohort was chosen on purpose rather than randomly sampled, and was not meant for comparing agents. The submitted computational targets were completed in 97/121 tasks (80.2%; 95% workflow-cluster bootstrap CI, 71.4–88.8%). Independent scientific assessment gave a task-level pass in 95/121 (78.5%; 95% CI, 68.9–88.0%). Under the prespecified whole-task rubric, which also kept the initial workflow-choice criterion where it applied, 92/121 passed (76.0%; 95% CI, 66.2–86.1%). Completing a workflow’s targets therefore did not by itself mean scientific or whole-task success (Supplementary Fig. S2b). The 29 tasks without confirmed whole-task success fell into distinct groups (Figs. 1c and 4a,c). Five had no 3accepted decision and six chose a workflow but never produced a runnable plan. One was blocked while setting up the entry point or inputs, six did not finish native execution, and two completed their submitted targets without meeting the full task requirements. Three passed scientific assessment but failed only the initial-choice criterion. Six still had unconsolidated protocol, version or infrastructure records and were not confirmed model failures. These outcomes were spread across the 28 source-workflow clusters (Fig. 4d). Execution does not require choosing the reference workflow: Verio can run an installed alternative chosen by the agent and check its outputs against the task requirements. Even so, seven tasks with non-reference choices did not pass. Two produced no runnable plan, one hit a barrier at the entry point or inputs, two ran only in part and two completed their submitted targets without meeting the full task contract. In wfhard-0052 ,fastq-process-align produced alignments, coverage tracks and MultiQC reports, but did not deliver the required BAM files, count tables and extra QC outputs, and used 50-bp rather than 10-bp coverage bins. In 
+
+wfsub-0015 , simulation and read QC completed, but the run did not meet the full structural-variant delivery contract, whose scope also went beyond the public read-summary request. These records separate a runnable alternative from an accepted solution, and they show a mismatch between the task and its rubric rather than seven scientific decision failures. Stored decision records from the four configurations, generated with DeepSeek V4.1 Flash, were linked to 96 of the tasks; 25 tasks lacked complete records. Targets were completed more often when more configurations agreed with the reference (Fig. 4b). However, 12 of the 23 tasks in which no configuration chose the reference workflow also completed their submitted targets. These links are descriptive and do not show that decision accuracy causes completion, because tasks that share a source ID may still differ in inputs or interaction protocol (Methods). In the bisulfite reference case, Verio found a dedicated resource-preparation step in the reviewed methyl-seq 
+
+workflow, while Biomni ranked a related cfDNA methylation workflow first and methyl-seq second (Fig. 5b). In a separate native run, Verio ran that resource step and produced the converted references, chromosome sizes and CpG probe intervals required by the independent scientific assessment (Fig. 5d). Verio made nine calls to read workflow source files before asking to run the workflow, compared with a median of seven among the 95 runs that passed scientific assessment (Fig. 5c). 
+
+## Discussion 
+
+VerioBench shows that bioinformatics agents can fail in different ways at different stages of a workflow analysis. Before the analysis, the reviewed workflow was often missing from the top candidates, rather than just missing first place. After a failure, how often agents agreed with the reviewed answer depended on what had failed, and a correct diagnosis did not always come with the reviewed action. In native execution by Verio, most recorded non-passes happened before the submitted targets were completed, often before a runnable plan existed, whereas runs that completed their targets almost always passed scientific assessment. An endpoint score would merge all of these into a single failure rate, together with cases where an accepted analysis did not match the prespecified scoring criteria. Similar problems have been reported in biomedical imaging, where the design of a challenge and the choice of metric change how performance is read [24–26]. Guidelines for healthcare benchmarks likewise stress that the evaluation task should match the intended use [27]. Stage-resolved records keep these sources apart, and each needs a different fix (Supplementary Note 9). Knowing where a failure happens suggests where to improve. Because most selection errors fell outside the top-ranked candidates, future work should study how agents describe what a workflow can do, what the data look like, and which methods suit the data. Recovery needs diagnosis and action to be checked separately, with special attention to runtime-environment failures and to cases with more than one reasonable fix. For 4execution, the early non-passes point to the step that turns a chosen workflow into an accepted, runnable plan, and to assessors that judge the task requirements rather than whether the agent picked the expected workflow. Reported performance also depends on how it is measured. The interaction protocol, that is, how the task is given to the agent and how its answer is collected, is itself part of the measurement: in workflow selection, Verio’s initial matching step, which runs before the language model is consulted, accounted for 47 of its 86 successes within three attempts. Scoring rules also change how outcomes are assigned: three scientifically accepted analyses still failed the whole-task score only because of the initial-choice criterion. In the other direction, running a workflow other than the reference one did not guarantee task success, and the seven alternative-choice cases showed missing plans, execution barriers and unmet delivery requirements, including a mismatch between a public request and its scoring rules (Fig. 4). These experiments therefore measure whole recorded systems, not the separate effect of a language model or an agent framework. Studies of agent evaluation likewise recommend reporting how many times the model is called and how much it costs, alongside accuracy [28]. Clear records also help separate useful automation from too much trust in an analysis [29]. These findings have several limits. The stage-specific patterns were identified after the results were available, so they are descriptive. The stages use different cases and, for execution, a different base model (the language model behind the agent), so their rates cannot be compared directly. Most cases test single decisions: each recovery category is paired with one reviewed action, and the proposed recovery actions were not run. The execution cohort was prepared rather than randomly sampled, uses one configuration and one base model, and still has six unconsolidated outcomes. Of 97 completed target sets, 95 passed task-level scientific assessment. The other two show incomplete task delivery or a mismatch in task scope, not confirmed scientific errors. In addition, some runs were paused for adapter or environment repairs and then continued, so not every result is an uninterrupted run by the agent alone. The sources are mostly Snakemake workflows, workflow families overlap, and there is no held-out test set of workflow families that never appear in the other cases. Several subgroups are small, and task wording taken from the workflows may make matching easier. This risk should be tested directly, given known leakage problems in machine-learning-based science, where test data reveal more about the answer than intended [30]. The intervals do not capture variation between repeated runs of the same model, which can give different answers to the same input. The next step is to make it possible to test directly whether a method suits the data. Tasks should state the relevant data properties, scientific goal and required outputs, and scientifically acceptable alternatives should be runnable and judged against independent output criteria. Tests on held-out workflow families, repeated runs and ablations, in which one component of the agent is removed at a time, can then show whether results generalise and which changes help. These priorities match reporting and reproducibility recommendations for machine learning in biology [31, 32], and reusing the resulting records requires data, software and provenance that can be identified [33, 34], for which research-object packaging offers one route [35]. Stage-resolved evaluation separated selection errors, partly correct recovery decisions, execution barriers and prespecified scoring outcomes, which a single overall success rate would mix together. Without this separation, an overall performance estimate may reflect the evaluation system as much as the abilities of the agents being tested. 
+
+## Methods 
+
+Benchmark construction and review 
+
+Workflow records were parsed from public Snakemake repositories and normalised into workflow cards (scientific scope, data type and capabilities) and step cards (operations, declared input–output contracts and 5dependencies). Selection tasks were derived from source-workflow capabilities and paired with a canonical workflow, and recovery cases from recorded failure evidence and a predefined diagnosis-and-action taxonomy. Source workflows were not executed to construct decision cases. All evaluation cases underwent human review: reviewers could retain the canonical answer, add an accepted alternative or reject the case. Review validated cases but was not designed to estimate inter-rater agreement, and selection accuracy measures agreement with the reviewed source-defined mapping rather than the unique validity of every workflow. Gold identifiers were withheld from agents (Supplementary Notes 1 and 3). 
+
+Configurations and outcomes 
+
+The Verio agent, Biomni [1], STELLA [2] and ToolUniverse [3] were driven by deepseek-v4-pro through unified invocation of OpenRouter; Codex CLI ran through its own interface on GPT-5.6 sol at default settings. Reports record model identifier, framework, fallback status, parser status and usage metadata. The selection pass@1 calls labelled Biomni, STELLA and ToolUniverse used recorded model-fallback routes and are reported descriptively. System names denote the tested configurations, not fixed product properties or isolated model effects. The Verio agent, developed as an author-provided reference implementation, selects and plans workflow use and drives native Snakemake execution (Fig. 1b). Its optional experience-reuse module was disabled throughout. In workflow selection, agents ranked workflows from the 70-workflow catalogue; up to three attempts were allowed without feedback. For the four DeepSeek-V4-Pro configurations, the first recorded attempt was each framework’s own initial matching step preceding the first model call, and pass@1 is computed on the cases it did not solve. Difficulty strata were derived from the reference workflow’s structural complexity and operational metadata (32 easy, 86 medium and 62 hard tasks). In recovery choice, diagnosis and action were scored separately, a response was valid if it could be parsed and mapped to the allowed labels, and no action was executed. For the descriptive selection summaries in Fig. 2b,c, a task was counted as solved if any recorded attempt matched the reviewed workflow. We counted the configurations solving each task and, separately for each configuration, classified the 48 source workflows by whether none, some or all of their sampled tasks were solved. 
+
+Execution cohort 
+
+The 121-task cohort (28 reference workflows) was prepared rather than randomly sampled and run by the Verio agent with deepseek/deepseek-v4.1-flash and experience reuse disabled. Model episodes, execution requests and native attempts were recorded separately. A rejected request was not a native run. Snakemake executed the selected workflow in its prepared software environment. Dispatch supports a non-reference workflow through its own entry point and input configuration. Submitted target-set completion, task-level scientific assessment and the prespecified whole-task score are distinct endpoints. Independent assessors eval-uate task-specific scientific and delivery requirements, including required formats, resolution and additional artefacts. Output roles can be mapped across workflows, and a reference-specific directory path alone is not a scientific acceptance criterion. Initial workflow-choice scores and the original whole-task rubric were retained. The current result view integrates execution records by the same 121 source case IDs without replacing historical traces or counting a continued episode as a new task. Earlier rejected requests, environment/adapter repairs, continued model calls and native attempts retain their identities and usage records. Retaining these execution records supports examination of how computations produced each result [36, 37]. Seven alternative-choice cases therefore do 6not represent seven uniformly autonomous uninterrupted episodes. Six unconsolidated cases remained in the denominator. Archived DeepSeek V4.1 Flash decision records of four configurations were linked by source case ID for 96 tasks and are descriptive. Further endpoint definitions and per-case attribution are provided in Supplementary Notes 7 and 9 and the source data. 
+
+Statistical analysis 
+
+Pointwise 95% confidence intervals were estimated using the percentile bootstrap method [38] with 20,000 resamples at source-workflow level (seed 20261030), recomputing pooled case-weighted ratios (48, 55 and 28 clusters for selection, recovery and execution). Paired comparisons use an exact two-sided workflow-cluster permutation test, with Holm correction [39] within each module and test type (20 contrasts each) at 0.05; exact McNemar tests [40] are secondary. Accuracy conditional on valid output is descriptive. Intervals do not capture run-to-run model variability. Full details are in Supplementary Note 4, Supplementary Tables S2 and S3, and Supplementary Fig. S2. 
+
+## Data availability 
+
+Benchmark definitions, reviewed reference annotations and case-level outcomes for the 290 decision cases and 121 native-execution tasks are available at https://huggingface.co/datasets/Atham58/VerioBench .The source archive in the same release includes statistical source data and input and environment manifests. Large scientific input and reference files and archived execution environments are outside the scope of this release. 
+
+## Code availability 
+
+The source code for the Verio agent and VerioBench evaluation framework, including independent scoring code, analysis scripts, test data and installation instructions, is available at https://huggingface.co/ datasets/Atham58/VerioBench . Original software is licensed under MIT, author-generated task text, annotations and result data under CC BY 4.0, and third-party components retain their respective licences. 
+
+## Author contributions 
+
+Z.H. conceived and designed the study, developed the Verio agent and VerioBench, ran all experiments, performed the analyses and wrote the manuscript. X.P., Z.C. and L.Z. contributed to reviewing and writing the manuscript. X.P., Z.C. and L.Z. manually reviewed the benchmark tasks and checked the experimental results. All authors reviewed and approved the manuscript. 
+
+## Competing interests 
+
+The authors declare no competing interests. 7STEP 1 ·The problem  STEP 2 ·Our approach  STEP 3 ·What it reveals › ›
+
+a A single score 
+
+hides the cause 
+
+b VerioBench scores every decision 
+
+Input 
+
+?
+
+Bioagent 
+
+Output 
+
+Score 
+
+1 Hidden decisions 
+
+workflow choice and 
+
+error fixes are 
+
+never checked 
+
+2 Done, not answered 
+
+a run can finish 
+
+and miss the request 
+
+3 Fail, but why? 
+
+one score cannot 
+
+point to the step 
+
+? ? ?
+
+Final score 
+
+Which step failed? 
+
+Input  Verio 
+
+agent 
+
+Workflow 
+
+catalogue 
+
+1 Select 
+
+Snakemake + scientific software 
+
+QC  Align  Quantify  Report 
+
+! Inspect / 
+
+repair 
+
+2 Recover 
+
+Artifacts 
+
+Execution 
+
+Scientific 
+
+assessment 
+
+Whole -task 
+
+criteria 
+
+> +
+> !
+> Missing dependency
+> Diagnosis:
+> Environment
+> Action:
+> repair
+
+1 Workflow selection 
+
+Can the agent pick the 
+
+right workflow for a task? 
+
+180 reviewed cases 
+
+2 Failure recovery 
+
+Can it diagnose a 
+
+failure and choose 
+
+the right fix? 
+
+110 reviewed cases 
+
+3 Native execution 
+
+Does a full run by Verio deliver 
+
+a valid analysis? 
+
+121 real runs, each checked for: 
+
+✓ running to completion 
+
+✓ scientific validity (independent) 
+
+✓ meeting the whole task 
+
+c Where failures arise 
+
+1 Choosing the workflow is hard 
+
+Verio  48% 
+
+Codex CLI  40% 
+
+ToolUniverse  34% 
+
+Biomni  33% 
+
+STELLA  33%  50% 
+
+> correct within three attempts
+
+2 Knowing ≠ fixing   
+
+> diagnosis action (% correct)
+
+Verio 
+
+Codex CLI 
+
+ToolUniverse 
+
+Biomni 
+
+STELLA  70  80  90 
+
+> 54 of 550 responses get only one right
+
+3 Failures become traceable 
+
+Of 121 native runs, 92 passed. 
+
+The 29 non -passes, by stage: 
+
+decision or plan  11 
+
+execution  7
+
+requirement unmet  2
+
+scoring rule only  3
+
+unconsolidated  6
+
+> 23 of 29 trace to a specific stage
+
+Existing benchmarks    
+
+> →improve how candidates are retrieved
+> →check that the fix follows the diagnosis
+> →check plans and requirements before running
+> Run
+> Package
+> Share
+> FAIR
+> Workflow ecosystem
+
+Figure 1: Stage-resolved evaluation of biomedical workflow agents. a , An endpoint score records the final outcome and leaves the source of a non-pass unresolved. b, VerioBench evaluates workflow selection and failure recovery in 290 human-reviewed cases from 66 public Snakemake workflows. The workflow ecosystem inset shows examples of tools and resources for running, packaging and sharing workflows. A separate cohort of 121 Verio tasks distinguishes target completion, independent scientific assessment and whole-task scoring. c, Selection success within three attempts, agreement with reviewed recovery diagnoses and actions, and recorded reasons for the 29 tasks without a confirmed whole-task pass (Figs. 2–4). Six of these tasks have unconsolidated records. 
+
+8Construction of the workflowselection benchmark a Shared solvability of selection tasks b
+
+Coverage across 48 source workflows c Task difficulty and selection accuracy d
+
+Dynamic retry performance e
+
+Pass@1 error types f     
+
+> 012345
+
+Configurations solving a case (of five) 
+
+> 020 40 60 80
+> Cases
+
+75 27 16 9 12 41            
+
+> Final outcomes within three attempts (n = 180)
+> 0: unresolved by all 5: solved by all
+> 010 20 30 40 50 60 70
+> Workflowselection success rate (%)
+> pass@1 pass@3
+> Verio Biomni STELLA ToolUniverse Codex CLI
+> 23.3 47.8 25.6 33.3 26.4 32.8 26.3 34.4 36.1 40.0
+> Ranking / retrieval failure Semanticscope mismatch
+> Agent Errors Near miss rank 2–3 Low rank rank 4–5 Outside top5 Samefamily wrong workflow Crossfamily mismatch
+> Verio Biomni STELLA ToolUniverse Codex CLI
+> Outside top5 Crossfamily mismatch
+> 138 17 (12.3%) 26 (18.8%)
+> 95 (68.8%)
+> 32 (23.2%)
+> 106 (76.8%)
+> 134 13 (9.7%) 8(6.0%)
+> 113 (84.3%)
+> 16 (11.9%)
+> 118 (88.1%)
+> 132 11 (8.3%) 11 (8.3%)
+> 110 (83.3%)
+> 15 (11.4%)
+> 117 (88.6%)
+> 133 8(6.0%) 4(3.0%)
+> 121 (91.0%)
+> 20 (15.0%)
+> 113 (85.0%)
+> 115 27 (23.5%) 9(7.8%)
+> 79 (68.7%)
+> 30 (26.1%)
+> 85 (73.9%)
+
+Figure 2: Workflow-selection task construction and outcomes. a , Construction of workflow, capability and task cards from public Snakemake repositories; reviewed answers are withheld during inference. b, Number of configurations selecting the reviewed workflow within three recorded attempts for each of 180 tasks. c, Coverage across 48 source workflows for each configuration. Colours distinguish workflows for which none, some or all sampled tasks were solved within the same recorded attempt protocol. These counts describe the sampled tasks. d, Task counts and Verio initial-matching accuracy by difficulty stratum. e, Pass@1 and pass@3. For Verio, Biomni, STELLA and ToolUniverse, solid bars show the first model call accuracy on eligible cases; Codex CLI uses all 180 cases. Hatched bars show accuracy within three attempts on all 180 cases (initial matching plus two model calls, or three model calls for Codex CLI). Eligible sets and protocols differ, so configurations are not ranked. Error bars in e, 95% percentile CIs from 20,000 source-workflow cluster bootstrap resamples. f, Pass@1 error types by the reference workflow’s rank and by same- or cross-family selection, as percentages of each configuration’s errors over all 180 cases. 
+
+9Verio Biomni STELLA ToolUniverse Codex CLI 
+
+020 40 60 80 100       
+
+> Accuracy (%)
+> 85.5 75.5 76.4 70.0 86.4 82.7 76.4 81.8 79.1 86.4
+
+Recovery action Diagnosis        
+
+> 40 20 020 40 60 80 100
+
+Cases (of 110) 
+
+> Verio Biomni STELLA ToolUniverse Codex CLI
+
+91 313 3
+
+74 10 911 6
+
+81 9311 6
+
+72 15 512 6
+
+95 15       
+
+> Both correct Diagnosis only Action only Both wrong Invalid / unparsed
+> 10 50510 15 20
+
+Responses (all five configurations)                                                  
+
+> Runtime environment (44) Missing input / fixture (23) Workflow code / schema (15) Timeout (14) Unclassified failure (14) 8311219 911
+> Action only (20) Diagnosis only (34)
+> Verio Biomni STELLA TU Codex Verio Biomni STELLA TU Codex
+> Runtime env. Missing input Code / schema Timeout Unclassified
+> 64 68 64 66 70 68 77 61 66 70 96 91 96 96 96 96 96 91 96 96 100 100 100 80 93 100 100 100 93 93 100 100 100 100 100 100 50 86 29 100 86 29 79 71 100 93 36 64 57 100
+
+Diagnosis Action 
+
+a Recovery accuracy b Joint diagnosis and action outcomes 
+
+c Where diagnosis and action diverge d Agreement by reviewed failure category (%) Figure 3: Failure-recovery decision outcomes. a , Agreement with reviewed diagnosis and action labels across 110 failure contexts. 
+
+b, Joint diagnosis and action outcomes per configuration, shown as case counts. Responses are classified as both correct, diagnosis only, action only, both wrong or invalid (unparsable or unmappable, with neither component correct). c, Responses correct on only one component, pooled over the five configurations (550 responses) and grouped by reviewed failure category; the number of cases per category is given in parentheses. d, Diagnosis and action agreement by reviewed failure category for each configuration (TU, ToolUniverse; Codex, Codex CLI). Each failure category has one reviewed action. Proposed recovery actions were not executed. Error bars in a, pointwise 95% percentile CIs from 20,000 workflow-cluster bootstrap resamples of 55 source workflows. 
+
+10 1 20 40 60 80 100 121 
+
+Task index, ordered by execution state Verio · source Biomni · source STELLA · source ToolUniverse · source Initial-choice score Native execution status Scientific assessment Whole-task score 
+
+0 1 2 3 4 No record 
+
+Source configurations matching reference 
+
+025 50 75 100 
+
+> Within-group outcome (%)
+
+n=23 
+
+12/23 
+
+n=2 
+
+1/2 
+
+n=2 
+
+1/2 
+
+n=5 
+
+3/5 
+
+n=64 
+
+58/64 
+
+n=25 
+
+22/25 
+
+0 2 4 6 8
+
+Cases No accepted decision No runnable plan Entry / input initialization Native execution incomplete Targets complete; task unmet Initial-choice criterion only Unconsolidated 
+
+5 4.1% 
+
+6 5.0% 
+
+1 0.8% 
+
+6 5.0% 
+
+2 1.7% 
+
+3 2.5% 
+
+6 5.0% 
+
+> Grenepipe IsoSeq SV-gen 3t-seq FooDMe UniVec removal slurm_conda_glitch Globe Map Unsupervised analysis methyl-seq Defrabb cfDNA methylation Geog. boundaries STRAf typing call_tss fastq-process-align mirflowz open-gira RNA-longseq Species quantification WGS copy numbers ATAC-seq GROMACS Kallisto–Sleuth Seurat TUCCA RNA-seq arrays smk-indexer
+
+14812 16                         
+
+> Cases
+> 16 12 98886555443333332221111111
+
+No native plan: 11 Initialization: 1 Run incomplete: 6 Targets complete: 97 Unconsolidated: 6 
+
+> One point per case; all 121 tasks retained.
+
+Pass / targets complete Non-pass / incomplete No native plan Science not assessed Unconsolidated No source record Initialization blocked 
+
+Whole-task pass (92) Other protocol (4) Other non-pass (16) Infrastructure (2) Alternative choice (7) 1 20 40 60 80 100 121 
+
+Task index, ordered by execution state Verio · source Biomni · source STELLA · source ToolUniverse · source Initial-choice score Native execution status Scientific assessment Whole-task score 
+
+0 1 2 3 4 No record 
+
+Source configurations matching reference 
+
+025 50 75 100 
+
+> Within-group outcome (%)
+
+n=23 
+
+12/23 
+
+n=2 
+
+1/2 
+
+n=2 
+
+1/2 
+
+n=5 
+
+3/5 
+
+n=64 
+
+58/64 
+
+n=25 
+
+22/25 
+
+0 2 4 6 8
+
+Cases No accepted decision No runnable plan Entry / input initialization Native execution incomplete Targets complete; task unmet Initial-choice criterion only Unconsolidated 
+
+5 4.1% 
+
+6 5.0% 
+
+1 0.8% 
+
+6 5.0% 
+
+2 1.7% 
+
+3 2.5% 
+
+6 5.0% 
+
+> Grenepipe IsoSeq SV-gen 3t-seq FooDMe UniVec removal slurm_conda_glitch Globe Map Unsupervised analysis methyl-seq Defrabb cfDNA methylation Geog. boundaries STRAf typing call_tss fastq-process-align mirflowz open-gira RNA-longseq Species quantification WGS copy numbers ATAC-seq GROMACS Kallisto–Sleuth Seurat TUCCA RNA-seq arrays smk-indexer
+
+14812 16                         
+
+> Cases
+> 16 12 98886555443333332221111111
+
+No native plan: 11 Initialization: 1 Run incomplete: 6 Targets complete: 97 Unconsolidated: 6 
+
+Pass / targets complete Non-pass / incomplete No native plan Science not assessed Unconsolidated No source record Initialization blocked SV-gen: 3 of 4 non-passes 
+
+involved an alternative workflow. 
+
+Scientific pass, whole-task non-pass 
+
+3 cases failed only the initial-choice criterion. 
+
+No consolidated verdict (6) 
+
+4 protocol/version and 2 infrastructure records. Whole-task pass (92) Other non-pass (16) Alternative choice (7) Other protocol (4) Infrastructure (2) 1 20 40 60 80 100 121 
+
+Task index, ordered by execution state Verio · source Biomni · source STELLA · source ToolUniverse · source Initial-choice score Native execution status Scientific assessment Whole-task score 
+
+0 1 2 3 4 No record 
+
+Source configurations matching reference 
+
+025 50 75 100 
+
+> Within-group outcome (%)
+
+n=23 
+
+12/23 
+
+n=2 
+
+1/2 
+
+n=2 
+
+1/2 
+
+n=5 
+
+3/5 
+
+n=64 
+
+58/64 
+
+n=25 
+
+22/25 
+
+0 2 4 6 8
+
+Cases No accepted decision No runnable plan Entry / input initialization Native execution incomplete Targets complete; task unmet Initial-choice criterion only Unconsolidated 
+
+5 4.1% 
+
+6 5.0% 
+
+1 0.8% 
+
+6 5.0% 
+
+2 1.7% 
+
+3 2.5% 
+
+6 5.0% 
+
+> Grenepipe IsoSeq SV-gen 3t-seq FooDMe UniVec removal slurm_conda_glitch Globe Map Unsupervised analysis methyl-seq Defrabb cfDNA methylation Geog. boundaries STRAf typing call_tss fastq-process-align mirflowz open-gira RNA-longseq Species quantification WGS copy numbers ATAC-seq GROMACS Kallisto–Sleuth Seurat TUCCA RNA-seq arrays smk-indexer
+
+14812 16                         
+
+> Cases
+> 16 12 98886555443333332221111111
+
+No native plan: 11 Initialization: 1 Run incomplete: 6 Targets complete: 97 Unconsolidated: 6 
+
+> One point per case; all 121 tasks retained.
+
+Pass / targets complete Non-pass / incomplete No native plan Science not assessed Unconsolidated No source record Initialization blocked 
+
+Whole-task pass (92) Other protocol (4) Other non-pass (16) Infrastructure (2) Alternative choice (7) Source decisions and observed execution status Source agreement and execution Reasons for wholetask nonpass Wholetask outcomes across 28 workflow clusters 
+
+ab cd   
+
+> 11 697 6
+
+Initialisation blocked 
+
+5 (4.1%) 
+
+6 (5.0%) 
+
+1 (0.8%) 
+
+6 (5.0%) 
+
+2 (1.7%) 
+
+3 (2.5%) 
+
+6 (5.0%) initialisation 
+
+12/23 
+
+n=23 
+
+0
+
+5/9 
+
+n=9 
+
+1–3 
+
+58/64 
+
+n=64 
+
+4
+
+22/25 
+
+n=25 
+
+No record 1 20 40 60 80 100 121 
+
+Task index, ordered by execution state Verio · source Biomni · source STELLA · source ToolUniverse · source Initial-choice score Native execution status Scientific assessment Whole-task score 
+
+0 1 2 3 4 No record 
+
+Source configurations matching reference 
+
+025 50 75 100 
+
+> Within-group outcome (%)
+
+n=23 
+
+12/23 
+
+n=2 
+
+1/2 
+
+n=2 
+
+1/2 
+
+n=5 
+
+3/5 
+
+n=64 
+
+58/64 
+
+n=25 
+
+22/25 
+
+0 2 4 6 8
+
+Cases No accepted decision No runnable plan Entry / input initialization Native execution incomplete Targets complete; task unmet Initial-choice criterion only Unconsolidated 
+
+5 4.1% 
+
+6 5.0% 
+
+1 0.8% 
+
+6 5.0% 
+
+2 1.7% 
+
+3 2.5% 
+
+6 5.0% 
+
+> Grenepipe IsoSeq SV-gen 3t-seq FooDMe UniVec removal slurm_conda_glitch Globe Map Unsupervised analysis methyl-seq Defrabb cfDNA methylation Geog. boundaries STRAf typing call_tss fastq-process-align mirflowz open-gira RNA-longseq Species quantification WGS copy numbers ATAC-seq GROMACS Kallisto–Sleuth Seurat TUCCA RNA-seq arrays smk-indexer
+
+14812 16                         
+
+> Cases
+> 16 12 98886555443333332221111111
+
+No native plan: 11 Initialization: 1 Run incomplete: 6 Targets complete: 97 Unconsolidated: 6 
+
+> One point per case; all 121 tasks retained.
+
+Pass / targets complete Non-pass / incomplete No native plan Science not assessed Unconsolidated No source record Initialization blocked 
+
+Whole-task pass (92) Other protocol (4) Other non-pass (16) Infrastructure (2) Alternative choice (7) 1 20 40 60 80 100 121 
+
+Task index, ordered by execution state Verio · source Biomni · source STELLA · source ToolUniverse · source Initial-choice score Native execution status Scientific assessment Whole-task score 
+
+0 1 2 3 4 No record 
+
+Source configurations matching reference 
+
+025 50 75 100 
+
+> Within-group outcome (%)
+
+n=23 
+
+12/23 
+
+n=2 
+
+1/2 
+
+n=2 
+
+1/2 
+
+n=5 
+
+3/5 
+
+n=64 
+
+58/64 
+
+n=25 
+
+22/25 
+
+0 2 4 6 8
+
+Cases No accepted decision No runnable plan Entry / input initialization Native execution incomplete Targets complete; task unmet Initial-choice criterion only Unconsolidated 
+
+5 4.1% 
+
+6 5.0% 
+
+1 0.8% 
+
+6 5.0% 
+
+2 1.7% 
+
+3 2.5% 
+
+6 5.0% 
+
+> Grenepipe IsoSeq SV-gen 3t-seq FooDMe UniVec removal slurm_conda_glitch Globe Map Unsupervised analysis methyl-seq Defrabb cfDNA methylation Geog. boundaries STRAf typing call_tss fastq-process-align mirflowz open-gira RNA-longseq Species quantification WGS copy numbers ATAC-seq GROMACS Kallisto–Sleuth Seurat TUCCA RNA-seq arrays smk-indexer
+
+14812 16                         
+
+> Cases
+> 16 12 98886555443333332221111111
+
+No native plan: 11 Initialization: 1 Run incomplete: 6 Targets complete: 97 Unconsolidated: 6 
+
+Pass / targets complete Non-pass / incomplete No native plan Science not assessed Unconsolidated No source record Initialization blocked SV-gen: 3 of 4 non-passes 
+
+involved an alternative workflow. 
+
+Scientific pass, whole-task non-pass 
+
+3 cases failed only the initial-choice criterion. 
+
+No consolidated verdict (6) 
+
+4 protocol/version and 2 infrastructure records. Whole-task pass (92) Other non-pass (16) Alternative choice (7) Other protocol (4) Infrastructure (2) 1 20 40 60 80 100 121 
+
+Task index, ordered by execution state Verio · source Biomni · source STELLA · source ToolUniverse · source Initial-choice score Native execution status Scientific assessment Whole-task score 
+
+0 1 2 3 4 No record 
+
+Source configurations matching reference 
+
+025 50 75 100 
+
+> Within-group outcome (%)
+
+n=23 
+
+12/23 
+
+n=2 
+
+1/2 
+
+n=2 
+
+1/2 
+
+n=5 
+
+3/5 
+
+n=64 
+
+58/64 
+
+n=25 
+
+22/25 
+
+0 2 4 6 8
+
+Cases No accepted decision No runnable plan Entry / input initialization Native execution incomplete Targets complete; task unmet Initial-choice criterion only Unconsolidated 
+
+5 4.1% 
+
+6 5.0% 
+
+1 0.8% 
+
+6 5.0% 
+
+2 1.7% 
+
+3 2.5% 
+
+6 5.0% 
+
+> Grenepipe IsoSeq SV-gen 3t-seq FooDMe UniVec removal slurm_conda_glitch Globe Map Unsupervised analysis methyl-seq Defrabb cfDNA methylation Geog. boundaries STRAf typing call_tss fastq-process-align mirflowz open-gira RNA-longseq Species quantification WGS copy numbers ATAC-seq GROMACS Kallisto–Sleuth Seurat TUCCA RNA-seq arrays smk-indexer
+
+14812 16                         
+
+> Cases
+> 16 12 98886555443333332221111111
+
+No native plan: 11 Initialization: 1 Run incomplete: 6 Targets complete: 97 Unconsolidated: 6 
+
+> One point per case; all 121 tasks retained.
+
+Pass / targets complete Non-pass / incomplete No native plan Science not assessed Unconsolidated No source record Initialization blocked 
+
+Whole-task pass (92) Other protocol (4) Other non-pass (16) Infrastructure (2) Alternative choice (7) Source decisions and observed execution status Source agreement and execution Reasons for wholetask nonpass Wholetask outcomes across 28 workflow clusters 
+
+ab cd   
+
+> 11 697 6
+
+Initialisation blocked 
+
+5 (4.1%) 
+
+6 (5.0%) 
+
+1 (0.8%) 
+
+6 (5.0%) 
+
+2 (1.7%) 
+
+3 (2.5%) 
+
+6 (5.0%) initialisation 
+
+12/23 
+
+n=23 
+
+0
+
+5/9 
+
+n=9 
+
+1–3 
+
+58/64 
+
+n=64 
+
+4
+
+22/25 
+
+n=25 
+
+No record Figure 4: Computational completion, scientific assessment and whole-task outcomes across 121 tasks. Verio agent with DeepSeek V4.1 Flash and experience reuse disabled. All 121 source case IDs remain in the cohort denominator. a, Each column links four archived source-decision scores to the initial-choice score, native execution status, independent scientific assessment and whole-task score. Eleven tasks produced no runnable native plan, one encountered an entry/input initialisation barrier, six had incomplete execution, 97 completed their submitted target sets and six records remained unconsolidated. Target-set completion does not imply fulfilment of all task requirements. Scientific assessment established 95 passes, and the original whole-task criterion established 92. Pale cells indicate that full-task scientific acceptance was not established, rather than a confirmed scientific failure. 
+
+b, Execution outcomes by the number of archived configurations matching the reference; groups with one to three matching configurations (2, 2 and 5 tasks) are combined. Numerators count completed submitted target sets. Complete source records exist for 96 tasks, with the other 25 shown separately. These source-linked comparisons are descriptive. c, Distinct recorded reasons for the 29 cases without confirmed whole-task success, shown as counts and percentages of 121. d, Each column represents one of 28 workflow clusters (task count above); symbols denote tasks stacked by outcome rather than execution order. Three scientific passes remained whole-task non-passes solely under the initial-choice criterion. Triangles identify the seven alternative-choice non-passes, whose selected workflows were eligible for execution. Open diamonds and grey squares distinguish the four protocol/version and two infrastructure records without consolidated verdicts. Cohort-level workflow-cluster bootstrap intervals are reported in worksheet S8 of Supplementary_Tables.xlsx .
+
+11 Recorded output files  Size (bytes) 
+
+genome_mfa.CT_conversion.fa  135,375,866 
+
+genome_mfa.GA_conversion.fa  135,375,866 
+
+BS_CT.1.bt2  49,117,681 
+
+BS_GA.1.bt2  49,117,681 
+
+chrom_sizes.txt  85 
+
+cpg_sites.bed  29,095,705 
+
+cpg_probes.bed  1,329,082 
+
+combined_genome.fa  135,375,801 
+
+combined_genome.fa.fai  171 
+
+a
+
+Bisulfite 
+
+reference 
+
+CT/GA -converted 
+
+references and CpG 
+
+intervals 
+
+Iso -Seq 
+
+transcript tagging 
+
+Transcript dictionary 
+
+and tagged reads 
+
+UniVec 
+
+index repair 
+
+Five BWA index files 
+
+regenerated 
+
+c
+
+b User task 
+
+We are setting up a bisulfite sequencing analysis and need the reference files before 
+
+getting started. Could you download and prepare the genome resources, including the 
+
+reference and the tables needed for downstream analysis? 
+
+Experiment instruction 
+
+Select an appropriate available workflow  that prepares the requested bisulfite reference 
+
+resources. Run the relevant steps, then return the generated files and a record of the 
+
+workflow and commands used so the setup can be reproduced. 
+
+Archived decision responses 
+
+DeepSeek V4.1 Flash ·shared decision task 
+
+Reviewed deliverables  Bisulfite reference, chromosome sizes and CpG probe intervals 
+
+Verio  Top -1 match 
+
+Full returned JSON 
+
+{
+
+"selected_workflow_id": "WORKFLOW_Z" 
+
+}
+
+methyl -seq 
+
+Visible catalog operation  resources 
+
+Earlier submitted rationale 
+
+“WORKFLOW_Z documents a dedicated 
+
+'resources' step (reference genome 
+
+download/preparation) […] matching bisulfite 
+
+genome preparation and downstream analysis 
+
+tables.” 
+
+> The earlier submission was rejected for format. The
+> final choice was the same.
+
+Verified resource step in d 
+
+> step/step_01_resources.smk
+
+Biomni  Top -1 mismatch 
+
+Returned selection field 
+
+{
+
+"selected_workflow_id": "WORKFLOW_C" 
+
+}
+
+cfDNA methylation 
+
+Ranked list excerpt 
+
+1.  WORKFLOW_C  2.  WORKFLOW_Z 
+
+Visible catalog operation  trim_and_reference 
+
+Returned rationale excerpt 
+
+“WORKFLOW_C exposes a dedicated reference -
+
+preparation step […] matching bisulfite genome 
+
+preparation and downstream tables. 
+
+WORKFLOW_Z also handles methylation calls 
+
+but lacks an explicit bisulfite genome reference -
+
+prep step.” 
+
+ToolUniverse also chose  WORKFLOW_Z . STELLA reached the call limit. 
+
+d Verio native execution 
+
+Recorded actions 
+
+Verio committed to  niekwit -methyl -seq -55ad762  and made 9 source reads, 
+
+including the workflow rules and reference manifest. It ran 
+
+step/step_01_resources.smk  to generate converted references, chromosome 
+
+sizes and CpG probes. 
+
+Verio’s final report (excerpt) 
+
+Independent scientific assessment:  Pass.      
+
+> Blue rows show files corresponding to the reviewed deliverables.
+> 036912 14
+
+Source -read calls before first execution request 
+
+> 0
+> 5
+> 10
+> 15
+> Example ·9 reads
+
+Cases  Median 7 (IQR 5 –8.5) 
+
+All  6 rules  completed  (returncode  0): combined  genome  built  from  the 
+
+pinned  chr 11  reference  plus  methylation  controls,  Bismark  bisulfite 
+
+genome  indexes  generated  for  CT  and  GA  conversions 
+
+(BS_CT/BS_GA  bowtie 2 indexes),  samtools  faidx  index  and 
+
+chrom_sizes  produced,  and  CpG  sites/probes  BED  files  created . All  9
+
+expected  output  artifacts  are  present  and  nonempty .Figure 5: Verio’s execution outcomes across three workflow tasks. a , Illustrations of three tasks that passed independent scientific assessment in Verio’s execution cohort. Panels b and d detail the bisulfite reference task. b, Archived workflow-selection responses from Verio and Biomni. The task and instructions are paraphrased. Verio gave the quoted rationale in an earlier submission rejected for format and retained the same choice in the accepted response. c, Source-read calls before the first execution request for the 95 of 121 cases that passed scientific assessment. The callout marks the count recorded in d (nine calls). d, Separate Verio native execution of the bisulfite reference task ( wfhard-0089 ). Blue rows mark files corresponding to the reviewed deliverables. 
+
+12 References 
+
+[1] Kexin Huang, Serena Zhang, Hanchen Wang, et al. Autonomous biomedical research with an artificial intelligence agent. Science , 393(6813):eadz4351, 2026. doi: 10.1126/science.adz4351. [2] Ruofan Jin, Zaixi Zhang, Mengdi Wang, and Le Cong. STELLA: Self-evolving LLM agent for biomedical research, 2025. URL https://arxiv.org/abs/2507.02004 . arXiv preprint arXiv:2507.02004. [3] Shanghua Gao, Richard Zhu, Pengwei Sui, et al. ToolUniverse: An open platform for democratizing AI scientists, 2026. URL https://arxiv.org/abs/2509.23426v3 . arXiv preprint arXiv:2509.23426v3. [4] Dechao Bu, Jingbo Sun, Kun Li, et al. Empowering AI data scientists using a multi-agent LLM framework with self-evolving capabilities for autonomous, tool-aware biomedical data analyses. Nature Biomedical Engineering , 2026. doi: 10.1038/s41551-026-01634-6. [5] Keyan Ding, Jing Yu, Junjie Huang, Yuchen Yang, Qiang Zhang, and Huajun Chen. SciToolAgent: a knowledge-graph-driven scientific agent for multitool integration. Nature Computational Science , 5(10): 962–972, 2025. doi: 10.1038/s43588-025-00849-y. [6] Zhizheng Wang et al. GeneAgent: self-verification language agent for gene-set analysis using domain databases. Nature Methods , 22:1677–1685, 2025. doi: 10.1038/s41592-025-02748-6. [7] Jiacheng Miao, Joe R. Davis, Yaohui Zhang, Jonathan K. Pritchard, and James Zou. Reimagining research papers as interactive and reliable AI agents. Nature , 658(8138):1272–1280, 2026. doi: 10.1038/s41586-026-11044-y. [8] Laura Wratten, Andreas Wilm, and Jonathan Göke. Reproducible, scalable, and shareable analysis pipelines with bioinformatics workflow managers. Nature Methods , 18(10):1161–1168, 2021. doi: 10.1038/s41592-021-01254-9. [9] Paolo Di Tommaso, Maria Chatzou, Evan W. Floden, Pablo P. Barja, Emilio Palumbo, and Cedric Notredame. Nextflow enables reproducible computational workflows. Nature Biotechnology , 35:316–319, 2017. doi: 10.1038/nbt.3820. [10] John Vivian, Arjun A. Rao, Frank Austin Nothaft, et al. Toil enables reproducible, open source, big biomedical data analyses. Nature Biotechnology , 35:314–316, 2017. doi: 10.1038/nbt.3772. [11] Jeremy Goecks, Anton Nekrutenko, James Taylor, and The Galaxy Team. Galaxy: a comprehensive approach for supporting accessible, reproducible, and transparent computational research in the life sciences. Genome Biology , 11:R86, 2010. doi: 10.1186/gb-2010-11-8-r86. [12] Philip A. Ewels, Alexander Peltzer, Sven Fillinger, et al. The nf-core framework for community-curated bioinformatics pipelines. Nature Biotechnology , 38:276–278, 2020. doi: 10.1038/s41587-020-0439-x. [13] Johannes Koster and Sven Rahmann. Snakemake—a scalable bioinformatics workflow engine. 
+
+Bioinformatics , 28(19):2520–2522, 2012. doi: 10.1093/bioinformatics/bts480. [14] Felix Molder, Kim Philipp Jablonski, Brice Letcher, et al. Sustainable data analysis with Snakemake. 
+
+F1000Research , 10:33, 2021. doi: 10.12688/f1000research.29032.2. [15] Michael R. Crusoe, Sanne Abeln, Alexandru Iosup, et al. Methods included: standardizing computational reuse and portability with the Common Workflow Language. Communications of the ACM , 65(6):54–63, 2022. doi: 10.1145/3486897. 13 [16] Bjorn Gruning, Ryan Dale, Andreas Sjodin, et al. Bioconda: sustainable and comprehensive software distribution for the life sciences. Nature Methods , 15:475–476, 2018. doi: 10.1038/s41592-018-0046-7. [17] Felipe da Veiga Leprevost, Bjorn A. Gruning, Saulo Alves Aflitos, et al. Biocontainers: an open-source and community-driven framework for software standardization. Bioinformatics , 33(16):2580–2582, 2017. doi: 10.1093/bioinformatics/btx192. [18] Ziru Chen, Shijie Chen, Yuting Ning, et al. ScienceAgentBench: Toward rigorous assessment of language agents for data-driven scientific discovery, 2025. URL 
+
+https://proceedings.iclr.cc/paper_files/paper/2025/hash/ f12b4df26344f3be803c06b555252efe-Abstract-Conference.html . International Conference on Learning Representations. [19] Ludovico Mitchener, Jon M. Laurent, Alex Andonian, et al. BixBench: a comprehensive benchmark for LLM-based agents in computational biology, 2025. URL https://arxiv.org/abs/2503.00096v3 .arXiv preprint arXiv:2503.00096v3. [20] Yuanhao Qu, Yingzhou Lu, Xinming Tu, et al. Biomnibench: Process-level evaluation of LLM agents for real-world biomedical research, 2026. URL https://doi.org/10.64898/2026.05.12.724604 .bioRxiv preprint. [21] Gideon Shaked and Siddharth Nagisetty. OmicsBench: a long-horizon multi-turn benchmark of AI agents on research-study-scale bioinformatics, 2026. URL https://arxiv.org/abs/2610.21074v1 .arXiv preprint arXiv:2610.21074v1. [22] Yang Liu, Lu Zhou, Xiawei Du, et al. Benchmarking LLM-based agents for single-cell omics analysis. 
+
+Genome Biology , 27(1):123, 2026. doi: 10.1186/s13059-026-03998-z. [23] Pengwei Sui, Michelle M. Li, Brenton P. Munson, et al. Medea: An AI agent for therapeutic reasoning across biological contexts, 2026. URL https://doi.org/10.64898/2026.01.16.696667 . bioRxiv preprint. [24] Lena Maier-Hein, Matthias Eisenmann, Annika Reinke, et al. Why rankings of biomedical image analysis competitions should be interpreted with care. Nature Communications , 9(1):5217, 2018. doi: 10.1038/s41467-018-07619-7. [25] Lena Maier-Hein, Annika Reinke, Patrick Godau, et al. Metrics reloaded: recommendations for image analysis validation. Nature Methods , 21(2):195–212, 2024. doi: 10.1038/s41592-023-02151-z. [26] Annika Reinke, Minu D. Tizabi, Michael Baumgartner, et al. Understanding metric-related pitfalls in image analysis validation. Nature Methods , 21(2):182–194, 2024. doi: 10.1038/s41592-023-02150-0. [27] Diana Mincu and Subhrajit Roy. Developing robust benchmarks for driving forward AI innovation in healthcare. Nature Machine Intelligence , 4(11):916–921, 2022. doi: 10.1038/s42256-022-00559-4. [28] Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir, and Arvind Narayanan. AI agents that matter. Transactions on Machine Learning Research , 2025. URL 
+
+https://openreview.net/forum?id=Zy4uFzMviZ .[29] Lisa Messeri and M. J. Crockett. Artificial intelligence and illusions of understanding in scientific research. Nature , 627(8002):49–58, 2024. doi: 10.1038/s41586-024-07146-0. 14 [30] Sayash Kapoor and Arvind Narayanan. Leakage and the reproducibility crisis in machine-learning-based science. Patterns , 4(9):100804, 2023. doi: 10.1016/j.patter.2023.100804. [31] Ian Walsh, Dmytro Fishman, Dario Garcia-Gasulla, et al. DOME: recommendations for supervised machine learning validation in biology. Nature Methods , 18(10):1122–1127, 2021. doi: 10.1038/s41592-021-01205-4. [32] Benjamin J. Heil, Michael M. Hoffman, Florian Markowetz, Su-In Lee, Casey S. Greene, and Stephanie C. Hicks. Reproducibility standards for machine learning in the life sciences. Nature Methods , 18(10): 1132–1135, 2021. doi: 10.1038/s41592-021-01256-7. [33] Mark D. Wilkinson, Michel Dumontier, Ijsbrand Jan Aalbersberg, et al. The FAIR guiding principles for scientific data management and stewardship. Scientific Data , 3:160018, 2016. doi: 10.1038/sdata.2016.18. [34] Carole Goble, Sarah Cohen-Boulakia, Stian Soiland-Reyes, et al. FAIR computational workflows. Data Intelligence , 2(1–2):108–121, 2020. doi: 10.1162/dint_a_00033. [35] Stian Soiland-Reyes, Peter Sefton, Mercè Crosas, et al. Packaging research artefacts with RO-Crate. Data Science , 5(2):97–138, 2022. doi: 10.3233/DS-210053. [36] Geir Kjetil Sandve, Anton Nekrutenko, James Taylor, and Eivind Hovig. Ten simple rules for reproducible computational research. PLoS Computational Biology , 9(10):e1003285, 2013. doi: 10.1371/journal.pcbi.1003285. [37] Victoria Stodden, Marcia McNutt, David H. Bailey, et al. Enhancing reproducibility for computational methods. Science , 354(6317):1240–1241, 2016. doi: 10.1126/science.aah6168. [38] B. Efron. Bootstrap methods: Another look at the jackknife. The Annals of Statistics , 7(1):1–26, 1979. doi: 10.1214/aos/1176344552. [39] Sture Holm. A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics , 6 (2):65–70, 1979. URL https://www.jstor.org/stable/4615733 .[40] Quinn McNemar. Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika , 12(2):153–157, 1947. doi: 10.1007/bf02295996. 15

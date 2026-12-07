@@ -1,0 +1,906 @@
+Title: CoWeave: Identity-Specific Context Reasoning for Persistent Multi-Camera Tracking
+
+URL Source: https://arxiv.org/pdf/2611.38993v1
+
+Published Time: Tue, 01 Dec 2026 02:37:10 GMT
+
+Number of Pages: 25
+
+Markdown Content:
+# CoWeave: Identity-Specific Context Reasoning for Persistent Multi-Camera Tracking 
+
+## Haoyang Wu 1,* Taoran Fu 2,* Shoudong Han 1,† Chaoyue Li 1 Ziqian Wang 3 Jiachen Luo 4
+
+## Zhenhao Zhang 5 Sijia Chen 1 Heng Li 1 Hao Geng 6 Liuzhou Zhang 7 Zhenyang Xie 8
+
+> 1
+
+Huazhong University of Science and Technology 2Xi’an Jiaotong-Liverpool University 
+
+> 3
+
+Beijing Institute of Technology 4Independent Researcher 
+
+> 5
+
+Tsinghua University 6Shanghai Maritime University 
+
+> 7
+
+The Hong Kong University of Science and Technology 8Jiangxi University of Water Resources and Electric Power 
+
+> *
+
+Equal contribution. †Corresponding author. 
+
+## Abstract 
+
+Multi-camera tracking must associate each cross-camera arrival with an identity and preserve that identity in mem-ory. Two coupled failures undermine this process: shared context can support competing identity assignments equally, and incorrect memory attribution can propagate errors to later arrivals. We propose CoWeave , which unifies as-signment scoring, evidence retrieval, and memory mainte-nance through a common identity decision loss. Candidate-conditioned scoring compares joint assignments using ev-idence that distinguishes them and allows unresolved out-puts when committing is too costly. A budgeted reader se-lects historical sources by their predicted reduction in deci-sion loss, sharing each source across active people without duplicate access. Memory stores each observation with re-visable identity ownership and separately tracks the valid-ity of its relations. On MTMMC, under a common causal stream and budget, CoWeave improves global identifica-tion F1 from 72.9 to 80.5 over causal GMT and reduces wrong arrivals from 5.9% to 2.5%. Among arrivals with 30 subsequent observations, the fraction remaining cor-rect from arrival throughout follow-up rises from 67.0% to 82.1%. Gains also hold with each method’s native front end and on WILDTRACK, MMPTrack, and DIVOTrack. 
+
+## 1. Introduction 
+
+Multi-camera tracking takes synchronized video streams from several cameras and outputs, for every visible per-son, one identity that persists across viewpoint changes, oc-clusions, and illumination differences [7, 21, 39, 46]. An association stage links local tracks, built from appearance and motion cues [3, 38, 45, 49], across cameras. At each cross-camera arrival , where a person reappears after be-             
+
+> (a) c03 c08 c12
+> AB
+> ABABReference Fixed ID  AB
+> A
+> B
+> B
+> A
+> B
+> A
+> 1swap 2memory
+> (b) Persistence on MTMMC
+> 0510 20 30 60 80 100
+> 12
+> later observations kPk (%) GMT MCTR ReST DyGLIP
+
+Figure 1. Identity swaps at cross-camera arrivals persist in memory. (a) Two people in MTMMC s16, GT 113 as A and GT 026 as B, pass cameras c03, c08, and c12. Lane tint marks the true person and yarn the identity that a tracker with fixed iden-tities writes. The yarns cross where the two arrive side by side at c08 (1), and memory carries the swap to c12 (2). (b) For all four association pipelines, the share Pk of arrivals with k later observa-tions that stay correct throughout lies below 78% at arrival (1) and keeps falling over subsequent observations as k grows (2). 
+
+ing observed in another view, this stage decides, under a limited read budget, which established identity the person continues and which observations enter that identity’s mem-ory. Recent association methods support these decisions with context and memory, through relation graphs and at-tention over tracklets [8, 27, 29, 32, 36], long-term memory attention [5, 17], probabilistic view-to-global association in the Multi Camera Tracking Transformer (MCTR) [33], and 1arXiv:2611.38993v1 [cs.CV] 28 Nov 2026 Input Output EVIDENCE MEMORY ONE ARRIVAL · ONE SHARED BUDGET AFTER EMISSION                                                  
+
+> 1Evidence and ownership 2Assignment support 3Candidate decisions 4Shared retrieval 5Persistence
+> c12
+> xy
+> ARRIVALS
+> x,y
+> SOURCES
+> u
+> c03 c08 c12
+> t
+> RECORDS
+> r,πr
+> ABCvrs IDENTITIES
+> j
+> H1
+> H2
+> GROUP CUE
+> F(H1)> F (H2)
+> EXPECTED LOSS
+> λU
+> ABnew ⊥
+> xA
+> yB
+> DS
+> xy
+> u1u2u3u4
+> V(u|S)
+> C(S)≤Cmax
+> OWNERSHIP πr
+> t
+> VALIDITY vrs
+> t
+> SPLIT
+> emit
+> DS
+> EMITTED
+> DS
+> xA
+> yB
+> MEMORY FOR NEXT ARRIVAL READ ,THEN RESCORE REVISED OWNERS ENTER MEMORY ·NEXT ARRIVAL
+> 6 Learning TRAINING ONLY 23−log PS(H∗)4∥bV−V∗∥225Lvalid
+
+Figure 2. CoWeave at one arrival. (1) Memory keeps sources u, frames tied from each camera stream before the current time t (gold: read at this arrival), and records r whose pixels stay locked while their ownership πr can change (ring colours: shares of A and B); vrs is the validity of a relation between records, drawn between the identities they support, and C is another known identity. (2) The group cue (gold) loads H1 and H2 equally, whereas the outlined record of A (lavender) loads only H1. (3) The candidate DS has the lowest expected loss, here below the cost λU of leaving x unresolved. (4) Reads by value V (u | S) under one budget rescore (2) and (3), one read of u2
+
+serves x and y, and DS is emitted once no read has positive value. (5) After emission, πr moves to A and vrs drops after a split. (6) The training objective supervises assignment scoring, relation validity, and the value of historical reads in (2)–(5). 
+
+cross-view histories, neighboring-target relations, and oc-clusion memory in GMT [50]. Context lets a tracker draw on the people around a target when appearance alone is ambiguous, and memory lets a tracker compare an arrival against earlier observations from every view. These methods are evaluated by identity measures and Higher Order Tracking Accuracy (HOTA) computed over whole sequences [28, 39], so neither the decision at an ar-rival nor the memory it leaves behind is scored on its own. Figure 1(a) shows a case that such scores hide. Two simi-larly dressed people walk together from camera c03 to c08 and c12. At c08 they arrive side by side, seen from be-hind, and a tracker that writes each match as a fixed iden-tity swaps them. The swapped observations enter mem-ory, and the swap reappears at c12. The failure is not lim-ited to this pair. On MTMMC [46], four published asso-ciation pipelines, the dynamic graph model with link pre-diction (DyGLIP) [36], the reconfigurable spatial-temporal graph model (ReST) [8], MCTR, and GMT, give an es-tablished identity to the wrong person at 5.9% to 8.3% of arrivals. Figure 1(b) shows that even GMT, run causally, keeps only 67.0% of the arrivals with 30 later observations correct throughout every subsequent observation. An arrival can go wrong at two points, in the score that compares competing assignments and in the memory that the decision leaves behind. In the score, the co-occurrence of two people who walk together shows that they form a group but not who is who. A context bonus that depends only on the arriving person or only on the candidate identity sums to the same value under both pairings, so it adds the same support to the correct assignment and to the swapped one, however much is read, and a similarity ranking spends the budget on familiar group views that leave the pairings tied. Relational trackers such as ReST and GMT [8, 50] encode neighbors into per-observation features or pairwise affinities before assignment, so a group cue shared by both people raises both pairings alike, and a stronger descrip-tor [23, 30, 52] still leaves two similarly dressed people close from behind. In memory, the result of one arrival be-comes evidence for the next. Memory-based trackers such as MeMOTR and GMT [17, 50] fold matched observations into a per-identity memory and provide no operation that moves a stored observation to another identity, and cor-rective matching as in OCMCTrack [41] reassigns whole tracks rather than single observations. If an image of per-son B is written into the memory of person A, a later view of B resembles the history of A and can be matched to A again. Stored relations also go stale once a group separates. These failures point to three targets: comparing competing assignments with evidence specific to each, spending reads only on what can change this comparison, and keeping both the attribution of stored observations and the links between observations open to revision at any time. Based on this analysis, we propose CoWeave , which connects scoring, retrieval, and memory through one iden-tity decision loss, the expected cost of wrong, unmatched 2new, and unresolved outputs, as Figure 2 illustrates. To compare competing assignments with evidence specific to each, CoWeave scores every joint assignment with candidate-conditioned instance and relational evidence, so that context counts as identity-specific evidence only when it supports one pairing more than the other, and it leaves an arrival unresolved when no evidence separates the can-didates. To spend reads only on what can change this com-parison, it reads and retains historical sources, which are stored frames or observation bundles, by their expected re-duction of the decision loss. All active people share one read budget, and a source that serves several of them is charged once. To keep attribution and links open to revi-sion, it stores each observation once with its ownership , a distribution over candidate identities that later evidence can revise, and tracks the relation validity between two obser-vations, whether their link still holds, apart from ownership. We compare CoWeave with five pipelines on MTMMC, the four published trackers above and a non-relational base-line, under a common stream and budget. CoWeave keeps 82.1% of the arrivals that have 30 later observations correct throughout, against 67.0% for GMT, and raises the global identification F1 score (G-IDF1) from 72.9 to 80.5. With detections, descriptors, and candidates held fixed, adopt-ing only its source selection or only its assignment scoring raises this persistence by 7.1 or 7.3 points. In a paired re-play of 100 ownership errors, revisable ownership holds the original identity at the 30th later observation in 69 cases and frozen ownership in none, and revising single records keeps 3.7 points more arrivals correct throughout than reassign-ing whole tracklets. The lead remains when every pipeline runs its own front end, and on WILDTRACK, MMPTrack, and DIVOTrack CoWeave leads GMT by 4.6 to 7.4 G-IDF1 points. Our contributions are as follows: • Two failure modes and an arrival-level evaluation. 
+
+We identify context that supports competing assignments equally and wrong matches that memory keeps, and we score emitted errors and uninterrupted persistence at each eligible cross-camera arrival in the test stream. • One decision loss for scoring, retrieval, and memory. 
+
+CoWeave reads addressable sources shared by all active people, keeps the ownership of each stored observation apart from the validity of its relations, and scores, reads, and retains evidence by the expected cost of the identity decisions it emits under the shared read budget. • Controlled evidence on four datasets. We compare CoWeave with five pipelines under shared and native front ends and test each of its modules with matched con-trols, including a paired replay of ownership errors and a tracklet-level revision control. 
+
+## 2. Related Work 
+
+Within-camera tracking. Tracking-by-detection links de-tections through motion, appearance, or box regression [1, 3, 38, 45], message passing over detection graphs [4], joint detection and embedding [35, 48], trajectory queries [31, 47, 53], and association of low-confidence detections or observations [6, 40, 49]. In these designs, temporal win-dows and representation updates determine what informa-tion reaches a later cross-camera arrival. Unlike track-ers that carry identity in queries or updated embeddings, CoWeave keeps each historical frame or observation bundle as an addressable source whose content is never rewritten. 
+
+Relational association. Tracklet relations and graphs link observations across views [24, 26, 29, 36]. Early methods associate people across tracklets [24, 26], use symmetry and transitivity [16], predict dynamic tracklet links [36], or condition tracklets on other candidates [27]. Recent works combine geometry with lifted multicuts [32], pass messages across views [29], reconfigure spatial and tempo-ral graphs online [8], or use neighboring people alongside RGB–thermal fusion [14]. Their context enters as pairwise affinities or as features fixed before assignment, so a cue shared by two group members raises both of their pairings alike, and online methods can carry an accepted handover error into subsequent cross-camera matching decisions. 
+
+Closest trackers. GMT [50] uses cross-view histo-ries, neighboring-target relations, and occlusion memory, MCTR [33] uses view-specific cross-attention and proba-bilistic association, and OCMCTrack [41] detaches incon-sistent single-camera tracks and rematches lost ones. All three keep identity state per track, so none can reassign an individual stored observation, and the GMT authors leave errors within trajectories to future work. MCTR relates peo-ple only through self-attention among track queries, OCM-CTrack not at all, and the relation cues in the trajectory features of GMT may persist after the people separate. CoWeave instead attributes each stored observation through a revisable ownership distribution, tracks relation validity separately, counts context only when it changes the relative scores of competing assignments, and selects sources by their expected reduction of the decision loss under one bud-get for all active people. Multiple hypothesis tracking [37] and joint probabilistic data association [15] also weigh com-peting assignments but settle them before a decision is final, whereas CoWeave revises the owner of single stored obser-vations after emission, which changes the evidence for later arrivals but not emitted identities. 
+
+Memory and selective retrieval. Both strengthen in-stance evidence and limit what a tracker has to search. Re-identification work adds part pooling [43], visible-part matching [18], multiscale features [52], stronger training [30], view-conditioned transformers [23], and distractor-suppressing video memory [13]. Recent trackers 3reference spatiotemporal memory [5] or long-term memory attention [17], and video segmentation shares correspon-dence and consolidates memory [9, 10, 34, 51]. Camera-network systems prune searches through spatial and tempo-ral correlations [25] or adapt query processing under a recall constraint [11]. Both systems search for one query identity, whereas at an arrival several people compete for the same sources. CoWeave selects shared sources for all active peo-ple by expected loss reduction after prior reads. 
+
+Benchmarks and metrics. Persistent tracking is scored with CLEAR, identity measures, and HOTA [2, 28, 39]. Earlier benchmarks cover calibrated pedestrian views [7], vehicles [44], and within-camera tracking [12, 42], and re-cent cross-camera datasets add several environments [21], open scenes [22], and long synchronized RGB and thermal streams [46]. Sequence-level scores, however, do not iso-late what happens at an arrival or in the observations that follow it. We therefore score continuation and persistence at every eligible arrival and across its later observations. 
+
+## 3. CoWeave 
+
+CoWeave scores every joint assignment of the current ob-servations from the sources read so far, reads further sources by their expected reduction of the identity decision loss un-der one shared budget, emits the lowest-loss decision, and writes records whose ownership later evidence can revise, as Figure 2 illustrates for one arrival. 
+
+3.1. Evidence and ownership 
+
+Reading selectively and revising later both need stored con-tent that is not welded to one identity. At decision time 
+
+t, Xt = {xi}nt 
+
+> i=1
+
+denotes current observations and Jt the known identities, where each xi holds a camera index, time interval, descriptor, and local track cues computed without identity ground truth. A source u is an addressable histor-ical frame or observation bundle with a unique provenance key. Because availability time au includes processing, only sources with au ≤ t are eligible. Ownership attaches to instance records because one source can contain several people. Each record r keeps its source key, local observation key, descriptor zr, and distri-bution πr over known identities and an unknown state ∅,and the source content stays unchanged when πr changes. Context records keep co-occurrence, supporting sources, and the relation validity vrs (t) ∈ [0 , 1] for each pair of his-torical observation records denoted by r and s.The memory Mt comprises a source bank for evidence, instance records for possible owners, and a context index for relations guiding retrieval, as Figure 2(1) illustrates. 
+
+3.2. Assignment support 
+
+The records in Mt become identity evidence only through the assignments they support. Let H assign observations to existing or new identities with ji = H(i), whereas an emitted decision D may also leave observations unresolved. Reading a source exposes records Ru and relations, whose support for an assignment H is 
+
+Φu(H) = X
+
+> i
+
+X
+
+> r∈R u
+
+wir (ji)fθ(xi, z r)+ λrel 
+
+X
+
+> i<ℓ
+
+X 
+
+> r,s ∈R u
+> r̸=s
+
+wir (ji)wℓs (jℓ)κrs (ji, j ℓ)
+
+· vrs (t)gθ(xi, x ℓ, z r, z s).
+
+(1) Here wir (j) = αir πr(j) weights record r by its ownership under the proposed identity j, with attention αir normal-ized within Ru, and λrel ≥ 0 weights the relational term. The mask κrs (j, k ) is zero only when H gives xi and xℓ
+
+the same identity, j = k, while r and s show different peo-ple, such as two detections in one frame, so relations be-tween two people under j̸ = k are kept. Because wir (j)
+
+scales a record by its ownership under j, one source can support an assignment without supporting its permutation. The functions fθ and gθ compare instances and relations un-der H with camera and time descriptors. For fresh labels, 
+
+wir (j) = 0 and separate birth scores apply. Summing this support over a set S of sources already read gives the joint score of an assignment 
+
+F (H; S) = X
+
+> i
+
+bi
+
+ H(i) + X
+
+> u∈S
+
+Φu(H). (2) The base score bi uses the observation and each candidate’s resident summary. As provenance tracks feature use, each source enters once with detail absent from that summary. For the two-person ambiguity between H1 = (x 7 →
+
+A, y 7 → B) and H2 = ( x 7 → B, y 7 → A), a source can resolve the competition only by changing the evidence con-trast ∆( S) = F (H1; S) − F (H2; S). A term ai that de-pends only on the observation, or a term dj that depends only on the identity, cannot change ∆, because its sum is the same for every permutation of the same matched sets. New-identity assignments and unresolved decisions change the matched sets and lie outside this invariance. To separate permutations, Equation 1 exposes assignment-dependent instance pairs, whereas symmetric observations and relations, like the group cue on both pans in Figure 2(2), leave the assignments indistinguishable. The contrast ranks complete assignments but fixes neither the feasible assign-ment set nor the decision to abstain. 
+
+3.3. Identity decisions 
+
+The joint score F (H; S) is compared only among feasible assignments, which joint inference groups into connected ambiguity components linked by shared historical candi-dates, admissible fresh-group links, observation incompati-4bilities, and active relations. A fresh group is a set of obser-vations that share one new label. Given retained candidates 
+
+Ci ⊆ J t, fresh labels Bt, and incompatible pairs It, includ-ing simultaneous same-camera detections after duplicates, the feasible assignment set can be written as 
+
+Ht = {H : H(i) ∈ C i ∪ B t,H(i)̸ = H(ℓ), ∀(i, ℓ ) ∈ I t}. (3) Compatible cross-camera observations may then share an identity, and fresh-group links keep each admissible group within one component so the relabeling loss separates across components. Naming each fresh group by its small-est observation index prevents duplicate hypotheses. We define PS (H) ∝ exp( F (H; S)/T ) over the retained hypotheses in Ht with calibration temperature T > 0 [20]. The feasible decision DS minimizes the expected identity decision loss P 
+
+> H
+
+PS (H)L(D, H ), where each output di =
+
+D(i) is an existing identity, a fresh label, or an unresolved output ⊥, and the identity decision loss is defined as 
+
+L(D, H ) = min 
+
+> σ
+
+X
+
+> i
+
+ℓσ
+
+ di, H (i). (4) Here σ matches fresh groups in D to those in H one-to-one, so new identities are compared up to relabeling, and 
+
+ℓσ charges λW = 1 for a wrong established ID, λB = 0 .5
+
+for an unmatched fresh label, λU = 0 .35 for an unresolved output, which acts as an abstention [19], and zero other-wise. For a single observation without coupling to others, leaving it unresolved therefore costs less than emitting an established identity whenever that identity’s posterior prob-ability is below 1−λU /λ W , which includes every posterior tie between two candidate identities. Finite candidate, hypothesis, and decision beams ap-proximate this minimization, and a decision beam ranks partial decisions by posterior expected loss before emitting its lowest-risk completed decision. As DS is defined for any read set, the same loss prices every unread source. 
+
+3.4. Shared retrieval 
+
+A source is worth reading only if it can lower the decision loss of Eq. 4. Given FS , comprising current observations, resident summaries, accessible metadata, and already-read content without unread payloads, we value source u by the expected loss reduction of the decision rule 
+
+V (u | S) = EL(DS , H )
+
+− L(DS∪{ u}, H ) | F S
+
+. (5) Although this expectation covers unknown identities and unread content, its predictor uses only FS and metadata. Read value thus measures how much a read is expected to improve the decision, whereas a similarity ranking fa-vors sources that resemble the query even when they cannot change it. It matches the regression target below and equals             
+
+> (a) 100 replayed ownership errors at h=30
+> (b) Repairs and new breaks
+> original identity wrong identity new or unresolved Frozen 78 22 Revisable 69 15 16
+> ERRORS REPAIRED CORRECT ONES BROKEN
+> Revisable Frozen
+> 69/100
+> 0/100
+> 2/200
+> 0/200
+> Figure 3. Revising ownership repairs most replayed errors. (a) Outcome at the 30th later observation of 100 replayed wrong own-erships under the same evidence. (b) Repairs among them and breaks among 200 events that start correct.
+
+Bayes-risk reduction when PS is the true conditional pos-terior and decisions are exact. A source that raises both competing assignments or leaves them tied has zero value. Sources are selected greedily by predicted value per in-cremental cost, and each read updates the assignment distri-bution and the remaining value predictions, so conditioning on S accounts for evidence already read. One source may serve several people at a single read cost, and the shared budget bounds the total cost of reading and selection actions 
+
+C(S) = X
+
+> u∈S
+
+cread (u) + 
+
+> K
+
+X
+
+> k=1
+
+cselect ,k ≤ Cmax . (6) Here the second term charges the K selection actions, in-cluding index expansion and reassessment, in one unit, and every action must fit the remaining budget Cmax − C(S).Retrieval stops once no single read has positive predicted value, the budget runs out, or the deadline passes. 
+
+3.5. Persistence 
+
+Throughout a read loop, ownership and relation validity stay fixed, so the losses before and after a read use one in-terpretation of the records, and revisions begin only after emission. Once DS is emitted, each new record receives an ownership distribution from the feasible assignment poste-rior. For a record r created from observation ir, ownership is the posterior marginal of the identity assigned to ir,
+
+πr(j) = X
+
+> H∈H t
+
+PS (H) 1 H(ir) = j, (7) where j ranges over the existing identities and πr(∅) takes the mass of fresh labels. As H has no unresolved value, an unresolved output belongs to DS alone and leaves πr at the posterior marginal specified by Eq. 7. The owner of r is one variable, the identity of observa-tion ir, and stays open to revision. When a later step reads the source of r, the terms of Eq. 1 that link zr to the cur-rent observations join the factor log of r, and after emission 5Table 1. CoWeave leads every compared pipeline on all four datasets. Means over three training seeds, with standard deviations ≤ 0.8 (Supp. Tables S1 and S18). Correct, Wrong, and New/unres. partition all 10,783 MTMMC arrivals, and P30 uses the 8,647 with 30 later observations. Time is per online step, including selection, association, and state updates, and relative memory sets Independent = 1 . ∆ is CoWeave minus GMT (causal) in percentage points, with 95% interval half-widths in grey, from a paired bootstrap over test episodes on MTMMC and a paired t interval over the three seeds elsewhere. Bold and underline mark the best and second best in each column.                                                                                                                               
+
+> MTMMC Cost WILDTRACK MMPTrack DIVOTrack
+> Time Relative
+> Method G-IDF1 ↑HOTA ↑Correct ↑Wrong ↓New/unres. ↓P30 ↑(ms) memory G-IDF1 ↑P30 ↑G-IDF1 ↑P30 ↑G-IDF1 ↑P30 ↑
+> Independent 68.8 57.5 68.4 9.0 22.6 55.3 40.2 1.00 65.0 50.7 61.9 47.7 58.5 44.6 DyGLIP 71.3 59.0 70.3 8.3 21.4 58.6 39.5 0.99 67.9 54.3 63.9 51.6 61.0 47.2 ReST 72.1 60.9 72.7 7.6 19.8 62.2 37.5 0.88 68.4 59.1 65.8 55.4 61.8 51.6 MCTR 72.7 62.7 74.5 6.5 18.9 64.2 49.8 0.71 69.1 58.9 66.1 56.2 62.6 54.6 GMT (causal) 72.9 62.6 77.8 5.9 16.3 67.0 43.0 1.00 70.2 63.5 66.6 59.9 63.1 56.0
+> CoWeave 80.5 69.3 86.5 2.5 11.0 82.1 46.6 0.94 74.8 73.2 74.0 75.5 69.3 68.3
+> ∆+7.6 ±1.1 +6.7 +8.7 ±1.5 −3.4 ±0.3 −5.3 +15.1 ±1.8 ––+4.6 ±1.1 +9.7 +7.4 ±0.5 +15.6 +6.2 ±1.5 +12.3
+
+πr is recomputed as the marginal of this variable over all logged factors, each counted once, with the current observa-tions summed out under PS . A dependency index marks the summaries built from the record, whose recomputed ver-sions enter the base scores of later arrivals. If an image of B was written to A, a later clear view of B that reads its source thus moves the record to B and corrects both sum-maries, as Figure 3 shows in a paired replay. A validity head trained with Lvalid in Eq. 8 predicts vrs (t), so a group split lowers vrs (t) without touching either ownership. Emitted decisions stay immutable, so a revision changes only the evidence that later arrivals read, never an identity that has already been emitted for an earlier arrival. Because memory is bounded, CoWeave retains records by the increase in predicted future decision risk per byte that deleting them would cause, so a rare distinguishing de-tail outweighs a recent redundant descriptor, and it removes source bundles with their dependent records, so no sum-mary keeps evidence from a deleted source. 
+
+3.6. Learning 
+
+Training aligns the predictors with the loss that decisions and reads use. We train scoring, validity, and value on causal episodes whose predicted tracks and historical as-signments form the candidates, with ground-truth identities supervising losses after input construction. The objective combines feasible-assignment likelihood, relation validity supervision, and prediction of each source’s read value, 
+
+L = − log PS (H∗) + λv Lvalid 
+
++ λq ∥ bV (u | S) − V ∗(u | S)∥22. (8) Here H∗ is the reference assignment, bV the predicted read value, λv and λq weight the terms, and Lvalid is a binary classification loss on vrs (t) labeled from known valid and invalid relations. The assignment likelihood is supervised only when H∗ survives candidate generation and the re-tained hypothesis search. Otherwise, this likelihood term is masked, and the case counts as a coverage failure. The read-value target is V ∗ = L(DS , H ∗)−L(DS∪{ u}, H ∗), using a legal training source and identical decision costs. Ambigu-ous relation labels are masked, and development data set loss weights and calibration. The decision loss L of Eq. 4 scores emitted decisions, whereas L trains the functions be-hind them: its likelihood term shapes PS and hence DS and the ownership of Eq. 7, its validity term trains vrs (t), and its value term regresses the reduction of L, the same loss with which retention estimates the risk of future decisions. 
+
+## 4. Evaluation 
+
+We ask whether CoWeave continues identities correctly at arrivals and keeps them over later observations, which of its modules produce the differences, and how its lead depends on the shared budget and on invalid relations. 
+
+4.1. Setup 
+
+Dataset. We evaluate on MTMMC, which provides syn-chronized RGB streams and a global person identity across cameras [46]. Training, development, and test sequences do not overlap. The 30 test episodes contain 10,783 eligi-ble arrivals, of which 8,647 have 30 later observations. All complete-system comparisons share a camera schedule, an output deadline, a published observation prefix, and a bud-get of 32 units per decision step for reading sources and scoring candidates, shared by all active people. 
+
+Baselines. We compare CoWeave with DyGLIP [36] and ReST [8], which associate tracklets and detections, re-spectively, through relation graphs, with MCTR [33], which maintains probabilistic view-to-global associations, and with GMT [50], which combines cross-view histories, neighboring-target relations, and occlusion memory. In Ta-ble 1, all methods share detections, descriptors, candidates, source pool, and read budget, and GMT (causal) runs GMT on the observations available at decision time. Independent reads stored history under the same budget but scores each candidate identity alone, with no relations between people and no revision of the ownership of stored observations. 
+
+Metrics. Because sequence-level scores average over 6(a) Pk after arrival (b) HOTA by reader (c) P30 by reader          
+
+> 0510 20 30 60 70 80 90
+> later observations kPk (%)  CoWeave
+> GMT MCTR ReST DyGLIP tracklet CoWeave
+> 60 65 70
+> 61.4 64.6
+> 65.0 69.3
+> reader tracklet CoWeave
+> 64 72 80
+> 66.3 73.4
+> 73.6 82.1
+> reader CoWeave matcher GMT adapter
+
+Figure 4. CoWeave’s lead holds over later observations, and the reader and the matcher each raise it. (a) Share Pk of arrivals with 
+
+k later observations correct throughout, computed over the arrivals that have k later observations; the band is the lead over GMT. (b, c) HOTA and P30 of two source readers crossed with two matchers under a common front end. 
+
+whole sequences, we take arrival outcomes and uninter-rupted persistence as the primary measures. An arrival oc-curs when a person enters a camera view after being ob-served in another camera. At each arrival, a frozen one-to-one map from previously emitted identities to reference identities, built from earlier published boxes at an intersec-tion over union (IoU) of at least 0.5, decides whether the arrival continues the person’s established identity, which counts as correct, or gives an established identity to an-other person, which counts as wrong. New labels, un-resolved outputs, missed detections, and missing anchors form the third class, New/unres., so the three shares par-tition all eligible arrivals. Persistence Pk is the share of arrivals with k later observations that are correct at arrival and at each of these k observations. Thus P0 equals the correct share, and k counts observations of the person, not frames or seconds. G-IDF1 applies one global tracker-to-reference identity mapping following [39] and equals 
+
+2 IDTP /(2 IDTP + IDFP + IDFN) over identity true pos-itives, false positives, and false negatives, and HOTA scores detection and association jointly [28]. 
+
+4.2. Identity continuity 
+
+CoWeave improves identity continuation while reducing wrong arrivals. Table 1 shows reading history without rela-tions gives 9.0% wrong arrivals, adding context and cross-view memory lowers this to 5.9% for GMT, and CoWeave lowers it further to 2.5%, a drop of 3.4 points or about 57.6% relative to GMT, while its correct share rises from 77.8% to 86.5%. Because the remaining arrivals stay in the same denominator and their share also falls, from 16.3% to 11.0%, CoWeave commits to more arrivals while making fewer errors. All 95% intervals marked in Table 1 exclude zero, on MTMMC and on the three other datasets alike, as detailed separately for each dataset in Supp. Table S14. The lead persists with each pipeline’s own front end. As Table 2 shows, when every pipeline runs its own front end, CoWeave reaches 82.1 G-IDF1 against 74.9 for GMT, a lead of 7.2 G-IDF1 and 14.2 P30 points at a step cost below that of MCTR. The five baselines also keep the order they have under the shared front end. Under the shared front end, its 
+
+Table 2. The lead holds with each method’s own front end. 
+
+MTMMC results, with per-step cost relative to Independent = 1 
+
+and ∆ as CoWeave minus GMT (causal) in percentage points.                         
+
+> Method G-IDF1 ↑P30 ↑Relative cost Independent 70.1 57.1 1.00 DyGLIP 73.1 61.0 1.17 ReST 73.7 64.3 1.06 MCTR 74.1 66.2 1.39 GMT (causal) 74.9 69.8 1.26
+> CoWeave 82.1 84.0 1.34
+> ∆+7.2 +14.2
+
+Table 3. Every part and the retention rule matter on MTMMC. 
+
+Part replacements share one read budget and retention policies one storage cap. ∆P30 is the change in percentage points relative to the full configuration within the corresponding comparison group.                                              
+
+> Configuration G-IDF1 ↑Wrong ↓P30 ↑∆P30
+> Single-part replacement, same read budget
+> Full CoWeave 80.5 2.5 82.1 –Fixed retrieval 79.2 3.3 77.8 −4.3 Zero relational support 77.1 3.5 77.0 −5.1 Tracklet-level reassignment 78.6 3.1 78.4 −3.7 Fixed record ownership 76.5 3.8 74.9 −7.2 Without instance detail 74.4 4.5 73.4 −8.7
+> Retention policy, same storage cap
+> Full CoWeave 80.5 2.5 82.1 –Recent 72.1 6.9 65.8 −16.3 Diverse 72.7 6.5 68.4 −13.7 Task-aware independent 72.1 5.8 70.4 −11.7
+
+80.5 G-IDF1 also exceeds OCMCTrack [41] with additional geometry (76.0) and lifted multicuts [32] with future track-lets (78.7), both of which use more information. CoWeave improves both arrival accuracy and uninter-rupted correctness over the later observations. It keeps 82.1% of the arrivals with 30 later observations correct throughout, against 67.0% for GMT, a gain of 15.1 points, and Figure 4(a) traces the gap over k. CoWeave reaches this at a mean step time of 46.6 ms, 8.4% above GMT and below the 49.8 ms of MCTR, while retaining 6% less stored state than the Independent baseline. The lead carries over to other multi-view datasets. Table 1 applies the protocol to WILDTRACK [7], MMPTrack [21], and DIVOTrack [22], which add shared 7identities at different scales, indoor occlusion, and view-point and scene variation. On each, CoWeave is the best of all six pipelines, and its P30 gain of 9.7 to 15.6 points over GMT is about twice its G-IDF1 gain, as on MTMMC. On these datasets, its wrong-arrival fraction is 3.1% to 4.0%, about half of the 7.0% to 7.8% that GMT produces, and its HOTA is 4.9 to 6.8 points higher. 
+
+4.3. Isolating the modules 
+
+Table 3 and Figures 3 and 4(b, c) test, with matched con-trols, the modules aimed at the two failure modes: the reader and matcher for the score at an arrival, and revis-able ownership for the memory it leaves. Under a common front end, Figure 4(b, c) crosses two source readers with two association matchers. The tracklet reader ranks admit-ted sources by similarity to the current observation, whereas the CoWeave reader scores their expected reduction of the decision loss after the sources already selected. Starting from the tracklet reader with the GMT adapter, P30 rises by 7.1 points when only the reader changes, by 7.3 when only the matcher changes, and by 15.8 when both change. Reading by value does not slow the step (44.5 against 45.2 ms with the GMT adapter). The 95% interval of the inter-action, [ −1.6, 4.2] points, contains zero, as does that of the G-IDF1 interaction, so no clear interaction between them is detected for either of the two evaluation metrics. Revisable ownership repairs wrong matches that mem-ory would otherwise keep. In a paired replay (Supp. Sec. S5), two branches start from the same erroneous ownership and receive the same later evidence, one with frozen and one with revisable ownership, and a repair counts only when the original identity returns. As Figure 3 shows, of 100 re-played errors, revisable ownership returns to the original identity in 75, a median of 5 observations into the replay, and 69 of them still hold it at the 30th later observation. Frozen ownership never returns, and among 200 continu-ations that start correct, revision breaks 2. Revising single records also beats revising whole tracklets: a control that re-assigns whole tracklets under the same reader, budget, and online output rule reaches 78.4% P30 in Table 3, 3.7 points below CoWeave, with 3.1% against 2.5% wrong arrivals. Replacing single parts of the full system at the same bud-get confirms each of them. As Table 3 shows, every re-placement lowers P30 , by up to 8.7 points without instance detail, and lowers G-IDF1 by 1.3 to 6.1 points. Permuting relations while keeping each record’s number of relations costs 5.1 P30 points, the same 5.1 points lost by zeroing relational support, so the relational gain depends on which people a relation links, not on how many links exist. Un-der the same storage cap, retention by predicted decision risk beats the strongest alternative for each metric by 7.8 G-IDF1 and 11.7 P30 points. Across one-factor sweeps of 
+
+λU , λB , λrel , T , and the candidate and beam limits, G-IDF1 and P30 both stay at or above 77.0, above every compared pipeline, as Supp. Table S17 lists. 
+
+4.4. Budget and invalid relations 
+
+The lead is smallest when the evidence is cleanest and widest where context misleads GMT. As Figure 5(a) shows, CoWeave’s correct share exceeds that of GMT by 5.9 points when relations are reliable and instance detail is clear, by 19.4 points when people share a group and instance detail is weak, and by 24.6 and 31.6 points after a group sepa-rates and when relations are invalid. When nothing distin-guishes the competing people, it abstains: in all 431 arrivals of 7 episodes with complete symmetry, it leaves the identity unresolved and gives no established identity to the wrong person, as Supp. Table S8 lists. The lead holds when the budget shrinks and relations decay. In Figure 5(b), CoWeave reaches 74.2 G-IDF1 at a quarter of the default budget, above what GMT reaches with the full budget and level with GMT at twice the budget (74.2). At that quarter budget, CoWeave still keeps 71.4% of the arrivals with 30 later observations correct throughout, above the 67.0% of GMT with the full budget in Table 1. When 40% of the relations are made invalid, CoWeave loses 2.9 G-IDF1 points and GMT loses 7.1, as Figure 5(c) shows, which is consistent with relation validity discounting historical relations that no longer hold at the current arrival. 
+
+## 5. Conclusion 
+
+CoWeave unifies assignment scoring, retrieval, and mem-ory through one identity decision loss. It compares com-peting assignments with candidate-specific evidence, reads history by predicted loss reduction, and keeps each ob-servation’s ownership revisable. On MTMMC and three other datasets, under shared and native front ends, it re-duces wrong arrivals and improves identity persistence over causal GMT, particularly with shared or stale con-text. Under the same budget cap, its step time is 8.4% higher than GMT’s, with 6% less stored state than In-dependent. Each stored source can serve several people, while its access cost is charged only once. Historical con-text helps when it distinguishes competing identities and its attribution remains revisable as later evidence arrives. 
+
+## LLM Usage Statement 
+
+The authors conceived the research question, designed the method and every experiment and analysis, made all re-search decisions, and checked every number against the re-sult files. LLM-based assistants (Claude, Codex, Gemini and ChatGPT) were used only as tools to polish the writing. The authors take full responsibility for the content. 8(a) Correct arrivals by evidence condition (b) Shared budget (c) Invalid relations              
+
+> GMT (causal) CoWeave lead reliable shared group after split invalid
+> 40 60 80 100
+> Correct (%) 0.25 0.5 12
+> 60 70 80
+> budget ( ×default) G-IDF1 (%)  CoWeave
+> GMT Indep.
+> 010 20 30 40 60 70 80
+> invalid relations (%) G-IDF1 (%)
+> CoWeave
+> GMT Indep.
+
+Figure 5. CoWeave’s lead grows where context misleads GMT and holds under a small budget. (a) Correct share in four evidence conditions: relations reliable and instance detail clear, two people in one group with weak instance detail, reappearance after a group separates, and relations made invalid while instance evidence stays valid. (b) G-IDF1 as the shared budget for reading and selection varies on a log scale. (c) G-IDF1 as an increasing fraction of historical relations is made invalid. 
+
+## References 
+
+[1] Philipp Bergmann, Tim Meinhardt, and Laura Leal-Taix´ e. Tracking Without Bells and Whistles. In Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) , pages 941–951, 2019. 3 [2] Keni Bernardin and Rainer Stiefelhagen. Evaluating Multi-ple Object Tracking Performance: The CLEAR MOT Met-rics. EURASIP Journal on Image and Video Processing ,2008:246309, 2008. 4 [3] Alex Bewley, Zongyuan Ge, Lionel Ott, Fabio Ramos, and Ben Upcroft. Simple online and realtime tracking. In IEEE International Conference on Image Processing (ICIP) , pages 3464–3468, 2016. 1, 3 [4] Guillem Bras´ o and Laura Leal-Taix´ e. Learning a Neural Solver for Multiple Object Tracking. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 6246–6256, 2020. 3 [5] Jiarui Cai, Mingze Xu, Wei Li, Yuanjun Xiong, Wei Xia, Zhuowen Tu, and Stefano Soatto. MeMOT: Multi-Object Tracking With Memory. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 8080–8090, 2022. 1, 4 [6] Jinkun Cao, Jiangmiao Pang, Xinshuo Weng, Rawal Khirod-kar, and Kris Kitani. Observation-Centric SORT: Rethinking SORT for Robust Multi-Object Tracking. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 9686–9696, 2023. 3 [7] Tatjana Chavdarova, Pierre Baqu´ e, St´ ephane Bouquet, An-drii Maksai, Cijo Jose, Timur Bagautdinov, Louis Lettry, Pascal Fua, Luc Van Gool, and Franc ¸ois Fleuret. WILD-TRACK: A multi-camera HD dataset for dense unscripted pedestrian detection. In IEEE Conference on Computer Vi-sion and Pattern Recognition (CVPR) , pages 5030–5039, 2018. 1, 4, 7 [8] Cheng-Che Cheng, Min-Xuan Qiu, Chen-Kuo Chiang, and Shang-Hong Lai. ReST: A reconfigurable spatial-temporal graph model for multi-camera multi-object tracking. In 
+
+IEEE/CVF International Conference on Computer Vision (ICCV) , pages 10051–10060, 2023. 1, 2, 3, 6 [9] Ho Kei Cheng and Alexander G. Schwing. XMem: Long-Term Video Object Segmentation with an Atkinson-Shiffrin Memory Model. In European Conference on Computer Vi-sion (ECCV) , pages 640–658, 2022. 4 [10] Ho Kei Cheng, Yu-Wing Tai, and Chi-Keung Tang. Rethink-ing Space-Time Networks with Improved Memory Cover-age for Efficient Video Object Segmentation. In Advances in Neural Information Processing Systems , pages 11781– 11794, 2021. 4 [11] Pramod Chunduri, Yao Lu, and Joy Arulraj. TRACER: Ef-ficient object re-identification in networked cameras through adaptive query processing, 2025. arXiv:2507.09448. 4 [12] Patrick Dendorfer, Aljoˇ sa Oˇ sep, Anton Milan, Konrad Schindler, Daniel Cremers, Ian Reid, Stefan Roth, and Laura Leal-Taix´ e. MOTChallenge: A Benchmark for Single-Camera Multiple Target Tracking. International Journal of Computer Vision , 129(4):845–881, 2021. 4 [13] Chanho Eom, Geon Lee, Junghyup Lee, and Bumsub Ham. Video-based person re-identification with spatial and tempo-ral memory networks. In IEEE/CVF International Confer-ence on Computer Vision (ICCV) , pages 12016–12025, 2021. 3[14] Huijie Fan, Yu Qiao, Yihao Zhen, Tinghui Zhao, Baojie Fan, and Qiang Wang. All-day multi-camera multi-target track-ing. In IEEE/CVF Conference on Computer Vision and Pat-tern Recognition (CVPR) , pages 16892–16901, 2025. 3 [15] Thomas E. Fortmann, Yaakov Bar-Shalom, and Molly Scheffe. Sonar tracking of multiple targets using joint proba-bilistic data association. IEEE Journal of Oceanic Engineer-ing , 8(3):173–184, 1983. 3 [16] Yiyang Gan, Ruize Han, Liqiang Yin, Wei Feng, and Song Wang. Self-supervised Multi-view Multi-Human Associa-tion and Tracking. In Proceedings of the 29th ACM Inter-national Conference on Multimedia , pages 282–290, 2021. 3[17] Ruopeng Gao and Limin Wang. MeMOTR: Long-Term Memory-Augmented Transformer for Multi-Object Track-ing. In Proceedings of the IEEE/CVF International Confer-ence on Computer Vision (ICCV) , pages 9867–9876, 2023. 1, 2, 4 [18] Shang Gao, Jingya Wang, Huchuan Lu, and Zimo Liu. Pose-Guided Visible Part Matching for Occluded Person ReID. In 
+
+Proceedings of the IEEE/CVF Conference on Computer Vi-sion and Pattern Recognition (CVPR) , pages 11741–11749, 2020. 3 [19] Yonatan Geifman and Ran El-Yaniv. SelectiveNet: A Deep 
+
+9Neural Network with an Integrated Reject Option. In Pro-ceedings of the 36th International Conference on Machine Learning , pages 2151–2159, 2019. 5 [20] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. On Calibration of Modern Neural Networks. In Proceedings of the 34th International Conference on Machine Learning ,pages 1321–1330, 2017. 5 [21] Xiaotian Han, Quanzeng You, Chunyu Wang, Zhizheng Zhang, Peng Chu, Houdong Hu, Jiang Wang, and Zicheng Liu. MMPTRACK: Large-scale densely annotated multi-camera multiple people tracking benchmark. In IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) , pages 4849–4858, 2023. 1, 4, 7 [22] Shengyu Hao, Peiyuan Liu, Yibing Zhan, Kaixun Jin, Zuozhu Liu, Mingli Song, Jenq-Neng Hwang, and Gaoang Wang. DIVOTrack: A Novel Dataset and Baseline Method for Cross-View Multi-Object Tracking in DIVerse Open Scenes. International Journal of Computer Vision , 132(4): 1075–1090, 2024. 4, 7 [23] Shuting He, Hao Luo, Pichao Wang, Fan Wang, Hao Li, and Wei Jiang. TransReID: Transformer-Based Object Re-Identification. In Proceedings of the IEEE/CVF In-ternational Conference on Computer Vision (ICCV) , pages 14993–15002, 2021. 2, 3 [24] Yuhang He, Xing Wei, Xiaopeng Hong, Weiwei Shi, and Yi-hong Gong. Multi-target multi-camera tracking by tracklet-to-target assignment. IEEE Transactions on Image Process-ing , 29:5191–5205, 2020. 3 [25] Samvit Jain, Xun Zhang, Yuhao Zhou, Ganesh Anantha-narayanan, Junchen Jiang, Yuanchao Shu, Paramvir Bahl, and Joseph Gonzalez. Spatula: Efficient cross-camera video analytics on large camera networks. In IEEE/ACM Sympo-sium on Edge Computing (SEC) , pages 110–124, 2020. 4 [26] Philipp K¨ ohl, Andreas Specker, Arne Schumann, and J¨ urgen Beyerer. The MTA dataset for multi-target multi-camera pedestrian tracking by weighted distance aggregation. In 
+
+IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW) , pages 4489–4498, 2020. 3[27] Yu-Jhe Li, Xinshuo Weng, Yan Xu, and Kris M. Kitani. Visio-temporal attention for multi-camera multi-target asso-ciation. In IEEE/CVF International Conference on Com-puter Vision (ICCV) , pages 9814–9824, 2021. 1, 3 [28] Jonathon Luiten, Aljoˇ sa Oˇ sep, Patrick Dendorfer, Philip Torr, Andreas Geiger, Laura Leal-Taix´ e, and Bastian Leibe. HOTA: A higher order metric for evaluating multi-object tracking. International Journal of Computer Vision , 129(2): 548–578, 2021. 2, 4, 7 [29] Elena Luna, Juan C. SanMiguel, Jos´ e M. Mart´ ınez, and Pablo Carballeira. Graph Neural Networks for Cross-Camera Data Association. IEEE Transactions on Circuits and Sys-tems for Video Technology , 33(2):589–601, 2023. 1, 3 [30] Hao Luo, Youzhi Gu, Xingyu Liao, Shenqi Lai, and Wei Jiang. Bag of Tricks and a Strong Baseline for Deep Person Re-Identification. In Proceedings of the IEEE/CVF Confer-ence on Computer Vision and Pattern Recognition (CVPR) Workshops , pages 1487–1495, 2019. 2, 3 [31] Tim Meinhardt, Alexander Kirillov, Laura Leal-Taix´ e, and Christoph Feichtenhofer. TrackFormer: Multi-Object Track-ing With Transformers. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 8834–8844, 2022. 3 [32] Duy M. H. Nguyen, Roberto Henschel, Bodo Rosenhahn, Daniel Sonntag, and Paul Swoboda. LMGP: Lifted multicut meets geometry projections for multi-camera multi-object tracking. In IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 8856–8865, 2022. 1, 3, 7[33] Alexandru Niculescu-Mizil, Deep Patel, and Iain Melvin. MCTR: Multi camera tracking transformer. In IEEE/CVF Winter Conference on Applications of Computer Vision Workshops (WACVW) , pages 816–826, 2025. 1, 3, 6 [34] Seoung Wug Oh, Joon-Young Lee, Ning Xu, and Seon Joo Kim. Video Object Segmentation Using Space-Time Mem-ory Networks. In Proceedings of the IEEE/CVF Interna-tional Conference on Computer Vision (ICCV) , pages 9225– 9234, 2019. 4 [35] Jiangmiao Pang, Linlu Qiu, Xia Li, Haofeng Chen, Qi Li, Trevor Darrell, and Fisher Yu. Quasi-Dense Similarity Learning for Multiple Object Tracking. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 164–173, 2021. 3 [36] Kha Gia Quach, Pha Nguyen, Huu Le, Thanh-Dat Truong, Chi Nhan Duong, Minh-Triet Tran, and Khoa Luu. DyGLIP: A dynamic graph model with link prediction for accurate multi-camera multiple object tracking. In IEEE/CVF Confer-ence on Computer Vision and Pattern Recognition (CVPR) ,pages 13779–13788, 2021. 1, 2, 3, 6 [37] Donald B. Reid. An algorithm for tracking multiple targets. 
+
+IEEE Transactions on Automatic Control , 24(6):843–854, 1979. 3 [38] Ergys Ristani and Carlo Tomasi. Features for multi-target multi-camera tracking and re-identification. In IEEE Confer-ence on Computer Vision and Pattern Recognition (CVPR) ,pages 6036–6046, 2018. 1, 3 [39] Ergys Ristani, Francesco Solera, Roger Zou, Rita Cucchiara, and Carlo Tomasi. Performance measures and a data set for multi-target, multi-camera tracking. In Computer Vision – ECCV 2016 Workshops , pages 17–35, 2016. 1, 2, 4, 7 [40] Jenny Seidenschwarz, Guillem Bras´ o, V´ ıctor Castro Ser-rano, Ismail Elezi, and Laura Leal-Taix´ e. Simple Cues Lead to a Strong Multi-Object Tracker. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 13813–13823, 2023. 3 [41] Andreas Specker. OCMCTrack: Online multi-target multi-camera tracking with corrective matching cascade. In 
+
+IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW) , pages 7236–7244, 2024. 2, 3, 7 [42] Peize Sun, Jinkun Cao, Yi Jiang, Zehuan Yuan, Song Bai, Kris Kitani, and Ping Luo. DanceTrack: Multi-Object Track-ing in Uniform Appearance and Diverse Motion. In Proceed-ings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 20961–20970, 2022. 4 
+
+10 [43] Yifan Sun, Liang Zheng, Yi Yang, Qi Tian, and Shengjin Wang. Beyond Part Models: Person Retrieval with Refined Part Pooling (and A Strong Convolutional Baseline). In Pro-ceedings of the European Conference on Computer Vision (ECCV) , pages 501–518, 2018. 3 [44] Zheng Tang, Milind Naphade, Ming-Yu Liu, Xiaodong Yang, Stan Birchfield, Shuo Wang, Ratnesh Kumar, David Anastasiu, and Jenq-Neng Hwang. CityFlow: A City-Scale Benchmark for Multi-Target Multi-Camera Vehicle Track-ing and Re-Identification. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 8789–8798, 2019. 4 [45] Nicolai Wojke, Alex Bewley, and Dietrich Paulus. Simple online and realtime tracking with a deep association met-ric. In IEEE International Conference on Image Processing (ICIP) , pages 3645–3649, 2017. 1, 3 [46] Sanghyun Woo, Kwanyong Park, Inkyu Shin, Myungchul Kim, and In So Kweon. MTMMC: A large-scale real-world multi-modal camera tracking benchmark. In IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 22335–22346, 2024. 1, 2, 4, 6 [47] Fangao Zeng, Bin Dong, Yuang Zhang, Tiancai Wang, Xiangyu Zhang, and Yichen Wei. MOTR: End-to-End Multiple-Object Tracking with Transformer. In European Conference on Computer Vision (ECCV) , pages 659–675, 2022. 3 [48] Yifu Zhang, Chunyu Wang, Xinggang Wang, Wenjun Zeng, and Wenyu Liu. FairMOT: On the Fairness of Detection and Re-identification in Multiple Object Tracking. International Journal of Computer Vision , 129(11):3069–3087, 2021. 3 [49] Yifu Zhang, Peize Sun, Yi Jiang, Dongdong Yu, Fucheng Weng, Zehuan Yuan, Ping Luo, Wenyu Liu, and Xinggang Wang. ByteTrack: Multi-object tracking by associating ev-ery detection box. In European Conference on Computer Vision (ECCV) , pages 1–21, 2022. 1, 3 [50] Yihao Zhen, Mingyue Xu, Qiang Wang, Baojie Fan, Ji-ahua Dong, Tinghui Zhao, and Huijie Fan. GMT: Effec-tive global framework for multi-camera multi-target track-ing. In IEEE/CVF Conference on Computer Vision and Pat-tern Recognition (CVPR) , pages 28201–28210, 2026. 2, 3, 6[51] Junbao Zhou, Ziqi Pang, and Yu-Xiong Wang. RMem: Re-stricted Memory Banks Improve Video Object Segmenta-tion. In Proceedings of the IEEE/CVF Conference on Com-puter Vision and Pattern Recognition (CVPR) , pages 18602– 18611, 2024. 4 [52] Kaiyang Zhou, Yongxin Yang, Andrea Cavallaro, and Tao Xiang. Omni-Scale Feature Learning for Person Re-Identification. In Proceedings of the IEEE/CVF Interna-tional Conference on Computer Vision (ICCV) , pages 3701– 3711, 2019. 2, 3 [53] Xingyi Zhou, Tianwei Yin, Vladlen Koltun, and Philipp Kr¨ ahenb¨ uhl. Global Tracking Transformers. In Proceed-ings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 8761–8770, 2022. 3 
+
+11 CoWeave: Identity-Specific Context Reasoning for Persistent Multi-Camera Tracking 
+
+## Supplementary Material 
+
+This supplement gives the evidence behind each claim of the main paper. For the fairness of the comparison, Sec-tion S1 defines the shared causal stream and the frozen ar-rival scoring, Table S15 compares CoWeave with trackers that use scene geometry or future tracklets, and Table S21 shows that our GMT reproduction stays within 0.2 CVIDF1 points of the published results under the original GMT pro-tocol. For the data and uncertainty behind main-paper Ta-ble 1, Section S2 reports identity counts, seed standard de-viations, persistence, and cost on MTMMC, Table S14 lists paired 95% intervals on all four datasets, and Sections S6 and S7 give the full and per-seed results on WILDTRACK, MMPTrack, and DIVOTrack. For the contribution of each part, Section S3 crosses readers with matchers, varies the shared budget and the invalid-relation fraction, stratifies ar-rivals by evidence condition, and replaces single compo-nents, and Table S17 varies one setting at a time. Sec-tion S4 completes the decision definitions, Section S5 the online update loop and the paired replay of 100 ownership errors (Section S5.5), and Sections S8–S11 show the four datasets. 
+
+## S1. Causal evaluation protocol 
+
+To ensure that differences across methods come from cross-camera association and memory maintenance instead of de-tector quality, camera scheduling, or future lookahead, all complete-system comparisons share the causal observation stream and arrival cohort defined here. Sections S2 and S3 report MTMMC operating points and controlled interven-tions under this shared protocol. 
+
+Observation and emission. Every scheduled camera sample records three timestamps covering frame acquisi-tion, completion of feature encoding, and output publica-tion, and all three remain attached to every prediction. De-tections, descriptors, candidate pools, and emission dead-lines are fixed before the association rule changes, so a dif-ference between pipelines cannot come from the detector or the camera schedule. 
+
+Arrival cohort. In each camera, an arrival is a reference observation of a person who was absent from that camera’s preceding scheduled observation after appearing earlier in another view. Because the person need not have exited the earlier view, overlapping cameras also produce arrivals. A person entering two cameras at the same decision step yields two arrivals in the cohort, and both observations en-ter a single joint decision in which compatible cross-camera views may share an identity. To score each arrival without retrospective hindsight, we match boxes emitted before that step to reference annota-tions at IoU ≥ 0.5 in their original camera and frame, compute a maximum-weight bipartite map over positively supported tracker-to-reference identity pairs, and freeze this map for the event. Continuing the person’s mapped identity counts as correct. Assigning an established identity to a dis-tractor counts as wrong, including steps where the tracker misses the arriving person while giving an established an-chor to another person. Unassigned missed detections, new labels, unresolved outputs, and arrivals without a histori-cal anchor form the new/unresolved class, partitioning all 10,783 eligible MTMMC arrivals. Uninterrupted persis-tence Pk requires a correct arrival followed by the same correct identity at each of the next k eligible observations of that person. 
+
+## S2. Identity metrics, persistence, and cost 
+
+Unlike the arrival map of Section S1, which freezes past correspondences before each event, G-IDF1 [8] fits one sequence-wide tracker-to-reference assignment over identity true positives (IDTP), false positives (IDFP), and false negatives (IDFN), combining precision 
+
+IDTP /(IDTP+IDFP) and recall IDTP /(IDTP+IDFN) 
+
+into 2 IDTP /(2 IDTP + IDFP + IDFN) . All pipelines share the reference detections, so IDTP + IDFN is con-stant within each seed. Table S1(a) shows that CoWeave raises both G-IDP and G-IDR, lifting G-IDF1 from 72.9 to 80.5 over causal GMT, and Table S1(b) shows seed standard deviations of at most 0.8, with wrong arrivals falling from 5.9% to 2.5% and new/unresolved outputs from 16.3% to 11.0%. Whereas G-IDF1 and HOTA, which aver-ages √DetA aAssA a across the 19 IoU thresholds 
+
+a = 0.05 , 0.10 , . . . , 0.95 [6], evaluate association over whole sequences, uninterrupted persistence Pk in Table S2 isolates whether each arrival keeps its true identity across k
+
+subsequent observations. Across follow-up horizons in Table S2, CoWeave’s lead over causal GMT widens from 8.7 percentage points at ar-rival (86.5% versus 77.8% at P0) to 15.1 points at P30 
+
+(82.1% versus 67.0%). Because the evaluated cohort shrinks from 10,783 arrivals at k = 0 to 8,647 at k = 30 
+
+as near-end arrivals lack k subsequent observations, R30 =
+
+P30 /P 0 summarizes retention across nested cohorts rather than a survival probability over a fixed set. Table S3 verifies that these persistence gains come with 1Table S1. Identity accounting and seed variation for the complete-system comparison on MTMMC. (a) Mean identity counts over three training seeds under shared detections ( IDTP + IDFN fixed per seed), with precision, recall, and G-IDF1 in percent. (b) Means over three seeds with standard deviations in grey ( ≤0.8 across all entries). In all supplementary tables, shading marks CoWeave, bold and underline mark the best and second best, ∆ is the shaded row minus GMT (causal) unless stated otherwise, green and red ∆ entries favor and disfavor the shaded row, and – marks an inapplicable entry. 
+
+(a) Identity accounting 
+
+Mean identity counts Identity scores Method IDTP ↑ IDFP ↓ IDFN ↓ G-IDP ↑ G-IDR ↑ G-IDF1 ↑
+
+Independent 896,394 424,703 388,762 67.9 69.8 68.8 DyGLIP 934,865 403,387 350,291 69.9 72.7 71.3 ReST 919,019 346,670 366,137 72.6 71.5 72.1 MCTR 940,455 362,296 344,700 72.2 73.2 72.7 GMT (causal) 941,320 355,372 343,836 72.6 73.2 72.9 
+
+CoWeave (ours) 1,030,925 245,567 254,230 80.8 80.2 80.5 
+
+∆ +89,605 −109,805 −89,606 +8.2 +7.0 +7.6 
+
+(b) Means and seed standard deviations 
+
+Method G-IDF1 ↑ HOTA ↑ Correct ↑ Wrong ↓ New/unres. ↓ P30 ↑ R30 ↑
+
+Independent 68.8 ±0.13 57.5 ±0.25 68.4 ±0.33 9.0 ±0.18 22.6 ±0.48 55.3 ±0.33 80.9 ±0.32 
+
+DyGLIP 71.3 ±0.76 59.0 ±0.55 70.3 ±0.25 8.3 ±0.01 21.4 ±0.26 58.6 ±0.19 83.3 ±0.30 
+
+ReST 72.1 ±0.62 60.9 ±0.20 72.7 ±0.21 7.6 ±0.01 19.8 ±0.22 62.2 ±0.50 85.6 ±0.82 
+
+MCTR 72.7 ±0.53 62.7 ±0.62 74.5 ±0.49 6.5 ±0.10 18.9 ±0.50 64.2 ±0.46 86.1 ±1.18 
+
+GMT (causal) 72.9 ±0.06 62.6 ±0.22 77.8 ±0.45 5.9 ±0.12 16.3 ±0.56 67.0 ±0.58 86.2 ±0.28 
+
+CoWeave (ours) 80.5 ±0.50 69.3 ±0.27 86.5 ±0.48 2.5 ±0.10 11.0 ±0.54 82.1 ±0.45 94.9 ±0.31 
+
+Table S2. Uninterrupted persistence across follow-up horizons on MTMMC. Pk is the percentage of arrivals with at least k later observations that keep the correct identity at arrival and across all k observations, from all 10,783 arrivals at P0 to the 8,647 complete-follow-up arrivals at P30 . R30 = P30 /P 0 divides shares over nested cohorts and is therefore a retention ratio, not a survival probability. 
+
+Uninterrupted persistence over k later observations Ratio Method P0 ↑ P5 ↑ P10 ↑ P20 ↑ P30 ↑ R30 ↑
+
+Independent 68.4 65.5 62.7 58.4 55.3 80.9 DyGLIP 70.3 67.8 65.3 61.4 58.6 83.3 ReST 72.7 70.4 68.2 64.7 62.2 85.6 MCTR 74.5 72.2 70.1 66.7 64.2 86.1 GMT (causal) 77.8 75.4 73.2 69.6 67.0 86.2 
+
+CoWeave (ours) 86.5 85.5 84.6 83.1 82.1 94.9 
+
+∆ +8.7 +10.1 +11.4 +13.5 +15.1 +8.7 
+
+bounded online overhead. Normalizing latency and retained bytes by the Independent baseline, CoWeave runs at a mean step time of 46.6 ms, 8.4% above causal GMT (43.0 ms) and below MCTR (49.8 ms), while retaining 6% less memory than Independent. Table S4 shows how CoWeave spends the same 32-unit cap. Relative to Independent, it moves 3.9 units per decision from reads to scorings, 7.2 against 3.3, and spends them on ranking sources and scoring each competing person. 
+
+## S3. Component, budget, and relation analyses 
+
+Every experiment in this section holds detections, descrip-tors, source availability, candidate generation, and emission times fixed at each prefix, so its differences come from the retrieval, scoring, and memory rules. Table S5 crosses two readers with two matchers under the shared 32-unit bud-get: a tracklet reader ranks sources by similarity to the query, whereas the CoWeave reader ranks them by expected decision-loss reduction given the sources already read. Starting from the tracklet reader with the GMT adapter in Table S5, switching only the reader raises P30 by 7.1 points without adding latency (44.5 versus 45.2 ms), switch-ing only the matcher raises P30 by 7.3 points, and switching both raises P30 by 15.8 points. The interaction, defined as the matcher gain under the CoWeave reader minus its gain under the tracklet reader, is 1.3 points for P30 with 95% in-terval [ −1.6, 4.2] and 0.9 points for G-IDF1 with interval [−1.2, 2.9] in Table S14. Both intervals include zero, so the 2Table S3. Runtime and storage cost under the common MTMMC workload. Mean and P95 step latencies normalized to Independent =1, absolute step durations in milliseconds with seed standard deviations in grey, and retained memory normalized to Independent = 1 .Smaller values indicate lower online latency and smaller stored state. 
+
+Relative to Independent Per-step duration (ms) Memory Method mean P95 mean P95 storage Independent 1.00 1.00 40.2 ±0.31 58.9 ±1.35 1.00 DyGLIP 0.98 1.00 39.5 ±1.01 58.6 ±1.69 0.99 ReST 0.93 0.94 37.5 ±0.62 55.5 ±0.57 0.88 MCTR 1.24 1.25 49.8 ±1.01 73.4 ±1.11 0.71 GMT (causal) 1.07 1.08 43.0 ±0.28 63.3 ±1.32 1.00 
+
+CoWeave (ours) 1.16 1.17 46.6 ±1.04 68.7 ±2.45 0.94 Table S4. Allocation of the shared 32-unit evidence budget on MTMMC. Each decision step has 32 units, shared by all active people, each spent on reading one unique source or on scoring one candidate. Entries report mean units per decision, mean step duration in milliseconds, and G-IDF1 (%). 
+
+Budget units per decision Online step Quality Method unique reads scorings cap mean ms G-IDF1 ↑
+
+Independent 28.73 3.27 32 40.2 68.8 GMT (causal) 27.64 4.36 32 43.0 72.9 
+
+CoWeave (ours) 24.82 7.18 32 46.6 80.5 
+
+Table S5. Crossed reader and matcher comparison under a common MTMMC front end. All four cells share identical observation prefixes, candidate sets, and the 32-unit shared budget. ∆ compares the full CoWeave pair against the tracklet reader with the GMT adapter. Scores are percentages, latency is in milliseconds, and storage is relative to Independent. 
+
+Sequence Persistence Cost Reader Matcher HOTA ↑ P10 ↑ P20 ↑ P30 ↑ R30 ↑ ms storage Tracklet reader GMT adapter 61.4 72.1 68.7 66.3 86.6 45.2 0.96 Tracklet reader CoWeave matcher 65.0 77.4 75.2 73.6 91.8 44.6 0.96 CoWeave reader GMT adapter 64.6 78.1 75.4 73.4 89.9 44.5 0.96 CoWeave reader CoWeave matcher 69.3 84.6 83.1 82.1 94.9 46.6 0.94 
+
+∆ +7.9 +12.5 +14.4 +15.8 +8.3 
+
+test set shows no clear interaction: the reader and matcher gains add up. Tables S6 and S7 show that CoWeave holds its lead both when the shared read budget shrinks and when historical relations become invalid. Tightening the shared budget in Table S6 restricts how many sources a step can read, yet at one quarter of the default budget CoWeave reaches 74.2 G-IDF1 and 71.4% P30 , matching causal GMT at twice the default budget (74.2 G-IDF1) and exceeding causal GMT’s full-budget persistence (67.0%). Corrupting historical rela-tions at fixed source access in Table S7 instead tests whether stale context overrides intact instance cues. At 40% invalid links, causal GMT loses 7.1 G-IDF1 points and CoWeave 2.9, as predicted relation validity lets valid instance evi-dence discount a broken link. Table S8 shows that CoWeave’s arrival advantage grows where group context misleads causal GMT. Its lead in cor-rect continuations over causal GMT widens from 5.9 points when relations are reliable and instance detail is clear, to 19.4 points under shared group context with weak instance detail, and to 24.6 and 31.6 points after group separation and under invalid relations, lowering both wrong continua-tions and new/unresolved outputs in every asymmetric stra-tum. Under complete symmetry with equal priors, covering 431 arrivals across 7 episodes where no accessible cue dis-tinguishes the candidates at decision time, neither CoWeave nor causal GMT has separating evidence, so both leave all 431 arrivals unresolved with zero wrong continuations. Replacing any single component of CoWeave under the fixed 32-unit budget in Table S9 degrades both sequence and arrival accuracy. Fixed retrieval changes which records reach the matcher, removing relational support drops valid co-occurrence cues, freezing record ownership at insertion blocks later views from correcting misattributed history, and removing instance detail eliminates fine-grained appearance contrast, lowering G-IDF1 by 1.3 to 6.1 points and P30 by 3Table S6. G-IDF1 across shared read budgets on MTMMC. Each budget cap covers all active people in a step. ∆ is CoWeave mi-nus GMT (causal) at the same cap, and the last column reports CoWeave’s P30 . Means over three seeds (%), with the default row matching Table S1.                            
+
+> G-IDF1 ↑CoWeave Budget Independent GMT (causal) CoWeave ∆P30 ↑
+> 0.25 63.1 65.1 74.2 +9.1 71.4 0.50 66.5 69.3 77.4 +8.1 77.0 1.00 default 68.8 72.9 80.5 +7.6 82.1 2.00 70.0 74.2 81.4 +7.2 83.2
+
+Table S7. G-IDF1 under controlled invalid-relation fractions on MTMMC. Instance observations stay intact across rows while an increasing share of historical links is invalidated. ∆ is CoWeave minus GMT (causal) at the same fraction, averaged over three seeds (%).                          
+
+> G-IDF1 ↑
+> Invalid links Independent GMT (causal) CoWeave ∆
+> 0% default 68.8 72.9 80.5 +7.6 10% 68.8 71.4 80.0 +8.6 20% 68.8 69.4 79.4 +10.0 30% 68.8 67.6 78.6 +11.0 40% 68.8 65.8 77.6 +11.8
+
+Table S8. Arrival outcomes by evidence condition on MT-MMC. Correct, wrong, and new/unresolved shares (%) partition all arrivals within each stratum, pooled over three training seeds, including the 431 completely symmetric arrivals across 7 episodes.                                                      
+
+> Condition and method Correct ↑Wrong ↓New/unres. ↓
+> Reliable relations and clear instance detail
+> GMT (causal) 89.7 3.2 7.1
+> CoWeave (ours) 95.6 1.2 3.2
+> ∆+5.9 −2.0 −3.9
+> Shared group and weak instance detail
+> GMT (causal) 65.4 12.3 22.3
+> CoWeave (ours) 84.8 3.3 11.9
+> ∆+19.4 −9.0 −10.4
+> Reappearance after group separation
+> GMT (causal) 59.5 15.4 25.1
+> CoWeave (ours) 84.1 3.6 12.3
+> ∆+24.6 −11.8 −12.8
+> Invalid relations and valid instance evidence
+> GMT (causal) 51.6 21.3 27.1
+> CoWeave (ours) 83.2 3.9 12.9
+> ∆+31.6 −17.4 −14.2
+> Complete symmetry (431 arrivals)
+> GMT (causal) 0.0 0.0 100.0
+> CoWeave (ours) 0.0 0.0 100.0
+> ∆0.0 0.0 0.0
+
+4.3 to 8.7 points overall. In main-paper Table 3, reassigning whole tracklets at once under the same reader, budget, and emission rule reaches 78.6 G-IDF1, 3.1% wrong arrivals, and 78.4% P30 , confirming that record-level revision adds 1.9 G-IDF1 and 3.7 P30 points beyond tracklet-level correc-tion. Under a shared storage cap, reader, and matcher in Ta-ble S10(a), retaining records by predicted future decision risk per byte outperforms the alternative policies. When every policy receives identical incoming records and read budgets, CoWeave retention reaches 80.5 G-IDF1, beating the strongest G-IDF1 alternative (diverse retention, 72.7) by 7.8 points and the strongest P30 alternative (task-aware in-dependent retention) by 11.7 points. Counterfactual interventions on frozen snapshots in Ta-ble S10(b) confirm that relational gains come from linking the right identities rather than from link count alone. Start-ing every branch from identical stored records, ownership distributions, candidates, hypothesis beams, and the frozen decision pools of Section S5, the no-operation control re-produces the valid-relation row exactly. Degree-preserving permutation keeps each record’s link count and time eligi-bility while rewiring which identities support each other, lowering P30 by 5.1 points and matching the 5.1-point drop from zeroing relational support altogether. 
+
+## S4. Decision and evidence definitions 
+
+Figure S1 traces the worked example of main-paper Fig-ure 2 across immutable source storage, post-emission own-ership revision, and shared-budget reads. This section com-pletes the constraints, fresh-identity naming, decision loss, and search limits behind that example. 
+
+Historical compatibility. When one frame contains sev-eral people, their records can contribute relational context but must never merge into a single person. Let Ihist  
+
+> t
+
+denote the pairs of historical records that cannot depict the same person after duplicate merging. Attention normalizes within each nonempty source u so reading further sources leaves earlier weights unchanged, and the compatibility mask ze-roes equal-identity relational terms on incompatible pairs: 
+
+X
+
+> r∈R u
+
+αir = 1 , κrs (j, k ) = 
+
+(
+
+0, (r, s ) ∈ I hist  
+
+> t
+
+, j = k, 
+
+1, otherwise .
+
+(S1) Here αir ≥ 0, an empty source contributes zero, and 
+
+κrs (j, j ) = 0 excludes an incompatible pair even when both of its ownership marginals assign positive mass to identity 
+
+j.
+
+Fresh identities and unresolved actions. Comparing joint hypotheses that introduce new people requires remov-ing label-permutation duplicates and decomposing search across unrelated arrivals. For nt current observations, fresh labels Bt = {ν1, . . . , ν nt } are disjoint from estab-lished identities Jt, and every fresh-identity group is named 4Table S9. Single-component replacements at the fixed 32-unit budget on MTMMC. Each row replaces one mechanism of CoWeave while keeping all other parts and the front end unchanged. Means over three training seeds (%). 
+
+Configuration G-IDF1 ↑ Correct ↑ Wrong ↓ New/unres. ↓ P30 ↑
+
+Full CoWeave 80.5 86.5 2.5 11.0 82.1 
+
+Fixed retrieval 79.2 84.5 3.3 12.2 77.8 Zero relational support 77.1 83.7 3.5 12.8 77.0 Fixed record ownership 76.5 82.0 3.8 14.2 74.9 Without instance detail 74.4 81.4 4.5 14.1 73.4 Table S10. Memory retention policies and counterfactual relation interventions on MTMMC. Means over three training seeds (%) over the shared arrival cohort. (a) Retention policies under a common storage cap, reader, and matcher. (b) Relation configurations evaluated from identical snapshots, reads, and frozen decision pools. 
+
+Retention policy G-IDF1 ↑ Correct ↑ Wrong ↓ New/unres. ↓ P30 ↑
+
+(a) Fixed reader, matcher, and storage capacity 
+
+Recent 72.1 74.2 6.9 18.9 65.8 Diverse 72.7 75.9 6.5 17.5 68.4 Task-aware independent 72.1 76.5 5.8 17.7 70.4 
+
+CoWeave (ours) 80.5 86.5 2.5 11.0 82.1 Relation configuration HOTA ↑ P10 ↑ P20 ↑ P30 ↑ R30 ↑
+
+(b) Fixed source contents, reads, and feasible decisions 
+
+Original valid relations 69.3 84.6 83.1 82.1 94.9 
+
+No-operation control 69.3 84.6 83.1 82.1 94.9 
+
+Degree-matched relation permutation 67.1 80.8 78.6 77.0 92.1 Zero relational support 66.1 80.8 78.6 77.0 91.9  
+
+> a
+
+Write once, with provenance b Content fixed, owner revisable c One read, distinct support            
+
+> u1
+> u2
+> encoder  zr
+> πr
+> key u(r)= u2
+> record r
+> two people, one stored copy
+> xy
+> u2
+> stored once, linked to both
+> source record πrbefore after c12
+> u1
+> u2
+> u3
+> ABunknown
+> relation validity vrs (t)
+> AB
+> walking together
+> AB
+
+×                 
+
+> after a split
+> xy
+> u2Φu2:x7→ A
+> Φu2:y7→B
+> each read source fills one cell
+> u2xy
+> u4yC(S)≤Cmax
+> learned (main paper, Sec. 3.6)
+> fθ, g θ: support validity head: vrs
+> bV: read value
+
+Figure S1. Immutable source storage, revisable ownership, and shared read accounting. (a) Each historical source is encoded once into records storing its source key u(r), descriptor zr , and ownership distribution πr , so co-occurring people share one stored source without duplication. (b) Raw record content remains locked (padlocks), whereas πr shifts across identities as later views arrive (before and after camera c12) and relation validity vrs (t) decays after a group splits. (c) Reading u2 once supplies distinct candidate-conditioned support to x and y while charging a single unit toward C(S) ≤ Cmax . Identities (A = GT 113, B = GT 026), read set, and budget match the worked example of main-paper Figure 2. 
+
+canonically by its smallest observation index: 
+
+H(i) = νb =⇒ b = min {k : H(k) = νb}. (S2) Restricting Ht to canonical names prevents relabeled dupli-cates from inflating new-identity probability mass. Emitted decisions obey the same feasibility rules on committed la-bels, while unresolved outputs ( ⊥) carry no shared identity 5label. A true identity absent from the candidate set counts as a retrieval miss and is never supervised as a fresh birth. To allow independent solving across components, am-biguity components include an edge for every observation pair permitted to share a fresh label alongside shared histor-ical candidates, incompatibilities, and active relations. Be-cause these fresh-group edges keep every admissible multi-view birth within one component and canonical names use global observation indices, fresh labels never cross compo-nent boundaries. The relabeling match σ in Eq. S3 there-fore separates across components because groups in distinct components share no observation, combining local optimal relabelings into the exact global loss so two views of one new person cannot split into two zero-cost births. 
+
+Read-value regression target. To select sources that change emitted decisions, the reader is supervised by the actual loss drop under the online solver. On each training prefix, adding an eligible source u yields a target equal to the realized decrease in Eq. S3 under identical candidates, action costs, and beam widths, while candidate-expansion actions are charged separately and shared across both sides of subsequent read comparisons. Squared-loss regression estimates the conditional mean of this drop across training episodes. With exact conditional posteriors and minimum-risk decisions, the tower property makes the expected value of information nonnegative, but finite beam search can pro-duce negative realized drops on individual steps, so online retrieval reads only sources with positive predicted value. 
+
+Shared decision loss. Let di = D(i) and hi = H(i) de-note the emitted action and hypothesized label of observa-tion i, with established identities in Jt compared directly and fresh groups in Bt matched one-to-one by σ using dis-tinct dummy labels for unmatched groups. The identity de-cision loss minimizes over σ:
+
+L(D, H ) = min 
+
+> σ
+
+X
+
+> i
+
+ℓ(di, h i; σ),ℓ(di, h i; σ) = 
+
+
+
+λU , di = ⊥,λW , di ∈ J t, d i̸ = hi,λB , di ∈ B t, σ (di)̸ = hi,
+
+0, otherwise .
+
+(S3) Setting λW = 1 for a wrong continuation, λB = 0 .5 for an unmatched fresh identity, and λU = 0 .35 for an unre-solved output aligns decision emission, read-value supervi-sion, and retention risk under one cost function. 
+
+Hypothesis and decision searches. All matched com-parisons share three search limits that keep joint infer-ence within the step budget. Each observation retains its 32 highest-scoring admissible historical candidates plus                   
+
+> Table S11. Candidate and hypothesis-beam coverage over evaluable MTMMC arrivals. Candidate coverage is the share of arrivals whose true identity survives the 32-candidate cap, and correct-hypothesis coverage is the share whose true joint assign-ment survives the width-16 beam. All methods start from the same generated candidates, and coverage counts those each method re-tains for its search. Full-cohort G-IDF1 is shown alongside (%).
+> Search coverage Outcome Configuration Candidate ↑Correct hypothesis ↑
+> Full-cohort G-IDF1 ↑
+> Independent 89.9 83.8 68.8 GMT (causal) 92.0 86.9 72.9
+> CoWeave (ours) 96.9 95.1 80.5
+> ∆+4.9 +8.2 +7.6
+
+canonical fresh-group actions. A width-16 hypothesis beam then extends observations in canonical order, enforces in-compatibilities, scores completed factors, and breaks ties canonically. Scores are normalized over retained com-plete hypotheses as PS (H) ∝ exp( F (H; S)/T ), with tem-perature T > 0 fitted by development-set negative log-likelihood on covered examples and frozen before testing, while uncovered arrivals remain in full-cohort evaluation as search-coverage misses. Table S11 checks whether these finite limits bottleneck accuracy. In Table S11, CoWeave keeps the true identity among its 32 retained candidates at 96.9% of evaluable arrivals and preserves the true joint assignment inside its width-16 beam at 95.1%, compared with 92.0% and 86.9% for causal GMT from the same initial candidate pool. At the same search limits, fewer CoWeave arrivals are lost to the finite search. Given PS (H), a width-8 decision beam extends partial decisions with admissible established IDs, canonical fresh groups, or unresolved outputs ( ⊥), ranking partial prefixes by posterior expected loss with unassigned observations treated as unresolved. The lowest-risk completed decision in the beam defines DS before and after every read, and the same decoder estimates future query risk during memory retention in Eq. S4. 
+
+## S5. Online updates, computation, and paired replay 
+
+Because the source bank stores each historical observation once and never rewrites its content, revising ownership πr
+
+or relation validity vrs (t) changes only how stored evidence is weighted at later arrivals, never past sensor payloads or already emitted identities. This section gives the online up-date loop, its cost, training, and the counterfactual controls, and ends with the paired replay of 100 ownership errors cited in the main paper (Section S5.5). 6S5.1. State and update order 
+
+Keeping source payloads, instance ownership, context va-lidity, and decision logs separate allows error auditing across four distinct causes, namely unavailable evidence, candidate truncation, uncertain ownership, and stale rela-tions. Specifically, a source key binds raw content to its representation version, an instance record stores the obser-vation key, descriptor, candidate support, and πr , a context record stores supporting instances, relation type, validity 
+
+vrs (t), and update time, and an emitted decision logs its ac-tion, candidate set, source dependencies, and emission time. Every online decision step executes eight operations in order and emits its output before mutating memory state: 1. Ingest the current observations and all historical sources encoded by the decision time. 2. Generate candidates from resident identity summaries and the admissible source directory, logging candidate truncation separately from assignment decisions. 3. Form ambiguity components from shared historical can-didates, incompatibilities, active relations, and admis-sible fresh-identity pairs using global canonical fresh labels, and run the width-16 hypothesis beam of Sec-tion S4 with πr and vrs (t) fixed for the whole read loop of this step. 4. Normalize hypothesis posteriors, run the width-8 deci-sion beam over committed and unresolved actions under Eq. S3, enumerate accessible unread sources, and charge directory expansion to the shared budget. 5. Rank unread sources by predicted loss reduction per in-cremental cost, skipping any source that exceeds the re-maining budget or becomes available after the deadline. 6. Read the top-ranked source once, route its records to all affected components, update hypothesis posteriors and minimum-loss decisions within the same beam limits, and rescore remaining unread sources while keeping πr
+
+fixed within the step. 7. Terminate retrieval once no admissible source has posi-tive predicted value, the budget is exhausted, or the dead-line arrives, and emit the lowest-loss completed decision in the beam, including any unresolved outputs. 8. Revise ownership and relation validity after emission. New records take the posterior marginal of main-paper Eq. 7, re-read historical records recompute πr from their deduplicated factor logs, dependent resident summaries are refreshed so future base scores never double-count revised records, the storage cap is enforced, and the de-cision is logged without relabeling earlier outputs. Because all active people draw from one shared step bud-get, reading a multi-person source once serves every person in it at a single read cost. Similarly, tagging each logged factor with its identifier and representation version lets πr
+
+be recomputed after updates with each factor counted once. Step 8 bounds memory within M bytes, where bytes( A)
+
+sums unique sources, keys, descriptors, ownership states, retained relations, and indexes across retained subset A, by minimizing expected future decision risk: 
+
+A∗ = arg min  
+
+> A:bytes( A)≤M
+
+EQ∼bpt [ρQ(A)] . (S4) Here ρQ(A) is the model-estimated minimum decision risk on query Q using retained state A, and bpt predicts upcom-ing identity queries from training statistics and causal his-tory without accessing future test frames. Rather than keep-ing the most recent or most similar records, greedy pruning evicts the source bundle with the smallest predicted risk in-crease per byte recovered, removing its dependent records together and rescoring remaining bundles after each evic-tion. 
+
+S5.2. Computational cost 
+
+For an ambiguity component of n observations with at most 
+
+k candidates each, NH retained hypotheses, and r records exposed by a read source, scoring instance terms takes 
+
+O(NH nr ) operations and relational pair terms take up to 
+
+O(NH n2r2). Hypothesis-independent compatibility values are cached within the step and charged in the budget log. Because pairwise relational terms prevent linear-assignment reduction, small components use exact enumer-ation whereas larger ones use the width-16 beam under identical feasibility constraints, logging search truncation separately from scoring errors. Storage decomposes into 
+
+Msource + Minstance + Mownership + Mrelation + Mindex ,and refreshing summaries from the factor log in a single pass avoids multiplying an observation repeatedly across re-visions. Reported mean and P95 step latencies include all work inside the online boundary, covering feature extraction or decoding where applicable, directory lookup, read-value selection, source retrieval, joint scoring, and post-emission state updates. 
+
+S5.3. Learning and calibration 
+
+Training episodes run on causal observation prefixes so ground-truth identities supervise assignment likelihood and read-value targets only after candidate sets are constructed. Candidate misses and beam-pruned true assignments mask the assignment-likelihood term during training while re-maining in test-time full-cohort scoring, and fresh-label su-pervision applies only to genuine first appearances. Ownership and relation validity receive separate super-vision because co-walking people can form a valid group while their individual identities remain uncertain, and a sub-sequent split invalidates their group link without altering who appeared in earlier views. Ambiguous relation pairs are masked during training, and calibration temperature T
+
+is fitted on disjoint development sequences under fixed de-cision costs, following standard confidence calibration [3] and selective prediction [2]. 7S5.4. Counterfactual controls and paired intervals 
+
+To prevent repeated reads of one source from double-counting its evidence during ownership updates, prove-nance keys keep base summaries and retrieved source de-tails in disjoint feature slots. For memory state Mt and factor-update operator U , replaying an active factor e with the same identifier and version is idempotent: 
+
+U (U (Mt, e ), e ) = U (Mt, e ). (S5) Re-accessing the source still incurs its online read cost, while U rebuilds πr from the deduplicated factor log in-stead of treating a prior posterior as fresh evidence, and con-firmed split relations remain negative examples for validity training. This deterministic state log supports the counterfactual branches of Table S10. Replaying the unmodified tracker reproduces its exact output stream and cost log. In Ta-ble S10(b), all relation branches fork from the same causal snapshot at each evaluated step with identical source con-tents, read paths, ownership, ambiguity components, candi-dates, and width-16 hypothesis beams. Degree-preserving permutation rewires relational links while preserving node and edge counts, degree sequence, and time eligibility (re-taining snapshots that lack a nontrivial valid permutation), and zeroing sets relational weights to zero along the identi-cal read path. Freezing only the hypothesis beam would still let al-tered relational scores change which partial decisions sur-vive the width-8 decision beam. Before comparing relation branches at a snapshot, we therefore run each branch’s de-cision beam on the shared inputs, take the union of their feasible completed decisions plus the all-unresolved and all-fresh-identity actions, and freeze this common pool without ground truth or future frames. Scoring every branch over the identical pool under Eq. S3 with canonical tie-breaking rules out decision-beam pruning as a confound, with shared pool construction and branch-specific rescoring logged un-der the declared budget. In contrast, end-to-end ablations run independent branch streams, and Table S10(a) replays one fixed query stream across retention policies so a differ-ence between policies cannot come from the reader. For the MTMMC intervals in Table S14, we draw 10,000 paired bootstrap resamples over the 30 test episodes with shared episode keys across methods, recomputing global sufficient statistics, nonlinear G-IDF1 and HOTA, and the four-cell reader–matcher interaction within each resample. Thresholds and stopping rules are set on development data only. Decision and sequence logs also attribute each error to an evicted distinguishing detail, a pruned true candidate, misscored accessible evidence, or a relation that survives a group split. 
+
+S5.5. Paired replay after an ownership error 
+
+Uninterrupted persistence Pk assigns zero to any arrival that starts wrong, so it cannot reveal whether a tracker stays trapped in an identity swap or recovers once clearer views arrive. The paired replay in Table S12 measures post-error recovery directly. Each replay event starts two branches from the identical state snapshot of the common reference tracker right after an erroneous ownership update, sharing the exact historical source bank, mistaken ownership state, and future observation schedule. Identity anchors are fixed from the prefix before the error, and ground truth is used only by the evaluator to check whether the original anchored identity returns, never exposed to either tracker branch. Both branches run the same reader, shared budget, source bank, and relation-validity update rule, differing solely in whether pre-error ownership can be revised. The frozen branch locks existing ownership distributions at the erroneous snapshot while assigning insertion-time marginals to later records (unlike the fixed-ownership abla-tion of Table S9, which freezes every record from sequence start), whereas the revisable branch recomputes πr when-ever a source is re-read, and a no-operation check confirms identical starting states. A recovery counts only when the tracker emits a continuation of the original anchored iden-tity, so following a distractor, shifting boxes, assigning a fresh label, or abstaining does not count, and missed pre-dictions at horizon h count as new/unresolved. Across 100 erroneous-ownership events with complete follow-up to h = 30 subsequent observations in Ta-ble S12(a), revisable ownership restores the original iden-tity at least once in 75 cases after a median of 5 steps, and 69 cases (92% of those recovered) retain it at h = 30 , while 6 lose it again before h = 30 and 25 never return. Neither frozen ownership nor its no-operation check recovers any event. Table S12(b) evaluates revision safety on 200 snap-shots that start with correct ownership under the same two branches, where revision breaks 2 continuations (1.0%) and leaves all other outcomes unchanged. 
+
+## S6. Training, intervals, transfer, and sensitivity 
+
+Table S13 lists the search settings shared by the three train-ing seeds and the training curves of the relation-validity loss, the read-value ranking loss, and development G-IDF1. In Table S14, every interval for a difference between CoWeave and causal GMT excludes zero, on MTMMC and on the three other datasets, whereas both reader– matcher interaction intervals include zero. On WILD-TRACK, MMPTrack, and DIVOTrack, the intervals use the three paired seed differences with two degrees of freedom. In Table S15, CoWeave (80.5 G-IDF1 from the causal RGB stream alone) surpasses both MTMMC reference trackers that access richer inputs, OCMCTrack [9] with scene geometry and lifted multicuts [7] with future track-8Table S12. Paired replay of post-error recovery and revision safety at horizon h = 30 . Both branches start from identical snapshots and process identical future observations under the same reader, budget, and relation-validity rule, differing only in whether ownership is revisable. (a) 100 snapshots starting from an ownership error (counts equal percentages). (b) 200 snapshots starting with correct ownership, where Newly broken counts continuations that revision breaks against the frozen branch. ∆ is revisable minus frozen ownership. 
+
+Branch Original identity ↑ Wrong identity ↓ New/unresolved ↓ Newly broken ↓
+
+(a) 100 events that start from an erroneous ownership snapshot 
+
+Frozen ownership 0 78 22 –Frozen, no-operation replay 0 78 22 –
+
+Revisable ownership 69 15 16 –
+
+∆ +69 −63 −6
+
+(b) 200 events that start from correct ownership 
+
+Frozen ownership 190 4 6 0Revisable ownership 188 6 6 2
+
+∆ −2 +2 0 +2Table S13. Shared solver settings and multi-seed training progression. Left: default search limits and unresolved cost λU from Section S4, shared by all three training seeds, with one checkpoint per seed and no overlap between training, development, and test sequences. Right: relation-validity binary cross-entropy (BCE), read-value ranking loss, and development G-IDF1 (%) across training progress, shown as three-seed means with standard deviations in grey. 
+
+Setting Value 
+
+Independent training seeds 3Candidate limit 32 Hypothesis beam 16 Decision beam 8Unresolved cost λU 0.35 
+
+Progress (%) Validity BCE ↓ Ranking loss ↓ Dev. G-IDF1 ↑
+
+0 0.6918 ±0.003 0.9977 ±0.003 69.1 ±0.07 
+
+25 0.3833 ±0.001 0.6139 ±0.004 75.2 ±0.17 
+
+50 0.2455 ±0.002 0.3581 ±0.003 78.5 ±0.06 
+
+75 0.1853 ±0.003 0.2783 ±0.002 80.2 ±0.17 
+
+100 0.1681 ±0.002 0.2481 ±0.003 80.7 ±0.13 
+
+Table S14. Paired 95% confidence intervals for main CoWeave gains and reader–matcher interactions. MTMMC intervals use 10,000 paired bootstrap resamples over the 30 test episodes, recomputing each interaction from its four cells. External G-IDF1 intervals on WILDTRACK, MMPTrack, and DIVOTrack use paired differences across the three training seeds ( ¯d ± t0.975 ,2sd/√3). Entries are percentage points computed from unrounded means, which may differ by 0.1 from differences of rounded table entries. 
+
+Quantity Estimate 95% interval Excludes zero 
+
+CoWeave − GMT (causal) on MTMMC 
+
+G-IDF1 +7.57 [+6.57, +8.68] ✓
+
+Correct +8.67 [+7.19, +10.15] ✓
+
+Wrong −3.41 [−3.73, −3.09] ✓
+
+P30 +15.04 [+13.23, +16.77] ✓
+
+CoWeave − GMT (causal) on other datasets 
+
+WILDTRACK G-IDF1 +4.60 [+3.46, +5.74] ✓
+
+MMPTrack G-IDF1 +7.40 [+6.90, +7.90] ✓
+
+DIVOTrack G-IDF1 +6.20 [+4.71, +7.69] ✓
+
+Reader × matcher interaction on MTMMC 
+
+G-IDF1 +0.88 [−1.21, +2.89] no 
+
+P30 +1.34 [−1.62, +4.20] no 
+
+lets. Across WILDTRACK, MMPTrack, and DIVOTrack in Table S16, CoWeave leads all five baselines on every accu-racy metric under the unchanged MTMMC protocol, with scene views in Sections S9–S11 and per-seed counts in Sec-tion S7. Over causal GMT, CoWeave raises G-IDF1 by 4.6 to 7.4 points, HOTA by 4.9 to 6.8 points, and P30 by 9.7 to 15.6 points while lowering wrong arrivals to 3.1% to 4.0%, about half of causal GMT’s 7.0% to 7.8%. Single-factor sweeps across all decision and search hy-perparameters in Table S17 keep CoWeave at or above 77.0 G-IDF1 and 77.0% P30 on MTMMC, above causal GMT’s default 72.9 G-IDF1 and 67.0% P30 . Varying unresolved cost λU , fresh-label cost λB , relational weight λrel , temper-ature T , candidate cap, and beam widths one at a time gives the lowest scores at the lowest λrel and the tightest candi-9Table S15. Comparison on MTMMC with trackers that use inputs beyond the causal RGB stream. CoWeave uses only the causal RGB stream, whereas the reference methods add scene ge-ometry or future tracklets. All scores are G-IDF1 on the MTMMC test episodes under the protocol of Section S1; the citations iden-tify the methods.            
+
+> Method Input G-IDF1 ↑
+> Same causal RGB stream
+> GMT (causal) Same RGB observations 72.9
+> CoWeave (ours) Same RGB observations 80.5
+> Additional information
+> OCMCTrack Additional geometry 76.0 Lifted multicut Future tracklets 78.7
+
+date cap, which restrict the evidence that separates compet-ing people. 
+
+## S7. External per-seed results and GMT proto-col check 
+
+Across WILDTRACK, MMPTrack, and DIVOTrack in Ta-bles S18–S20, CoWeave outperforms causal GMT on every training seed over fixed arrival cohorts, with sample stan-dard deviations at or below 0.8. Specifically, Table S18 re-ports the three-seed means and standard deviations behind main-paper Table 1 and Table S16, Table S19 lists G-IDF1 and P30 for each paired seed, and Table S20 provides the fixed arrival denominators ( N30 = 984 , 5,136 , and 3,012 )and integer success counts, for mean gains over causal GMT of 4.6–7.4 G-IDF1 and 9.7–15.6 P30 points. To check that causal GMT’s scores in main-paper Table 1 do not stem from a weak reproduction, Table S21 evaluates our GMT implementation under the original GMT protocol and CVIDF1 metric [11]. Across three runs, reproduced scores stay within 0.2 points of the published numbers (71 .8 ± 0.3 versus 72 .0 on WILDTRACK and 73 .3 ± 0.4
+
+versus 73 .2 on DIVOTrack), so the lower GMT scores in main-paper Table 1 reflect the causal shared-budget setting rather than the reproduction. 
+
+## S8. Cross-camera views and occlusions in MT-MMC 
+
+Figure S2 follows two annotated identities across three cam-eras of sequence s16, threading each person’s ground-truth crops along one continuous yarn. Across stairwell, corri-dor, and landing views, viewpoint, scale, railing occlusion, and the gap between observations all change from camera to camera. Beyond sequence s16, MTMMC spans warehouses, parking areas, offices, and storage aisles where shelving, vehicles, and desks partially occlude pedestrians while co-walking groups enter cameras side by side. Figure S3 illus-trates eight camera views from sequences s16 and s17. 
+
+## S9. Shared groups and scale changes in WILD-TRACK 
+
+Figure S4 shows how overlapping outdoor views in WILD-TRACK can still leave an arrival ambiguous. At one syn-chronized instant across cameras C1, C2, and C3, GT 0 and GT 1 walk side by side while GT 21 walks alone, so shared proximity supports both pairings of the co-walking pair equally while large cross-view scale changes strain ap-pearance descriptors. 
+
+## S10. Indoor viewpoints and occlusions in MMPTrack 
+
+In the Industry and Lobby environments of MMPTrack shown in Figure S5, machinery, furniture, and tight indoor corridors repeatedly occlude body parts and alter apparent pose across views. 
+
+## S11. Viewpoint and scene variation in DIVO-Track 
+
+Figure S6 shows the Circle, Shop, and Side environments of DIVOTrack, spanning open pedestrian plazas and a multi-camera indoor mall whose views differ in camera elevation, person scale, crowd overlap, and background. 
+
+## References 
+
+[1] Tatjana Chavdarova, Pierre Baqu´ e, St´ ephane Bouquet, An-drii Maksai, Cijo Jose, Timur Bagautdinov, Louis Lettry, Pascal Fua, Luc Van Gool, and Franc ¸ois Fleuret. WILD-TRACK: A multi-camera HD dataset for dense unscripted pedestrian detection. In IEEE Conference on Computer Vi-sion and Pattern Recognition (CVPR) , pages 5030–5039, 2018. [2] Yonatan Geifman and Ran El-Yaniv. SelectiveNet: A Deep Neural Network with an Integrated Reject Option. In Pro-ceedings of the 36th International Conference on Machine Learning , pages 2151–2159, 2019. [3] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. On Calibration of Modern Neural Networks. In Proceedings of the 34th International Conference on Machine Learning ,pages 1321–1330, 2017. [4] Xiaotian Han, Quanzeng You, Chunyu Wang, Zhizheng Zhang, Peng Chu, Houdong Hu, Jiang Wang, and Zicheng Liu. MMPTRACK: Large-scale densely annotated multi-camera multiple people tracking benchmark. In IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) , pages 4849–4858, 2023. [5] Shengyu Hao, Peiyuan Liu, Yibing Zhan, Kaixun Jin, Zuozhu Liu, Mingli Song, Jenq-Neng Hwang, and Gaoang Wang. DIVOTrack: A Novel Dataset and Baseline Method for Cross-View Multi-Object Tracking in DIVerse Open Scenes. International Journal of Computer Vision , 132(4): 1075–1090, 2024. [6] Jonathon Luiten, Aljoˇ sa Oˇ sep, Patrick Dendorfer, Philip Torr, Andreas Geiger, Laura Leal-Taix´ e, and Bastian Leibe. HOTA: A higher order metric for evaluating multi-object 
+
+10 Table S16. Full metric comparison on WILDTRACK, MMPTrack, and DIVOTrack under the unchanged MTMMC protocol. 
+
+Entries report three-seed means (%), mean online step duration in milliseconds, and ∆ as CoWeave minus GMT (causal). R30 = P30 /P 0,where P0 equals the Correct arrival share. 
+
+Dataset and method G-IDF1 ↑ HOTA ↑ Correct ↑ Wrong ↓ New/unres. ↓ P30 ↑ R30 ↑ ms 
+
+WILDTRACK 
+
+Independent 65.0 54.9 64.8 9.6 25.6 50.7 78.3 40.8 DyGLIP 67.9 56.6 65.5 8.8 25.8 54.3 82.9 39.3 ReST 68.4 58.2 68.8 8.1 23.1 59.1 85.9 37.8 MCTR 69.1 59.7 70.9 7.2 21.9 58.9 83.1 50.2 GMT (causal) 70.2 60.3 74.6 7.0 18.4 63.5 85.1 42.8 
+
+CoWeave (ours) 74.8 65.2 80.2 3.4 16.4 73.2 91.2 47.1 
+
+∆ +4.6 +4.9 +5.6 −3.6 −2.0 +9.7 +6.1 
+
+MMPTrack 
+
+Independent 61.9 52.2 61.1 9.9 28.9 47.7 78.1 39.6 DyGLIP 63.9 54.4 63.8 9.3 26.9 51.6 80.9 39.2 ReST 65.8 55.6 64.6 8.5 26.9 55.4 85.9 37.6 MCTR 66.1 57.5 68.1 7.7 24.2 56.2 82.5 49.1 GMT (causal) 66.6 57.6 70.7 7.3 22.0 59.9 84.7 42.7 
+
+CoWeave (ours) 74.0 64.4 81.0 3.1 15.9 75.5 93.2 46.2 
+
+∆ +7.4 +6.8 +10.3 −4.2 −6.1 +15.6 +8.5 
+
+DIVOTrack 
+
+Independent 58.5 50.2 58.2 10.8 31.0 44.6 76.7 40.7 DyGLIP 61.0 51.4 59.8 9.8 30.4 47.2 79.0 39.4 ReST 61.8 52.9 62.0 9.2 28.8 51.6 83.2 38.1 MCTR 62.6 55.6 63.3 8.4 28.3 54.6 86.3 50.6 GMT (causal) 63.1 54.6 67.4 7.8 24.8 56.0 83.1 42.5 
+
+CoWeave (ours) 69.3 60.8 74.0 4.0 22.0 68.3 92.3 46.4 
+
+∆ +6.2 +6.2 +6.6 −3.8 −2.8 +12.3 +9.2 Table S17. One-factor hyperparameter sensitivity of CoWeave on MTMMC. Each row varies one decision or search hyperparameter while holding all others at their defaults (shaded), reporting setting value: G-IDF1 / P30 (%). 
+
+Setting Value: G-IDF1 / P30 
+
+λU 0.1: 79.1 / 80.3 0.2: 80.3 / 81.8 0.35: 80.5 / 82.1 0.5: 80.3 / 81.8 0.7: 79.9 / 81.3 
+
+λB 0.1: 78.3 / 79.3 0.25: 80.1 / 81.6 0.5: 80.5 / 82.1 1: 80.0 / 81.4 2: 78.6 / 79.6 
+
+λrel 0.1: 77.0 / 77.0 0.25: 79.3 / 80.4 0.5: 80.2 / 81.7 1: 80.5 / 82.1 2: 80.1 / 81.5 Temperature T 0.25: 79.0 / 80.2 0.5: 80.2 / 81.7 1: 80.5 / 82.1 1.5: 80.3 / 81.8 2: 79.9 / 81.4 Candidate limit 8: 77.6 / 77.7 16: 79.6 / 80.7 32: 80.5 / 82.1 48: 80.3 / 81.8 64: 79.9 / 81.3 Hypothesis beam 4: 77.8 / 78.6 8: 79.6 / 81.0 16: 80.5 / 82.1 24: 80.3 / 81.9 32: 80.0 / 81.5 Decision beam 2: 78.3 / 78.9 4: 79.8 / 81.0 8: 80.5 / 82.1 12: 80.4 / 81.9 16: 80.1 / 81.5 tracking. International Journal of Computer Vision , 129(2): 548–578, 2021. [7] Duy M. H. Nguyen, Roberto Henschel, Bodo Rosenhahn, Daniel Sonntag, and Paul Swoboda. LMGP: Lifted multicut meets geometry projections for multi-camera multi-object tracking. In IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 8856–8865, 2022. [8] Ergys Ristani, Francesco Solera, Roger Zou, Rita Cucchiara, and Carlo Tomasi. Performance measures and a data set for multi-target, multi-camera tracking. In Computer Vision – ECCV 2016 Workshops , pages 17–35, 2016. [9] Andreas Specker. OCMCTrack: Online multi-target multi-camera tracking with corrective matching cascade. In 
+
+IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW) , pages 7236–7244, 2024. [10] Sanghyun Woo, Kwanyong Park, Inkyu Shin, Myungchul Kim, and In So Kweon. MTMMC: A large-scale real-world multi-modal camera tracking benchmark. In IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pages 22335–22346, 2024. [11] Yihao Zhen, Mingyue Xu, Qiang Wang, Baojie Fan, Ji-ahua Dong, Tinghui Zhao, and Huijie Fan. GMT: Effec-tive global framework for multi-camera multi-target track-ing. In IEEE/CVF Conference on Computer Vision and Pat-tern Recognition (CVPR) , pages 28201–28210, 2026. 
+
+11 c03 STAIRWELL c08 STAIR LANDING c12 CORRIDOR         
+
+> View
+> 113 113 113 GT 113 GT 067
+> +63 fr f1370 f1433
+> +57 fr f1011 f1068
+> +3,536 fr f2008 f5544
+> +70 fr f3609 f3679
+> +46 fr f3291 f3337
+> +2,211 fr f4195 f6406
+
+Figure S2. Cross-camera continuity across three MTMMC views. Top: one frame per camera from sequence s16 showing GT 113 (person A of main-paper Figures 1–2 and Figure S1) boxed in teal. Lanes: two ground-truth crops per camera for GT 113 and GT 067 [10] with camera-local frame indices and inter-observation frame gaps (dashed gold marks the longest gap). Each yarn tracks one true identity despite changes in pose, scale, and occlusion by railings and nearby pedestrians.             
+
+> s16
+> c01 c02 c03 c04 WAREHOUSE FLOOR PARKING LOT STAIRWELL PARKING GARAGE
+> s17
+> c10 c11 c13 c15 DOUBLE -DOOR LANDING STAIR CORNER SHARED OFFICE STORAGE AISLE
+
+Figure S3. Scene and viewpoint diversity across eight MTMMC cameras. One frame per camera with ground-truth boxes [10], highlighting a single annotated identity across four views of s16 and all annotated identities with their global labels across four views of s17. Table S18. Means and sample standard deviations on WILD-TRACK, MMPTrack, and DIVOTrack. Three paired training seeds (%), with standard deviations at or below 0.8. Each P30 
+
+is evaluated over the fixed arrival denominator N30 of Table S20, shared across methods and seeds. 
+
+Dataset Method G-IDF1 (mean ±
+
+SD) 
+
+P30 (mean ± SD) WILDTRACK GMT (causal) 70.2 ± 0.36 63.5 ± 0.41 WILDTRACK CoWeave 74.8 ± 0.44 73.2 ± 0.53 MMPTrack GMT (causal) 66.6 ± 0.46 59.9 ± 0.46 MMPTrack CoWeave 74.0 ± 0.61 75.5 ± 0.52 DIVOTrack GMT (causal) 63.1 ± 0.36 56.0 ± 0.36 DIVOTrack CoWeave 69.3 ± 0.44 68.3 ± 0.54 
+
+12 Table S19. Per-seed G-IDF1 and P30 on WILDTRACK, MMPTrack, and DIVOTrack. Each cell reports G-IDF1 / P30 (%) for one of the three paired training seeds. 
+
+Dataset Method Seed 1 Seed 2 Seed 3 WILDTRACK GMT (causal) 70.1 / 63.11 70.6 / 63.92 69.9 / 63.52 WILDTRACK CoWeave 74.3 / 72.56 75.1 / 73.48 75.0 / 73.48 MMPTrack GMT (causal) 66.2 / 59.50 67.1 / 60.40 66.5 / 59.79 MMPTrack CoWeave 73.6 / 75.19 74.7 / 76.09 73.7 / 75.19 DIVOTrack GMT (causal) 62.8 / 55.61 63.5 / 56.11 63.0 / 56.31 DIVOTrack CoWeave 69.0 / 67.73 69.1 / 68.79 69.8 / 68.39 Table S20. Fixed arrival denominators and per-seed persistence counts on external datasets. A success requires the correct identity at arrival and throughout all 30 subsequent observations. Denominator N30 is fixed across methods and seeds, counting missed detections and unresolved outputs as failures, with P30 = 100 × Nsuccess /N 30 .
+
+Dataset All arrivals N30 
+
+GMT successes seeds 1 / 2 / 3 CoWeave successes seeds 1 / 2 / 3 WILDTRACK 1,264 984 621 / 629 / 625 714 / 723 / 723 MMPTrack 6,487 5,136 3,056 / 3,102 / 3,071 3,862 / 3,908 / 3,862 DIVOTrack 3,916 3,012 1,675 / 1,690 / 1,696 2,040 / 2,072 / 2,060 Table S21. GMT fidelity check under its original evaluation protocol. Published CVIDF1 values come from GMT [11] (Table 2), and reproduced values report means and sample standard deviations over three runs. ∆ is reproduced minus published CVIDF1 in percentage points. This protocol check is separate from the causal shared-budget G-IDF1 comparison in Table S16. 
+
+Dataset Published CVIDF1 Reproduced CVIDF1 Runs 1 / 2 / 3 ∆
+
+WILDTRACK 72.0 71 .8 ± 0.3 71.5 / 71.9 / 72.0 −0.2
+
+DIVOTrack 73.2 73 .3 ± 0.4 73.0 / 73.2 / 73.7 +0 .1              
+
+> C1 FRAME 0C2 FRAME 0C3 FRAME 0
+> View GT 0 GT 1 GT 21
+> 177 px 248 px 298 px
+> 181 px 242 px 289 px
+> 159 px 279 px 978 px
+> side by side
+
+Figure S4. Shared group context and cross-camera scale shifts in WILDTRACK. Top: frame 0 from overlapping cameras C1, C2, and C3 with ground-truth boxes for three pedestrians [1]. Lanes: per-view crops and bounding-box heights in pixels. GT 0 and GT 1 (dashed gold) overlap in every view, while a single person spans 159 to 978 pixels in height across cameras. 
+
+13 Industry       
+
+> VIEW A VIEW B VIEW C VIEW D
+> Lobby
+> VIEW A VIEW B VIEW C VIEW D
+
+Figure S5. Indoor clutter and cross-view occlusion in MMPTrack. Four synchronized camera views each from Industry and Lobby, reproduced from Figure 2 of Han et al. [4] with original ground-truth boxes and identity labels following the source panel order.                
+
+> Circle
+> VIEW 1VIEW 2VIEW 3
+> Shop
+> VIEW 1VIEW 2VIEW 3
+> Side
+> VIEW 1VIEW 2VIEW 3
+
+Figure S6. Elevation, scale, and background variation across DIVOTrack scenes. Three synchronized views each from Circle, Shop, and Side, reproduced from Figure 1 of Hao et al. [5] with original bounding boxes, identity labels, and camera identifiers. The images are from the DIVOTrack dataset collected by Zhejiang University. 
+
+14
