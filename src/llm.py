@@ -21,6 +21,7 @@ DEFAULT_GEMINI_MIN_INTERVAL_SECONDS = 4.0
 
 _LLM_RATE_LIMIT_LOCK = threading.Lock()
 _LLM_LAST_REQUEST_AT: Dict[str, float] = {}
+_LLM_EXHAUSTED_MODELS: set[str] = set()
 
 
 def resolve_max_output_tokens(default: int = DEFAULT_MAX_OUTPUT_TOKENS) -> int:
@@ -86,7 +87,8 @@ class LLMClient:
         :param base_url: API 的基础 URL
         """
         self.api_key = api_key
-        self.model = model
+        self._models = self._normalize_models(model)
+        self.model = self._models[0] if self._models else str(model or "").strip()
         self.base_url = base_url
         self._base_urls = self._normalize_base_urls([base_url])
         # 实例级别的累计统计（无需显式 reset；通常每个实验构造一个 client）
@@ -108,6 +110,65 @@ class LLMClient:
             'n': 1,
             'stream': False,
         }
+
+    @staticmethod
+    def _normalize_models(model: str | None) -> List[str]:
+        out: List[str] = []
+        for item in str(model or "").split(","):
+            candidate = item.strip()
+            if candidate and candidate not in out:
+                out.append(candidate)
+        return out
+
+    def _iter_active_models(self) -> List[str]:
+        if self._models and self.model in self._models:
+            models = list(self._models)
+        else:
+            models = self._normalize_models(self.model)
+            if models:
+                self._models = list(models)
+        if not models:
+            return [self.model]
+        with _LLM_RATE_LIMIT_LOCK:
+            exhausted = set(_LLM_EXHAUSTED_MODELS)
+        active = [m for m in models if m not in exhausted]
+        return active if active else [models[-1]]
+
+    @staticmethod
+    def _mark_model_exhausted(model_name: str) -> None:
+        if not model_name:
+            return
+        with _LLM_RATE_LIMIT_LOCK:
+            _LLM_EXHAUSTED_MODELS.add(model_name)
+
+    @staticmethod
+    def _is_daily_quota_error(exc: Exception) -> bool:
+        response = getattr(exc, "response", None)
+        status_code = getattr(response, "status_code", None)
+        if status_code != 429:
+            return False
+        response_text = ""
+        if response is not None:
+            try:
+                response_text = str(response.text or "")
+            except Exception:
+                response_text = ""
+        combined = f"{exc or ''} {response_text}".lower()
+        if any(token in combined for token in (
+            "generaterequestsperday",
+            "requests per day",
+            "perdayperproject",
+            "perday",
+        )):
+            return True
+        m = re.search(r"retrydelay[\"']?\s*[:=]\s*[\"']?(\d+(?:\.\d+)?)s", combined)
+        if m:
+            try:
+                if float(m.group(1)) > 120.0:
+                    return True
+            except Exception:
+                pass
+        return False
 
     @staticmethod
     def _normalize_base_urls(urls: List[str | None]) -> List[str]:
@@ -237,7 +298,7 @@ class LLMClient:
             except Exception:
                 response_text = ""
         combined = f"{exc or ''} {response_text}".lower()
-        if status_code == 402 or any(token in combined for token in (
+        if status_code == 402 or self._is_daily_quota_error(exc) or any(token in combined for token in (
             "insufficient_user_quota",
             "insufficient balance",
             "insufficient quota",
@@ -617,187 +678,212 @@ class LLMClient:
 
         start_time = time.time()
         request_bases = self._iter_retry_bases(total_attempts=6)
+        candidate_models = self._iter_active_models()
         last_error: Exception | None = None
-        for attempt_idx, req_base in enumerate(request_bases, start=1):
-            request_url = self._build_chat_completions_url(req_base)
-            req_payload = dict(payload)
-            if self._is_gemini_target(base_url=req_base, model=model_name):
-                # Google Gemini OpenAI 兼容层不接受 DeepSeek 私有字段及部分惩罚项/超大默认 max_tokens
-                req_payload.pop('thinking', None)
-                req_payload.pop('frequency_penalty', None)
-                req_payload.pop('presence_penalty', None)
-                if (
-                    not explicit_max_env
-                    and isinstance(req_payload.get('max_tokens'), int)
-                    and req_payload['max_tokens'] > DEFAULT_GEMINI_MAX_OUTPUT_TOKENS
-                ):
-                    req_payload['max_tokens'] = DEFAULT_GEMINI_MAX_OUTPUT_TOKENS
-            try:
-                self._wait_for_rate_limit_slot(req_base)
-                response = requests.post(request_url, headers=headers, json=req_payload, timeout=120)
-                response.raise_for_status()
+        for model_idx, raw_model in enumerate(candidate_models):
+            active_model = raw_model
+            if 'qwen3' in active_model.lower():
+                if '/think' in active_model:
+                    payload['enable_thinking'] = True
+                    active_model = active_model.replace('/think', '')
+                else:
+                    payload['enable_thinking'] = False
+                    active_model = active_model.replace('/think', '')
+            payload["model"] = active_model
+            self.model = active_model
+            has_next_model = model_idx + 1 < len(candidate_models)
+
+            for attempt_idx, req_base in enumerate(request_bases, start=1):
+                request_url = self._build_chat_completions_url(req_base)
+                req_payload = dict(payload)
+                if self._is_gemini_target(base_url=req_base, model=active_model):
+                    # Google Gemini OpenAI 兼容层不接受 DeepSeek 私有字段及部分惩罚项/超大默认 max_tokens
+                    req_payload.pop('thinking', None)
+                    req_payload.pop('frequency_penalty', None)
+                    req_payload.pop('presence_penalty', None)
+                    if (
+                        not explicit_max_env
+                        and isinstance(req_payload.get('max_tokens'), int)
+                        and req_payload['max_tokens'] > DEFAULT_GEMINI_MAX_OUTPUT_TOKENS
+                    ):
+                        req_payload['max_tokens'] = DEFAULT_GEMINI_MAX_OUTPUT_TOKENS
                 try:
-                    response_data = response.json()
-                except ValueError:
-                    print("API 响应无法解析为 JSON，原始文本预览:", response.text[:500])
-                    raise
-
-                debug_raw = os.getenv("LLM_DEBUG_RAW") == "1"
-                if debug_raw:
-                    print("[DEBUG] LLM 原始响应包:", response.text)
-
-                if isinstance(response_data, dict) and 'error' in response_data:
-                    err = response_data.get('error') or {}
-                    print("API 返回错误:", {
-                        'type': err.get('type'),
-                        'code': err.get('code'),
-                        'message': err.get('message') or err,
-                    })
-                    raise requests.exceptions.HTTPError(f"API error: {err}")
-
-                if 'choices' not in response_data or not response_data['choices']:
-                    print("API 响应不包含 choices 字段或为空：", str(response_data)[:500])
-                    raise requests.exceptions.HTTPError("API response missing choices")
-
-                choice = response_data['choices'][0] if isinstance(response_data['choices'][0], dict) else {}
-                message = choice.get('message', {}) if isinstance(choice, dict) else {}
-                content = self._extract_text_content(message.get('content'))
-                reasoning_content = self._extract_text_content(message.get('reasoning_content'))
-                refusal = str(message.get('refusal') or '').strip()
-                finish_reason = choice.get('finish_reason') if isinstance(choice, dict) else None
-
-                usage = response_data.get('usage', {})
-                prompt_tokens = usage.get('prompt_tokens', 0)
-                completion_tokens = usage.get('completion_tokens', 0)
-                total_tokens = usage.get('total_tokens', 0)
-                reasoning_tokens = 0
-                if 'completion_tokens_details' in usage:
-                    reasoning_tokens = usage['completion_tokens_details'].get('reasoning_tokens', 0)
-
-                self.tokens['prompt'] += prompt_tokens
-                self.tokens['content'] += completion_tokens - reasoning_tokens
-                self.tokens['reasoning'] += reasoning_tokens
-                self.tokens['total'] += total_tokens
-
-                try:
-                    GLOBAL_TOKENS['prompt'] += int(prompt_tokens)
-                    GLOBAL_TOKENS['thinking'] += int(reasoning_tokens)
-                    GLOBAL_TOKENS['content'] += int(completion_tokens - reasoning_tokens)
-                    GLOBAL_TOKENS['total'] += int(total_tokens)
-                except Exception:
-                    pass
-
-                try:
-                    elapsed = time.time() - start_time
-                    self._cum_time_seconds += float(elapsed)
+                    self._wait_for_rate_limit_slot(req_base)
+                    response = requests.post(request_url, headers=headers, json=req_payload, timeout=120)
+                    response.raise_for_status()
                     try:
-                        global GLOBAL_TIME_SECONDS
-                        GLOBAL_TIME_SECONDS += float(elapsed)
+                        response_data = response.json()
+                    except ValueError:
+                        print("API 响应无法解析为 JSON，原始文本预览:", response.text[:500])
+                        raise
+
+                    debug_raw = os.getenv("LLM_DEBUG_RAW") == "1"
+                    if debug_raw:
+                        print("[DEBUG] LLM 原始响应包:", response.text)
+
+                    if isinstance(response_data, dict) and 'error' in response_data:
+                        err = response_data.get('error') or {}
+                        print("API 返回错误:", {
+                            'type': err.get('type'),
+                            'code': err.get('code'),
+                            'message': err.get('message') or err,
+                        })
+                        raise requests.exceptions.HTTPError(f"API error: {err}")
+
+                    if 'choices' not in response_data or not response_data['choices']:
+                        print("API 响应不包含 choices 字段或为空：", str(response_data)[:500])
+                        raise requests.exceptions.HTTPError("API response missing choices")
+
+                    choice = response_data['choices'][0] if isinstance(response_data['choices'][0], dict) else {}
+                    message = choice.get('message', {}) if isinstance(choice, dict) else {}
+                    content = self._extract_text_content(message.get('content'))
+                    reasoning_content = self._extract_text_content(message.get('reasoning_content'))
+                    refusal = str(message.get('refusal') or '').strip()
+                    finish_reason = choice.get('finish_reason') if isinstance(choice, dict) else None
+
+                    usage = response_data.get('usage', {})
+                    prompt_tokens = usage.get('prompt_tokens', 0)
+                    completion_tokens = usage.get('completion_tokens', 0)
+                    total_tokens = usage.get('total_tokens', 0)
+                    reasoning_tokens = 0
+                    if 'completion_tokens_details' in usage:
+                        reasoning_tokens = usage['completion_tokens_details'].get('reasoning_tokens', 0)
+
+                    self.tokens['prompt'] += prompt_tokens
+                    self.tokens['content'] += completion_tokens - reasoning_tokens
+                    self.tokens['reasoning'] += reasoning_tokens
+                    self.tokens['total'] += total_tokens
+
+                    try:
+                        GLOBAL_TOKENS['prompt'] += int(prompt_tokens)
+                        GLOBAL_TOKENS['thinking'] += int(reasoning_tokens)
+                        GLOBAL_TOKENS['content'] += int(completion_tokens - reasoning_tokens)
+                        GLOBAL_TOKENS['total'] += int(total_tokens)
                     except Exception:
                         pass
 
-                    self._call_index += 1
-                    self._cum_tokens['prompt'] += int(prompt_tokens)
-                    self._cum_tokens['thinking'] += int(reasoning_tokens)
-                    self._cum_tokens['content'] += int(completion_tokens - reasoning_tokens)
-                    self._cum_tokens['total'] += int(total_tokens)
-
-                    provider = self._provider_name(req_base)
-                    header = f"[{provider}][{self.model}] 第{self._call_index}次"
-                    line_cur = (
-                        f"本次 tokens：prompt={int(prompt_tokens)}, thinking={int(reasoning_tokens)}, "
-                        f"content={int(completion_tokens - reasoning_tokens)}, total={int(total_tokens)}"
-                    )
-                    line_cum = (
-                        f"累计 tokens：prompt={self._cum_tokens['prompt']}, thinking={self._cum_tokens['thinking']}, "
-                        f"content={self._cum_tokens['content']}, total={self._cum_tokens['total']}"
-                    )
-                    line_time = (
-                        f"本次用时：{elapsed:.2f}s，"
-                        f"累计用时：{self._cum_time_seconds:.2f}s"
-                    )
-                    print(header + "\n" + line_cur + "\n" + line_cum + "\n" + line_time)
-                except Exception:
-                    pass
-
-                return {
-                    "content": content,
-                    "raw_content": message.get('content'),
-                    "reasoning_content": reasoning_content,
-                    "refusal": refusal,
-                    "finish_reason": finish_reason,
-                    "message": message,
-                    "raw_response": response_data,
-                    "tokens": {
-                        "prompt": prompt_tokens,
-                        "content": completion_tokens - reasoning_tokens,
-                        "reasoning": reasoning_tokens,
-                        "total": total_tokens
-                    }
-                }
-
-            except Exception as e:
-                last_error = e
-                if self._is_authentication_error(e):
-                    print(
-                        "LLM 鉴权失败：当前 API Key 无效或无权限，请在本地配置中更新 DeepSeek API Key 后重试。"
-                    )
-                    if hasattr(e, "response") and e.response is not None:
-                        try:
-                            print("错误详情(JSON):", e.response.json())
-                        except ValueError:
-                            try:
-                                print("错误详情(TEXT):", e.response.text[:500])
-                            except Exception:
-                                pass
-                    raise
-                if response_format is not None and self._is_structured_output_unsupported_error(e):
-                    raise
-                if self._is_non_retryable_client_error(e):
-                    print(f"LLM 请求命中不可重试客户端错误，停止重试: {e}")
-                    if hasattr(e, "response") and e.response is not None:
-                        try:
-                            print("错误详情(JSON):", e.response.json())
-                        except ValueError:
-                            try:
-                                print("错误详情(TEXT):", e.response.text[:500])
-                            except Exception:
-                                pass
-                    raise
-                if attempt_idx < len(request_bases):
-                    next_base = request_bases[attempt_idx] if attempt_idx < len(request_bases) else ''
-                    sleep_seconds = self._compute_retry_sleep_seconds(e, attempt_idx)
-                    if sleep_seconds > 0:
-                        print(
-                            f"请求失败（base={req_base}，第 {attempt_idx} 次），"
-                            f"等待 {sleep_seconds:.1f}s 后重试（next={next_base}）"
-                        )
-                    else:
-                        print(
-                            f"请求失败（base={req_base}，第 {attempt_idx} 次），"
-                            f"将回退到 {next_base}"
-                        )
-                    if hasattr(e, "response") and e.response is not None:
-                        try:
-                            print("错误详情(JSON):", e.response.json())
-                        except ValueError:
-                            try:
-                                print("错误详情(TEXT):", e.response.text[:500])
-                            except Exception:
-                                pass
-                    if sleep_seconds > 0:
-                        time.sleep(sleep_seconds)
-                    continue
-                print(f"通过 requests 调用 API 时出错: {e}")
-                if hasattr(e, "response") and e.response is not None:
                     try:
-                        print("错误详情(JSON):", e.response.json())
-                    except ValueError:
+                        elapsed = time.time() - start_time
+                        self._cum_time_seconds += float(elapsed)
                         try:
-                            print("错误详情(TEXT):", e.response.text[:500])
+                            global GLOBAL_TIME_SECONDS
+                            GLOBAL_TIME_SECONDS += float(elapsed)
                         except Exception:
                             pass
-                raise
+
+                        self._call_index += 1
+                        self._cum_tokens['prompt'] += int(prompt_tokens)
+                        self._cum_tokens['thinking'] += int(reasoning_tokens)
+                        self._cum_tokens['content'] += int(completion_tokens - reasoning_tokens)
+                        self._cum_tokens['total'] += int(total_tokens)
+
+                        provider = self._provider_name(req_base)
+                        header = f"[{provider}][{self.model}] 第{self._call_index}次"
+                        line_cur = (
+                            f"本次 tokens：prompt={int(prompt_tokens)}, thinking={int(reasoning_tokens)}, "
+                            f"content={int(completion_tokens - reasoning_tokens)}, total={int(total_tokens)}"
+                        )
+                        line_cum = (
+                            f"累计 tokens：prompt={self._cum_tokens['prompt']}, thinking={self._cum_tokens['thinking']}, "
+                            f"content={self._cum_tokens['content']}, total={self._cum_tokens['total']}"
+                        )
+                        line_time = (
+                            f"本次用时：{elapsed:.2f}s，"
+                            f"累计用时：{self._cum_time_seconds:.2f}s"
+                        )
+                        print(header + "\n" + line_cur + "\n" + line_cum + "\n" + line_time)
+                    except Exception:
+                        pass
+
+                    return {
+                        "content": content,
+                        "raw_content": message.get('content'),
+                        "reasoning_content": reasoning_content,
+                        "refusal": refusal,
+                        "finish_reason": finish_reason,
+                        "message": message,
+                        "raw_response": response_data,
+                        "tokens": {
+                            "prompt": prompt_tokens,
+                            "content": completion_tokens - reasoning_tokens,
+                            "reasoning": reasoning_tokens,
+                            "total": total_tokens
+                        }
+                    }
+
+                except Exception as e:
+                    last_error = e
+                    if self._is_authentication_error(e):
+                        print(
+                            "LLM 鉴权失败：当前 API Key 无效或无权限，请在本地配置中更新 API Key 后重试。"
+                        )
+                        if hasattr(e, "response") and e.response is not None:
+                            try:
+                                print("错误详情(JSON):", e.response.json())
+                            except ValueError:
+                                try:
+                                    print("错误详情(TEXT):", e.response.text[:500])
+                                except Exception:
+                                    pass
+                        raise
+                    if response_format is not None and self._is_structured_output_unsupported_error(e):
+                        raise
+                    if self._is_non_retryable_client_error(e):
+                        if has_next_model:
+                            self._mark_model_exhausted(raw_model)
+                            next_model = candidate_models[model_idx + 1]
+                            print(
+                                f"模型 {raw_model} 命中日配额/不可重试错误，立即切换到备选模型 {next_model}: {e}"
+                            )
+                            break
+                        print(f"LLM 请求命中不可重试客户端错误，停止重试: {e}")
+                        if hasattr(e, "response") and e.response is not None:
+                            try:
+                                print("错误详情(JSON):", e.response.json())
+                            except ValueError:
+                                try:
+                                    print("错误详情(TEXT):", e.response.text[:500])
+                                except Exception:
+                                    pass
+                        raise
+                    if attempt_idx < len(request_bases):
+                        next_base = request_bases[attempt_idx] if attempt_idx < len(request_bases) else ''
+                        sleep_seconds = self._compute_retry_sleep_seconds(e, attempt_idx)
+                        if sleep_seconds > 0:
+                            print(
+                                f"请求失败（base={req_base}，第 {attempt_idx} 次），"
+                                f"等待 {sleep_seconds:.1f}s 后重试（next={next_base}）"
+                            )
+                        else:
+                            print(
+                                f"请求失败（base={req_base}，第 {attempt_idx} 次），"
+                                f"将回退到 {next_base}"
+                            )
+                        if hasattr(e, "response") and e.response is not None:
+                            try:
+                                print("错误详情(JSON):", e.response.json())
+                            except ValueError:
+                                try:
+                                    print("错误详情(TEXT):", e.response.text[:500])
+                                except Exception:
+                                    pass
+                        if sleep_seconds > 0:
+                            time.sleep(sleep_seconds)
+                        continue
+                    if has_next_model:
+                        next_model = candidate_models[model_idx + 1]
+                        print(f"模型 {raw_model} 连续重试失败，切换到备选模型 {next_model}: {e}")
+                        break
+                    print(f"通过 requests 调用 API 时出错: {e}")
+                    if hasattr(e, "response") and e.response is not None:
+                        try:
+                            print("错误详情(JSON):", e.response.json())
+                        except ValueError:
+                            try:
+                                print("错误详情(TEXT):", e.response.text[:500])
+                            except Exception:
+                                pass
+                    raise
 
         if last_error is not None:
             raise last_error

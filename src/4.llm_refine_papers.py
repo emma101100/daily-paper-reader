@@ -22,8 +22,8 @@ CONFIG_FILE = os.getenv("DPR_CONFIG_FILE") or os.path.join(ROOT_DIR, "config.yam
 
 DEFAULT_FILTER_MODEL = (
     os.getenv("DEEPSEEK_FILTER_MODEL")
-    or os.getenv("SUMMARY_MODEL")
     or os.getenv("DEEPSEEK_MODEL")
+    or os.getenv("SUMMARY_MODEL")
     or "deepseek-v4-flash"
 )
 DEFAULT_DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL") or os.getenv("SUMMARY_BASE_URL") or "https://api.deepseek.com"
