@@ -17,12 +17,22 @@ create table if not exists public.neurips_openreview_papers (
   categories jsonb not null default '[]'::jsonb,
   published timestamptz,
   link text,
+  pdf_url text,
   embedding vector(384),
   embedding_model text,
   embedding_dim int,
   embedding_updated_at timestamptz,
   updated_at timestamptz not null default now()
 );
+
+alter table public.neurips_openreview_papers
+  add column if not exists search_tsv tsvector
+  generated always as (
+    to_tsvector('english', coalesce(title, '') || ' ' || coalesce(abstract, ''))
+  ) stored;
+
+create index if not exists neurips_openreview_papers_search_tsv_idx
+  on public.neurips_openreview_papers using gin (search_tsv);
 
 create index if not exists neurips_openreview_papers_source_published_idx
   on public.neurips_openreview_papers (source, published desc);

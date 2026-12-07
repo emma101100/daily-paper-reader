@@ -35,6 +35,35 @@
 
 ## 📰 News
 
+- **2026-12-01** 🛡️ 强化 Step 6 精读交付可靠性并拦截假绿发布（`971e8f1`）：`SUMMARY_*` 配置鉴权/模型/额度失效时自动告警并回退至 Step 4 可用的 `DEEPSEEK_*` 配置，对 402/单端点 404 快速止损；未产出精读正文或 PDF 不可达的论文真实降级至速读区，并在 `daily_report.json` 区分计划精读数与实际生成数，全批精读生成为 0 时直接报错阻断静默发布。
+- **2026-11-30** 💬 修复论文页 AI 对话思考折叠与底部遮挡（`0ec0210`）：支持实时流式与历史记录中的 `<think>`/`reasoning` 思考块真正折叠，正文输出时自动收起；动态同步底部输入栏高度（`--dpr-chat-dock-height`），彻底解决流式回复被输入框遮挡并优化自动跟随滚动与暗色样式。
+- **2026-11-27** 🧭 修复侧边栏「全部/未读」筛选并升级交互动效（`409077f` / `1a16d20` / `d9ca4cc`）：修复未读切换失灵与 Supabase 远端已读状态同步；日报/会议支持整行点击与平滑折叠动效，展开大礼包时「日报」行自动吸底常驻；论文条目新增可搜索的 `ArxivYYMM` / `ConfYY` 来源时间徽标。
+- **2026-11-26** ✨ 升级大礼包导读、阅读页排版与首页日报看板（`f75d799` / `29a20a2` / `29bbc8e` / `436c09e` / `ac7c70a`）：重构大礼包 v3 三阶段导读与清单导出，按星级降序并优先展示顶会论文；优化论文页中文行距、行内公式间距与浅天蓝卡片配色，升级首页 2×2 日报看板与日报详情页，并修复专题论文页渲染与大小写重复标签。
+- **2026-11-25** 📡 新增 **侧边栏后台任务实时进度同步**：通过公共 Supabase 记录并同步专题研究、日报与会议检索的实时步骤及逐篇生成进度（如 18/50），点击触发即刻可见，支持跨设备与游客查看且不消耗 GitHub API 额度；任务完成后提供一键刷新提示，侧边栏收起时自动切换为呼吸提示点。
+- **2026-11-25** 🔧 深度重构 **90天/365天专题回溯与研究方向大礼包**：全面收口复用标准 Step 2→3→4→5→6 流水线（逐条 query Qwen3 重排、统一 DeepSeek 精排与并发文档/图表生成），默认精选最多 50 篇（≥8分精读、6–8分速读）一次全部生成完整中文翻译、速览、PAPER MEDIA 图表与精读长总结，取消 10 篇分批空壳页与巨型 `task-state.json` 入库；侧边栏回归标准单轨 `_sidebar.md` 驱动并兼容历史大礼包数据。
+- **2026-11-25** 🎨 全面升级前端阅读页、侧边栏与后台管理体验：阅读页与侧边栏统一为「极简炭黑正文 × 浅雾蓝点缀」护眼配色，优化标题栏自适应高度、PDF 胶囊按钮、图表轮播弹窗与圆角日历卡片，并补齐侧边栏、阅读页及底部提问栏的完整暗色模式；后台「日常 / 会议 / 专题」三页签统一上下布局与响应式适配，新增全宽描边「新增研究方向」入口；消除反馈弹窗滚动条并加入面向活跃 Fork 用户的次日一次性轻提醒。
+- **2026-09-16** 🛡️ 修复日报跨日期重复推荐（`8750d59`）：暂停词条不再进入 composite 评分需求，`query:<tag>:composite` 会正确归一化到所属词条；历史推荐同时参考原始召回标签与 canonical arXiv ID，同一专题次日不会重新生成相同论文，不同专题仍保持独立。已有历史重复页面保留，不自动删除。
+- **2026-09-09** 🚀 新增 **90天/365天 arXiv 专题回溯**（`f7e89b1`）：支持分片召回、证据核验、评分缓存与分页报告，区分核心、补充和待复核结果；保留原十天、三十天流程。同步修复长窗口匿名 RPC 超时（`09cc0f5`）。DeepSeek 费用按实际用量计算，不下载全量 PDF，不承诺找全所有相关论文。
+- **2026-09-09** 🛠️ 修复配置读取与论文重置反馈（`778f6b8`）：DeepSeek 连接测试超时改为明确提示“DeepSeek 连接测试超时，请稍后重试”；密钥文件读取遇到网络异常时自动重试，并提供重新读取入口，避免误入初始化向导；论文重置在任务派发确认后才显示“已提交”，提交期间防止重复点击并提醒不要关闭页面，进度读取失败也不会再误报为提交失败。
+- **2026-09-05** 📚 更新会议论文库与摘要（`67daf2c` / `bff3506`）：CVPR 2026 已入库 4,042 篇官方 Open Access 论文，OSDI 2026 补至 136 篇，IEEE S&P 2026 补至 254 篇（其中 88 篇提供公开 PDF）；同步更新向量索引与会议年份统计。另从官方 PDF 补齐 EMNLP 2024/2025 共 61 篇缺失摘要，并增加 PDF 摘要提取兜底。CVPR 入库数与官方录用数 4,089 篇仍有差异，EMNLP 2026 尚未导入。
+- **2026-08-28** 🗓️ 修复区间日报无法从侧边栏日历点开（`2ea10ee5`）：长时间窗日报（如 `2026-07-29 ~ 2026-08-27`）在日历上挂到结束日格子，但选中逻辑仍按原始日期 key 查索引，导致格子显示有论文却点不动、列表不切换也不高亮；改为按锚定日反查还原原始 key，并连带修复重渲染后跳回最新单日、分组展开状态错位与翻月时列表错配。
+- **2026-07-19** 🧾 统一首页公告与社区面板（`7457ab10`）：移除波浪、渐变和紫色宣传卡，改为一致的简洁信息面板，并完善桌面与移动端布局。
+- **2026-07-07** 🎛️ 微调会议与侧边栏显示（`f202c703` / `a12d6d2b`）：ACL 2026 与 ICML 2026 年份按钮右上角增加星标提示，并将新版 sidebar 默认宽度从 373px 收窄到 298px，旧默认宽度会自动迁移到新宽度。
+- **2026-07-07** 🏛️ 接入 ICML 2026 会议论文（`69a55296`）：从 OpenReview 同步 accepted 与公开 reject 共 6,555 篇论文，其中官方录取 6,341 篇，并补齐 PDF 链接、向量索引、统一会议检索与前端年份统计。
+- **2026-07-07** 🏛️ 接入 ACL 2026 会议论文（`89351061`）：从 ACL Anthology 同步 Long / Short / Findings 共 4,459 篇公开论文，补齐 PDF 直链、向量索引与会议年份统计，并开放前端 ACL 2026 年份按钮。
+- **2026-07-01** 🧭 修复侧边栏 v2 收起与冻结层细节（`adaa0dab` / `9384abb4` / `5b9c807a`）：大屏收起后侧边栏真正归零，正文重新居中；论文页 AI 输入框、模型选择、底部工具区与问题面板随正文一起居中，并修复冻结标题遮罩压住首篇论文的问题。
+- **2026-07-01** 🔄 支持 Sync Fork 后再更新自有静态资源（`19ceb63a`）：项目自有 `app/*.js` / `app/*.css` 默认从当前站点本地加载，只有显式配置版本时才走不可变 CDN 路径，避免 CDN 自动部署后用户立即拿到未同步资源。
+- **2026-07-01** 🏛️ 打通统一会议年份检索（`801c1c1b` / `4de71724` / `13154da5`）：新增统一会议论文入口与 RPC 过滤能力，前端可把多个会议年份组合成一次检索，并按所选论文总数限制在 3 万篇以内，同时按论文数量线性估算费用与耗时。
+- **2026-07-01** 🎛️ 微调会议年份按钮展示（`8dcc05c0` / `91e02269`）：设置页会议面板改为双列滚动布局，并统一年份统计数字颜色。
+- **2026-06-30** 📊 展示会议年份统计（`7ea7204b`）：会议年份按钮直接展示库内数量 / 官方录取数量，并将统计快照写入前端静态数据。
+- **2026-06-29** 🏛️ 接入系统与安全会议数据源（`e00d82aa` / `9412598a` / `92c9705f`）：新增 OSDI / SOSP / IEEE S&P / NDSS 的本地 SQL、抓取维护入口、Supabase 同步与公开 PDF 回退抓取。
+- **2026-06-24** 🛡️ 修复侧边栏跨运行覆盖问题：日报 Step 6 的 `update_sidebar` 改为在同一日期 marker 下按 `paper_id` 去重合并而非整块替换；会议侧边栏写入加文件锁、`conference-paper-retrieval` workflow 改为按"会议+年份"独立 concurrency group 并用重试式 push（rebase 冲突时重跑 `conference_sidebar.py` 合并），避免多次时间窗 / 多会议并行触发互相覆盖。
+- **2026-06-23** 🔑 支持自定义域名部署：CI 自动写入 `.repo-owner.json`，前端优先读取该文件检测仓库归属，Token 验证阶段即校验用户与站点所有者是否一致；未同步此改动的用户（非自定义域名）仍走原有检测逻辑，完全灰度兼容。
+- **2026-06-23** 🎛️ 会议检索面板改为双列布局，减少纵向滚动。
+- **2026-06-22** 🏷️ 新增侧边栏未读 badge 与拖拽消除：论文分组显示未读计数红点，拖拽红点即可批量标记已读；阅读状态支持跨设备同步到 Supabase。
+- **2026-06-21** 🏛️ 前端接入 9 大会议检索：支持 NeurIPS / ICLR / ICML / AAAI / CVPR / ECCV / IJCAI / ACL / EMNLP，按年份筛选并提供费用与时间预估。
+- **2026-06-20** 📎 所有 SQL RPC 新增 `pdf_url` 字段返回，会议论文支持 CVF / ECVA / ACL Anthology 等多来源 PDF 直链跳转。
+- **2026-06-19** 🧮 修复论文页 LaTeX 公式渲染：保护 `\\[...\\]` 和 `\\(...\\)` 块不被 Markdown 解析器破坏。
 - **2026-05-31** 💬 优化论文页 AI 对话输入体验：输入框支持随内容自动增高，超过上限后在输入区内部滚动；同时调整按钮布局与点击层级，避免底部工具条遮挡发送和最近提问按钮。
 - **2026-05-30** ⚙️ 提升 Step 6 文档生成稳定性：结构化输出 `max_tokens` 提升到 16k，并让每个并发论文处理线程使用独立 LLM Client，避免共享客户端参数互相覆盖。
 - **2026-05-30** 🧹 精简图表提取依赖链路：移除 Java / `pdffigures2` 依赖，修复 GitHub Actions 中 `setup-java` 相关失败，并统一 PaperCropper 图表提取降级日志。
@@ -259,9 +288,15 @@ Daily Paper Reader 的论文发现、重排与阅读增强链路受益于以下�
 
 ## 💬 欢迎交流
 
-QQ 群：583867967（欢迎交流，已有：1151 人）
+QQ 群：583867967（欢迎交流，已有：1641 人）
 
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ziwenhahaha/daily-paper-reader&type=Date&showForks=true)](https://star-history.com/#ziwenhahaha/daily-paper-reader&Date)
+<a href="https://www.star-history.com/?type=date&repos=ziwenhahaha%2Fdaily-paper-reader">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=ziwenhahaha/daily-paper-reader&type=date&theme=dark&legend=top-left&sealed_token=HZNlFXt8xbwRv5OoiqbjkjDPJoOuXlfSMxuVmHWAdDqfd9IVMab3xcK4VxF3DlJAvaO71PL3smUpfEw-NjNT83w8NqNJ0UPIhoNcxbiPhTMQkoMhkawF1w" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=ziwenhahaha/daily-paper-reader&type=date&legend=top-left&sealed_token=HZNlFXt8xbwRv5OoiqbjkjDPJoOuXlfSMxuVmHWAdDqfd9IVMab3xcK4VxF3DlJAvaO71PL3smUpfEw-NjNT83w8NqNJ0UPIhoNcxbiPhTMQkoMhkawF1w" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=ziwenhahaha/daily-paper-reader&type=date&legend=top-left&sealed_token=HZNlFXt8xbwRv5OoiqbjkjDPJoOuXlfSMxuVmHWAdDqfd9IVMab3xcK4VxF3DlJAvaO71PL3smUpfEw-NjNT83w8NqNJ0UPIhoNcxbiPhTMQkoMhkawF1w" />
+ </picture>
+</a>

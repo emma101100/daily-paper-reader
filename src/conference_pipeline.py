@@ -18,7 +18,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
-from conference_retrieval import build_years_token, output_paths, parse_conferences, parse_years
+from conference_retrieval import (
+    build_years_token,
+    conference_pairs_to_filter_pairs,
+    output_paths,
+    parse_conference_pairs,
+    parse_conferences,
+    parse_years,
+)
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -124,6 +131,7 @@ def main() -> None:
     parser.add_argument("--config", type=str, default=str(ROOT_DIR / "config.yaml"))
     parser.add_argument("--conferences", "--conference", dest="conferences", type=str, required=True)
     parser.add_argument("--years", type=str, required=True)
+    parser.add_argument("--conference-pairs", type=str, default="")
     parser.add_argument("--top-k", type=int, default=50, help="BM25 / embedding 每个查询保留候选数。")
     parser.add_argument("--rrf-top-n", type=int, default=200, help="RRF 每个查询保留候选数。")
     parser.add_argument("--output-dir", type=str, default=str(ROOT_DIR / "archive" / TODAY_STR / "filtered"))
@@ -142,8 +150,20 @@ def main() -> None:
     parser.add_argument("--display-min-score", type=float, default=4.0, help="会议论文进入最终展示与本地落盘结果的最低 LLM 分数。")
     args = parser.parse_args()
 
-    conferences = parse_conferences(args.conferences)
-    years = parse_years(args.years)
+    pair_specs = parse_conference_pairs(args.conference_pairs) if str(args.conference_pairs or "").strip() else []
+    if pair_specs:
+        conferences = []
+        years = []
+        for conference, year in pair_specs:
+            if conference not in conferences:
+                conferences.append(conference)
+            if year not in years:
+                years.append(year)
+        filter_pairs = conference_pairs_to_filter_pairs(pair_specs)
+    else:
+        conferences = parse_conferences(args.conferences)
+        years = parse_years(args.years)
+        filter_pairs = []
     output_dir = Path(args.output_dir)
     if not output_dir.is_absolute():
         output_dir = ROOT_DIR / output_dir
@@ -154,6 +174,18 @@ def main() -> None:
     year_token = build_years_token(years)
     rrf_path = output_dir / f"conference-{conf_token}-{year_token}.supabase.rrf.json"
     manifest_path = output_dir / f"conference-{conf_token}-{year_token}.supabase.manifest.json"
+
+    from workflow_status import WorkflowStatusReporter
+
+    conf_display = f"会议论文 · {conf_token.upper()} {year_token}"
+    tag_env = str(os.getenv("DPR_FILTER_PROFILE_TAG") or "").strip()
+    if tag_env:
+        conf_display += f" · {tag_env}"
+    status_reporter = WorkflowStatusReporter(
+        workflow_key="conference-retrieval",
+        workflow_file="conference-paper-retrieval.yml",
+        display_label=conf_display,
+    )
 
     retrieval_cmd = [
         sys.executable,
@@ -177,6 +209,9 @@ def main() -> None:
         "--embedding-max-length",
         str(max(int(args.embedding_max_length or 1), 1)),
     ]
+    if filter_pairs:
+        retrieval_cmd.extend(["--conference-pairs", ",".join(filter_pairs)])
+    status_reporter.report(step_code="step2", step_label="会议双路召回", force=True)
     run_step("Conference Supabase retrieval", retrieval_cmd)
 
     rrf_cmd = [
@@ -191,6 +226,7 @@ def main() -> None:
         "--top-n",
         str(max(int(args.rrf_top_n or 1), 1)),
     ]
+    status_reporter.report(step_code="step2.3", step_label="RRF 候选融合", force=True)
     run_step("Conference RRF", rrf_cmd)
 
     rerank_path = None
@@ -215,6 +251,7 @@ def main() -> None:
         ]
         rerank_env = os.environ.copy()
         rerank_env.setdefault("MKL_THREADING_LAYER", "GNU")
+        status_reporter.report(step_code="step3", step_label="云端 Qwen3 重排", force=True)
         run_step("Conference rerank", rerank_cmd, env=rerank_env)
 
     llm_path = None
@@ -239,6 +276,7 @@ def main() -> None:
         ]
         if args.config and str(args.config).strip() != "-":
             llm_cmd.extend(["--config", args.config])
+        status_reporter.report(step_code="step4", step_label="DeepSeek 相关性精排", force=True)
         run_step("Conference DeepSeek refine", llm_cmd)
         prune_llm_result(llm_path, float(args.display_min_score))
 
@@ -246,6 +284,7 @@ def main() -> None:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "conferences": conferences,
         "years": years,
+        "conference_pairs": filter_pairs,
         "top_k": max(int(args.top_k or 1), 1),
         "rrf_top_n": max(int(args.rrf_top_n or 1), 1),
         "run_rerank": should_run_rerank,
